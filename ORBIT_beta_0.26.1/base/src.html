@@ -145,8 +145,8 @@ function addHome(a){if(S.pages.some(p=>p.some(it=>it&&(it.t==='a'?it.id===a.id:i
   let done=false;for(let p=CUR;p<S.pages.length&&!done;p++){const i=S.pages[p].indexOf(null);if(i>=0){S.pages[p][i]={t:'a',id:a.id};done=true;CUR=p}}if(!done){S.pages.push(cells(S.pages.length));S.pages[S.pages.length-1][0]={t:'a',id:a.id};CUR=S.pages.length-1}save();render();drawer(false);goPage(CUR);toast(a.name+' をホームに追加しました')}
 const info=a=>IS_APK?NJ('appInfo',a.nid):toast('アプリ版で、Android のアプリ情報が開きます');
 /* ── 小さな一覧（長押し）── */
-function menu(anchor,items){const m=$('#menu');m.innerHTML=items.map((x,i)=>'<button data-i="'+i+'" class="'+(x[2]||'')+'">'+x[0]+'</button>').join('');m.style.display='block';const r=anchor.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;let x=clamp(r.left+r.width/2-mw/2,10,W-mw-10),y=r.top-mh-10,up=true;if(y<10){y=r.bottom+10;up=false}m.style.left=x+'px';m.style.top=y+'px';m.style.transformOrigin='50% '+(up?'100%':'0');m.animate([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'none'}],{duration:180,easing:'cubic-bezier(.2,1.3,.4,1)'});m._it=items}
-const menuOff=()=>{$('#menu').style.display='none'};
+function menu(anchor,items){const m=$('#menu');m.innerHTML=items.map((x,i)=>'<button data-i="'+i+'" class="'+(x[2]||'')+'">'+x[0]+'</button>').join('');m.style.display='block';const r=anchor.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;let x=clamp(r.left+r.width/2-mw/2,10,W-mw-10),y=r.top-mh-10,up=true;if(y<10){y=r.bottom+10;up=false}m.style.left=x+'px';m.style.top=y+'px';m.style.transformOrigin='50% '+(up?'100%':'0');m.getAnimations().forEach(a=>a.cancel());m._it=items}/* 0.27.1：出る動きは u16（触った所から）だけ */
+const menuOff=()=>{if(typeof menuGhost==='function')menuGhost();$('#menu').style.display='none'};/* 0.27.1：閉じる時は写しが薄くなって消える（本物はすぐ隠すので、状態の判定は今まで通り） */
 $('#menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=$('#menu')._it[+b.dataset.i][1];menuOff();vib(6);f()});
 /* ── 起動（アイコンから画面いっぱいへ）── */
 let LAST=null;

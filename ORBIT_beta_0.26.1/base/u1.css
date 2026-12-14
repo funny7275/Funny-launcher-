@@ -418,3 +418,7 @@ html.rms *,html.rms *::before,html.rms *::after{animation-duration:.01ms!importa
 /* 0.27 小さな ✓（画面に変化が出ない操作の時だけ） */
 #toast.mk{padding:9px;border-radius:50%;line-height:0}#toast.mk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:0;animation:mkDraw .32s cubic-bezier(.23,1,.32,1)}
 @keyframes mkDraw{from{stroke-dashoffset:24}}
+/* 0.27.1 板：つまみ（指で下げて閉じられる印）。動きは u33（進み具合）。スクロールの端で後ろが動かない */
+.lsh>.lsb{position:relative;overscroll-behavior:contain;will-change:transform}
+.lsh>.lsb::before{content:'';position:absolute;left:50%;top:7px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:currentColor;opacity:.22;pointer-events:none}
+#menu.mghost{display:block}
