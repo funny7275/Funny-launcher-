@@ -27,6 +27,10 @@ with sync_playwright() as p:
     E("dynEdit();document.querySelector('#ladd [data-x]').click();dynEdit()")
     ok('閉じてすぐ開く：$("#ladd") は新しい板', E("document.querySelector('#ladd').classList.contains('lsh')&&document.querySelectorAll('.lsh').length===1"))
     E("document.querySelector('#ladd [data-x]').click()"); h.wait_for_timeout(900)
+    # 板に付いた他の印（.w2ask など）も、閉じた瞬間に外れる（戻るボタンが「まだ開いている」と間違えない）
+    E("w2Ask('t',[['A',()=>{}],['B',()=>{}]])"); h.wait_for_timeout(300); E("document.querySelector('.w2ask').remove()")
+    ok('閉じる：.w2ask などの印も、その瞬間に外れる', E("!document.querySelector('.w2ask')&&document.querySelectorAll('.lshx').length===1"))
+    h.wait_for_timeout(900)
     # 割り込み：開く途中（60ms）で閉じる → 上へ跳ばず、その場から下へ
     L=E(REC,{'close':60}); i=next(k for k,x in enumerate(L) if x[0]=='close'); pre=[x[1] for x in L[:i]][-1]; post=[x[1] for x in L[i+1:] if x[1] is not None][:6]
     ok('開く途中で閉じる：上へ跳ばない', min(post)>pre-12, [round(pre)]+[round(v) for v in post])

@@ -20,6 +20,8 @@ const lshCopy=(re,to)=>{const out=LSHC.sheet;const walk=L=>{for(const r of L){if
 lshCopy(/\.lsh(?![\w-])/,'.lshx');
 const LIDS=new Set();
 const lshId=id=>{if(LIDS.has(id))return;LIDS.add(id);lshCopy(new RegExp('#'+id.replace(/[^\w-]/g,'')+'(?![\\w-])'),'[data-lid="'+id+'"]')};
+const LCLS=new Set();
+const lshCls=c=>{if(LCLS.has(c))return;LCLS.add(c);lshCopy(new RegExp('\\.'+c.replace(/[^\w-]/g,'')+'(?![\\w-])'),'[data-lcls~="'+c+'"]')};
 const rmReal=Element.prototype.remove;
 var LSHS=new WeakMap();
 function lshPaint(s,p){const b=s.b,n=s.n,HH=s.h+40;
@@ -41,6 +43,8 @@ function lshOpen(n){const b=n.firstElementChild;if(!b||!b.classList.contains('ls
 function lshClose(n,vel){const s=LSHS.get(n);if(!s||s.closing||!n.isConnected){rmReal.call(n);return}
   s.closing=true;s.g=null;const id=n.id;if(id){lshId(id);n.dataset.lid=id;n.removeAttribute('id')}
   n.classList.remove('lsh');n.classList.add('lshx');
+  /* 板に付いた他の印（例：.w2ask）も外す（$('.w2ask') で「開いている」と見られないように）。見た目は [data-lcls~=…] で続ける */
+  const cs=[...n.classList].filter(c=>c!=='lshx'&&c!=='lite');if(cs.length){cs.forEach(c=>{lshCls(c);n.classList.remove(c)});n.dataset.lcls=cs.join(' ')}
   if(!s.st||RM||ASC===0){rmReal.call(n);return}
   s.h=s.b.offsetHeight||s.h;s.st.to(0,{bounce:false,kf:.85,vel:vel});
   setTimeout(()=>{if(n.isConnected)rmReal.call(n)},1500*(ASC||1))}
