@@ -1,7 +1,8 @@
+import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--enable-precise-memory-info','--js-flags=--expose-gc']); pg=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2).new_page(); errs=[]
-    pg.on('pageerror',lambda e: errs.append(str(e)[:300])); pg.goto('file:///home/claude/base/dist/orbit.html'); pg.wait_for_timeout(900); E=pg.evaluate
+    pg.on('pageerror',lambda e: errs.append(str(e)[:300])); pg.goto('file://'+_B+'/dist/orbit.html'); pg.wait_for_timeout(900); E=pg.evaluate
     E("OB.S.pet=1;OB.S.amb='rich';OB.S.tr='none'"); m=[]; cost={}
     for rnd in range(4):
         for w in ['night','deep','garden','city','base','plain']:

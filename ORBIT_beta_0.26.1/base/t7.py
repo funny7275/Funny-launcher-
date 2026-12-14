@@ -1,6 +1,7 @@
+import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
 import json
-O='/home/claude/base/out/'; R=[]
+O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:200])
 MK="""(async(col)=>{const c=document.createElement('canvas');c.width=600;c.height=900;const g=c.getContext('2d');g.fillStyle=col;g.fillRect(0,0,600,900);const b=await new Promise(r=>c.toBlob(r,'image/png'));return (await FX.wpFromBlob(b)).id})"""
 with sync_playwright() as p:
@@ -9,7 +10,7 @@ with sync_playwright() as p:
     # 0.7.0 の保存データを引き継げるか
     old={"cols":4,"rows":6,"isz":58,"labels":1,"badge":1,"clock":1,"down":"shade","lock":0,"fid":1,"pages":[[None]*8+[{"t":"a","id":"LINE"},{"t":"a","id":"YouTube"}]+[None]*6],"dock":[{"t":"a","id":"電話"}],"world":"deep","scenes":[],"found":{"shower":5},"wps":[],"wp":None}
     pg.add_init_script("if(!window.name){window.name='seeded';localStorage.setItem('ob:s',%r)}"%json.dumps(old))
-    pg.goto('file:///home/claude/base/dist/orbit.html'); pg.wait_for_timeout(900); E=pg.evaluate
+    pg.goto('file://'+_B+'/dist/orbit.html'); pg.wait_for_timeout(900); E=pg.evaluate
     ok('0.7.0 の保存データをそのまま読める（配置・世界・見つけた物が残る）', E("OB.S.pages[0][8].id")=='LINE' and E("OB.S.world")=='deep' and E("OB.S.found.shower")==5 and E("OB.S.dockN")==5 and E("OB.S.ver")==8 and not errs, errs)
     lay=lambda: E("JSON.stringify([OB.S.pages,OB.S.dock])")
     # 取り消し・やり直し

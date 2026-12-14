@@ -12,8 +12,9 @@ JAR=$SDK/platforms/android-34/android.jar
 HERE=$(cd "$(dirname "$0")" && pwd)
 O9=$(cd "$HERE/.." && pwd)
 SRC=$HERE/app/src/main
-KEYS=/mnt/user-data/outputs/orbit_keys
+KEYS=${ORBIT_KEYS:-/mnt/user-data/outputs/orbit_keys}
 OUT=$O9/apk
+BASE=$(cd "$O9/../base" 2>/dev/null && pwd || echo /home/claude/base)
 W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 
@@ -25,7 +26,7 @@ else PKG=com.fanny.orbit9.debug; LABEL="ORBIT 検証"; DBG=true; KS=$KEYS/debug.
 # 1) 画面（HTML）を最新にして入れる
 python3 "$O9/build.py" >/dev/null
 mkdir -p "$W/assets/web"
-if [ "$KIND" = b ]; then python3 /home/claude/base/build.py >/dev/null; cp /home/claude/base/dist/orbit_apk.html "$W/assets/web/index.html"; cp /home/claude/base/dist/studio_apk.html "$W/assets/web/studio.html"; mkdir -p "$W/assets/web/ckf"; cp /home/claude/base/dist/ckf/all.css "$W/assets/web/ckf/all.css"; elif [ "$KIND" = x ]; then python3 /home/claude/o10/build.py >/dev/null; cp /home/claude/o10/dist/orbit10_apk.html "$W/assets/web/index.html"; else cp "$O9/dist/orbit9_apk.html" "$W/assets/web/index.html"; fi
+if [ "$KIND" = b ]; then python3 $BASE/build.py >/dev/null; cp $BASE/dist/orbit_apk.html "$W/assets/web/index.html"; cp $BASE/dist/studio_apk.html "$W/assets/web/studio.html"; mkdir -p "$W/assets/web/ckf"; cp $BASE/dist/ckf/all.css "$W/assets/web/ckf/all.css"; elif [ "$KIND" = x ]; then python3 "${O10:-/home/claude/o10}/build.py" >/dev/null; cp ${O10:-/home/claude/o10}/dist/orbit10_apk.html "$W/assets/web/index.html"; else cp "$O9/dist/orbit9_apk.html" "$W/assets/web/index.html"; fi
 [ -f "$O9/src/shade.html" ] && cp "$O9/src/shade.html" "$W/assets/web/shade.html"
 mkdir -p "$W/assets/web/fonts" && cp "$HERE"/fonts/*.woff2 "$W/assets/web/fonts/"
 

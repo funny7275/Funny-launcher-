@@ -1,9 +1,10 @@
+import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
-O='/home/claude/base/out/'; R=[]
+O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:200])
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,device_scale_factor=2); pg=ctx.new_page(); errs=[]
-    pg.on('pageerror',lambda e: errs.append(str(e.stack or e)[:300])); pg.goto('file:///home/claude/base/dist/orbit.html'); pg.wait_for_timeout(900); E=pg.evaluate
+    pg.on('pageerror',lambda e: errs.append(str(e.stack or e)[:300])); pg.goto('file://'+_B+'/dist/orbit.html'); pg.wait_for_timeout(900); E=pg.evaluate
     def hold(x,y,ms=700): pg.mouse.move(x,y); pg.mouse.down(); pg.wait_for_timeout(ms); pg.mouse.up(); pg.wait_for_timeout(300)
     empty=lambda: E("(()=>{const p=OB.S.pages[0],i=p.lastIndexOf(null),c=i%4,r=Math.floor(i/4)+2;return [10+(c+.5)*92.5,10+(r+.5)*117.3]})()")
     def tap(sel):

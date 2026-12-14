@@ -1,0 +1,84 @@
+/* ── 0.27：動きの共通の土台（品質向上 第3段階・第1段階）──
+   ・MS：進み具合（0〜1）をバネで動かす小さな道具。途中で行き先を変えても、今の位置と速さから続く（割り込み・逆再生）
+     バネの強さと弾みはページめくりと同じ（FK/FC＝モーションエンジンの速さ・弾み）。Android のアニメーション速度の倍率にも従う
+   ・フォルダ：開く・閉じるを1本の進み具合で動かす。開く途中で閉じても跳ばない／閉じる途中で開き直しても瞬間移動しない
+     箱は縦横同じ倍率で縮め（中身がつぶれない）、形は clip-path で切り出す。背景のぼかしは動かさず、暗さの層の透明度だけを変える
+   ・動きを減らす（端末の設定 prefers-reduced-motion）：移動・拡大をやめ、透明度の短い変化だけ残す（状態は分かる） */
+const RMSYS=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+if(RMSYS)document.documentElement.classList.add('rms');
+/* すべての .animate() を1か所に通す：Android の「アニメーション速度」の倍率（ASC）／端末の「動きを減らす」
+   ・倍率：時間と待ちを ASC 倍（0 なら止める）。MO.d は倍率を掛けないようにした（2重に掛けない）
+   ・動きを減らす：移動・拡大・ぼかしを外し、透明度だけ残す。透明度も無い動きは止める
+   ・本当の時間で進む物（音楽の進み具合など）は {real:true} で除外 */
+{const A1=Element.prototype.animate,MV=['transform','translate','scale','rotate','filter','backdropFilter','clipPath','borderRadius'];
+  Element.prototype.animate=function(k,o){if(o&&typeof o==='object'&&o.real)return A1.call(this,k,o);
+    const asc=typeof ASC==='number'?ASC:1;if(typeof o==='number')o={duration:o};o=Object.assign({},o||{});
+    if(asc!==1){if(typeof o.duration==='number')o.duration*=asc;if(o.delay)o.delay*=asc}
+    if(RMSYS&&Array.isArray(k)){const has=k.some(f=>f&&f.opacity!=null);k=k.map(f=>{const g={};for(const p in f)if(MV.indexOf(p)<0)g[p]=f[p];return g});if(!has){o.duration=0;o.delay=0}else{o.duration=Math.min(o.duration||0,180);o.delay=0;o.easing='linear'}}
+    return A1.call(this,k,o)}}
+/* 進み具合のバネ。o.k / o.c はページのバネと同じ式（dt を 2.4 倍で進める所まで同じ） */
+function MS(o){const st={v:o.v||0,vel:0,t:o.v||0,raf:0,pt:0,bounce:true};
+  const step=ts=>{st.raf=0;const now=ts||performance.now();let dt=st.pt&&now-st.pt<70?Math.min(.02,(now-st.pt)/1000)*2.4:1/60;st.pt=now;
+    const asc=typeof ASC==='number'&&ASC>0?ASC:1;dt/=asc;
+    const kf=st.kf||o.kf||.55,k=FK()*kf,cc=FC()*Math.sqrt(kf),c=st.bounce?cc:Math.max(cc,2*Math.sqrt(k));
+    /* 小さい時間に分けて計算（コマ落ちしても暴れない） */
+    let n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;while(n--){const a=k*(st.t-st.v)-c*st.vel;st.vel+=a*h;st.v+=st.vel*h}
+    if(Math.abs(st.t-st.v)<(st.t===0?.012:.002)&&Math.abs(st.vel)<.08){st.v=st.t;st.vel=0}
+    o.on(st.v,st);if(st.v!==st.t)st.raf=requestAnimationFrame(step);else{st.pt=0;o.done&&o.done(st.t)}};
+  st.to=(t,opt)=>{st.t=t;st.bounce=!(opt&&opt.bounce===false);st.kf=opt&&opt.kf||0;if(opt&&opt.vel!=null)st.vel=opt.vel;if(opt&&opt.now){if(st.raf)cancelAnimationFrame(st.raf);st.raf=0;st.pt=0;st.v=t;st.vel=0;o.on(t,st);o.done&&o.done(t);return}if(!st.raf){st.pt=0;st.raf=requestAnimationFrame(step)}};
+  return st}
+const mlerp=(a,b,p)=>a+(b-a)*p,cl01=x=>x<0?0:x>1?1:x;
+/* ========== フォルダ ==========
+   u17 の openFolder/closeFolder は fOpen/fClose を呼ぶだけにした（後の版の包み直し u18・u27 はそのまま効く） */
+var FST=null,FGEO=null;
+{const f=$('#fold');if(f&&!$('#fscrim'))f.insertBefore(el('<div id="fscrim"></div>'),f.firstChild)}
+const fRad=(n,w)=>{if(!n)return w*.28;const v=getComputedStyle(n).borderTopLeftRadius||'';return v.indexOf('%')>0?parseFloat(v)/100*w:parseFloat(v)||w*.28};
+/* 箱の形を進み具合 p から描く（transform と clip-path と透明度だけ） */
+function fPaint(p){const g=FGEO,bx=$('#fbox'),sc=$('#fscrim'),fg=$('#fg'),fn=$('#fname');if(!bx)return;
+  if(sc)sc.style.opacity=cl01(p).toFixed(3);
+  if(!g){bx.style.transform='';bx.style.clipPath='';bx.style.opacity='';return}
+  if(g.fade){bx.style.opacity=cl01(p).toFixed(3);bx.style.transform='';bx.style.clipPath='';if(fg)fg.style.opacity='';if(fn)fn.style.opacity='';return}
+  /* 見える所（clip）は上寄り＝名前と並びの所から広がる。見える所の真ん中がアイコンの真ん中から箱の真ん中へまっすぐ動くよう、ずれの分を足す */
+  const q=cl01(p),s=mlerp(g.s0,1,p),vh=mlerp(g.h0,g.h,q),ex=Math.max(0,g.h-vh),it=ex*.1,ib=ex-it,o=(it-ib)/2,dx=g.dx*(1-p),dy=g.dy*(1-p)-o*s;
+  bx.style.transform='translate(-50%,-50%) translate('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px) scale('+s.toFixed(4)+')';
+  if(p>=.999)bx.style.clipPath='';else bx.style.clipPath='inset('+it.toFixed(2)+'px 0px '+ib.toFixed(2)+'px 0px round '+mlerp(g.r0,g.r1,q).toFixed(2)+'px)';
+  bx.style.opacity=cl01(p/.18).toFixed(3);
+  const c=cl01((p-.28)/.5).toFixed(3);if(fg)fg.style.opacity=c;if(fn)fn.style.opacity=c}
+/* 箱とアイコンの位置関係を測る（開き始め／閉じ始めの1回だけ） */
+function fMeasure(it){const bx=$('#fbox');const t0=bx.style.transform,c0=bx.style.clipPath;bx.style.transform='translate(-50%,-50%)';bx.style.clipPath='';
+  const b=bx.getBoundingClientRect(),r=foldIcRect(it)||FFROM;bx.style.transform=t0;bx.style.clipPath=c0;
+  if(RM||RMSYS||S.ft.folderAnim===0||!r||!b.width)return{fade:true};
+  const n=ELS.get(uid(it)),ic=n&&($('.ic',n)||n),s0=Math.max(.08,r.width/b.width);
+  return{s0,dx:r.left+r.width/2-(b.left+b.width/2),dy:r.top+r.height/2-(b.top+b.height/2),h:b.height,h0:Math.min(b.height,r.height/s0),r0:fRad(ic,r.width)/s0,r1:parseFloat(getComputedStyle(bx).borderTopLeftRadius)||30}}
+function fState(){if(FST)return FST;FST=MS({kf:.55,on:fPaint,done:t=>{const f=$('#fold');if(t===0&&!FO){f.style.display='none';f.style.pointerEvents='';FGEO=null;fPaint(0)}else if(t===1){const bx=$('#fbox');bx.style.clipPath='';bx.style.transform='';bx.style.opacity='';$('#fg').style.opacity='';$('#fname').style.opacity=''}}});return FST}
+function fOpen(it){const bx=$('#fbox'),f=$('#fold'),st=fState();if(FANIM){FANIM.forEach(a=>a.cancel());FANIM=null}bx.getAnimations().forEach(a=>a.cancel());f.getAnimations().forEach(a=>a.cancel());
+  const same=FO===null&&FGEO&&FGEO.it===it&&f.style.display==='block'&&st.v>0;/* 閉じる途中で同じフォルダを開き直す */
+  FO=it;$('#fname').value=it.name||'フォルダ';drawFolder();f.style.display='block';f.style.pointerEvents='';bx.style.setProperty('--fh',it.hue!=null?it.hue:S.feel.hue);
+  if(!same){FFROM=foldIcRect(it);FGEO=fMeasure(it);FGEO.it=it;st.to(0,{now:true});fPaint(0)}
+  if(ASC===0){st.to(1,{now:true});return}
+  if(FGEO.fade&&(RM||ASC===0)){st.to(1,{now:true});return}
+  st.to(1)}
+function fClose(){if(!FO)return false;const it=FO;FO=null;menuOff();const bx=$('#fbox'),f=$('#fold'),st=fState();if(FANIM){FANIM.forEach(a=>a.cancel());FANIM=null}bx.getAnimations().forEach(a=>a.cancel());
+  f.style.pointerEvents='none';/* 閉じ始めたら後ろを触れる */
+  if(RM&&!RMSYS||ASC===0||!FGEO){FGEO=FGEO||{fade:true};st.to(0,{now:true});return true}
+  /* アイコンの場所が変わっていたら（ページが動いた等）行き先だけ測り直す。今の進み具合はそのまま */
+  if(!FGEO.fade){const r=foldIcRect(it);if(r){const g=fMeasure(it);if(!g.fade){g.it=it;FGEO=g;fPaint(st.v)}}}
+  st.to(0,{bounce:false,kf:.85});return true}
+
+/* ========== 完了の知らせ（〜しました）を出さない（本人の判断 2026-12-14） ==========
+   ・「〜しました」だけの知らせは出さない。後ろに説明（戻し方・注意）がある時は、説明だけ出す
+   ・写した・書き出した・保存した・控えを取った など、画面に変化が出ない物だけ、小さな ✓ を一瞬出す
+   ・失敗・できない時の知らせはそのまま */
+function quietMsg(t){t=String(t==null?'':t);if(!/ました/.test(t)||/ませんでした|できません|失敗/.test(t))return{show:t};
+  const m=/^(.*?ました)\s*[。、]?\s*[（(]?\s*(.*?)\s*[)）]?\s*$/.exec(t);let r=m?m[2].replace(/^[。、\s]+/,''):'';if(r&&/ました$/.test(r)&&r.length<14)r='';
+  return r?{show:r}:/写し|書き出し|保存|コピー|控え|ライブラリ/.test(t)?{mark:1}:{none:1}}
+{const t0=toast;toast=function(t){const q=quietMsg(t),b=$('#toast');if(!b)return t0(t);b.classList.remove('mk');
+  if(q.none)return;if(q.mark){t0('');b.classList.add('mk');b.innerHTML='<svg viewBox="0 0 24 24" aria-label="できました"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';clearTimeout(toast.t);toast.t=setTimeout(()=>{b.style.opacity=0},900);return}
+  return t0(q.show)}}
+
+/* ========== 文字の大きさ：ORBIT の大きさ（今まで通り・初期）／端末に合わせる（本人の判断 2026-12-14） ==========
+   端末に合わせる時は、Android の「フォントサイズ」の倍率を WebView の文字の大きさにする（字だけが変わり、マス目の大きさは変わらない） */
+if(S.txz==null)S.txz='orbit';DEFS.txz='orbit';
+function applyTxz(){if(!IS_APK||PREVIEW||!NV||!NV.textZoom)return;let p=100;if(S.txz==='sys'){try{p=Math.round((+NV.fontScale()||1)*100)}catch(_){p=100}}if(applyTxz.p===p)return;applyTxz.p=p;try{NV.textZoom(p)}catch(_){}}
+{const a0=applyFeel;applyFeel=function(){a0();applyTxz()}}
+applyTxz();

@@ -1,10 +1,11 @@
+import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
-O='/home/claude/base/out/'; R=[]
+O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:200])
 MK="""(async(col,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const G=g.createLinearGradient(0,0,w,h);G.addColorStop(0,col[0]);G.addColorStop(1,col[1]);g.fillStyle=G;g.fillRect(0,0,w,h);g.fillStyle=col[2];g.beginPath();g.arc(w*.6,h*.4,w*.2,0,7);g.fill();const b=await new Promise(r=>c.toBlob(r,'image/png'));const e=await FX.wpFromBlob(b);return e})"""
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,device_scale_factor=2); pg=ctx.new_page(); errs=[]
-    pg.on('pageerror',lambda e: errs.append(str(e.stack or e)[:300])); pg.goto('file:///home/claude/base/dist/orbit.html'); pg.wait_for_timeout(900); E=pg.evaluate
+    pg.on('pageerror',lambda e: errs.append(str(e.stack or e)[:300])); pg.goto('file://'+_B+'/dist/orbit.html'); pg.wait_for_timeout(900); E=pg.evaluate
     ok('試験中は案内を出さない（自動操作の時だけ）', not E("!!document.querySelector('#onb')"))
     e1=E(MK+"(['#ff8a3c','#ff4f6a','#ffd27a'],2400,3200)"); pg.wait_for_timeout(700)
     ok('画像を壁紙にする：縮めて端末内に保存', E("OB.S.wp")==e1['id'] and E("getComputedStyle(document.querySelector('#wp')).display")=='block' and 'data:image/jpeg' in E("document.querySelector('#wp>div').style.backgroundImage"), '%.2f hue=%s'%(e1['lum'],e1['hue']))

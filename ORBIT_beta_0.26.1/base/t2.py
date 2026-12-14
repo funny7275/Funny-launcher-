@@ -1,9 +1,10 @@
+import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
-O='/home/claude/base/out/'; R=[]
+O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:170])
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,device_scale_factor=2); pg=ctx.new_page(); errs=[]
-    pg.on('pageerror',lambda e: errs.append(str(e.stack or e)[:300])); pg.goto('file:///home/claude/base/dist/orbit.html'); pg.wait_for_timeout(900); E=pg.evaluate
+    pg.on('pageerror',lambda e: errs.append(str(e.stack or e)[:300])); pg.goto('file://'+_B+'/dist/orbit.html'); pg.wait_for_timeout(900); E=pg.evaluate
     rect=lambda k: E("(()=>{const r=OB.ELS.get(%r).getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()"%k)
     def hold(x,y,ms=600): pg.mouse.move(x,y); pg.mouse.down(); pg.wait_for_timeout(ms); pg.mouse.up(); pg.wait_for_timeout(250)
     r=rect('a:LINE'); hold(r[0]+r[2]/2,r[1]+30); ok('長押しの一覧に「大きさを変える」', '大きさを変える' in E("document.querySelector('#menu').textContent"))

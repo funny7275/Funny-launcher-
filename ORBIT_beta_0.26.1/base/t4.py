@@ -1,10 +1,11 @@
+import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
 import json
-O='/home/claude/base/out/'; R=[]
+O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:220])
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,device_scale_factor=2,accept_downloads=True); pg=ctx.new_page(); errs=[]
-    pg.on('pageerror',lambda e: errs.append(str(e.stack or e)[:300])); pg.goto('file:///home/claude/base/dist/orbit.html'); pg.wait_for_timeout(900); E=pg.evaluate
+    pg.on('pageerror',lambda e: errs.append(str(e.stack or e)[:300])); pg.goto('file://'+_B+'/dist/orbit.html'); pg.wait_for_timeout(900); E=pg.evaluate
     W,H=390,844
     def opend():
         pg.mouse.move(200,400); pg.mouse.down()
@@ -67,7 +68,7 @@ with sync_playwright() as p:
     pg.add_init_script("""window.__L=[];window.OrbitNative={apps:()=>JSON.stringify(['電話','メモ','カメラ','地図','時計'].map((n,i)=>({id:'i'+i,pkg:'p'+i,name:n,cat:i%3,inst:1e12+i}))),vibrate(){},battery:()=>'{"level":64,"charging":false}',showWallpaper(){},state:()=>'{"notif":true}',notifGranted:()=>false,
       widgetProviders:()=>JSON.stringify([{p:'0:a/b',label:'デジタル時計',app:'時計',pkg:'p4',w:180,h:110},{p:'0:c/d',label:'メモ',app:'メモ',pkg:'p1',w:250,h:200}]),widgetAdd(p){setTimeout(()=>ORBIT_N.on('widget',JSON.stringify({ok:true,awid:p==='0:a/b'?7:8,label:p==='0:a/b'?'デジタル時計':'メモ',w:p==='0:a/b'?180:250,h:p==='0:a/b'?110:200})),50)},
       widgetLayout(j,i,s){__L.push([JSON.parse(j),i,s])},widgetKeep(j){window.__K=JSON.parse(j)},widgetRemove(id){window.__R=id}};""")
-    pg.goto('file:///home/claude/base/dist/orbit_apk.html'); pg.wait_for_timeout(1000); E=pg.evaluate
+    pg.goto('file://'+_B+'/dist/orbit_apk.html'); pg.wait_for_timeout(1000); E=pg.evaluate
     pg.mouse.move(200,300); pg.mouse.down(); pg.wait_for_timeout(700); pg.mouse.up(); pg.wait_for_timeout(300)
     E("document.querySelector('#edit [data-e=widget]').click()"); pg.wait_for_timeout(400); ok('［橋のまね］ウィジェットの一覧が出る（アプリごと）', 'デジタル時計' in E("document.querySelector('#wpick').textContent")); pg.screenshot(path=O+'e_wpick.png')
     E("document.querySelector('#wpick [data-p]').click()"); pg.wait_for_timeout(600); w=E("JSON.stringify(FX.wAll())"); ok('［橋のまね］選ぶ → 大きさを決めてホームに置く', '"awid":8' in w and '"w":3' in w and '"h":2' in w, w)

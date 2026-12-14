@@ -1,6 +1,7 @@
+import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
 import json
-O='/home/claude/base/out/'; R=[]
+O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:240])
 MOCK="""window.__O=[];window.__C={head:false,bt:false,wifi:true};window.__B={level:80,charging:false};
 window.OrbitNative={apps:()=>JSON.stringify([['ゲームA',0],['LINE',4],['音楽',1],['メモ',7]].map(([n,c],i)=>({id:'i'+i,pkg:'p'+i,name:n,cat:c}))),vibrate(){},battery:()=>JSON.stringify(__B),showWallpaper(){},state:()=>JSON.stringify({home:'orbit',notif:true,cal:true}),notifGranted:()=>true,notifs:()=>'[]',events:()=>'[]',calendarGranted:()=>true,

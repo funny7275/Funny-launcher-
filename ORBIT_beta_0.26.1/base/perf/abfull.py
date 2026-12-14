@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
+import os as _os;_B=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 """変更前（A）と変更後（B）を交互に測る（同じ時間帯・同じ条件で比べるため）。ブラウザでのシミュレーション。実機の値ではない。
 A = 0.25.1（http://127.0.0.1:8766/）  B = 0.26（http://127.0.0.1:8765/）"""
 import sys,json,time,statistics as st
-sys.path.insert(0,'/home/claude/base/perf')
+sys.path.insert(0,_B+'/perf')
 import bench
 from playwright.sync_api import sync_playwright
 N=int(sys.argv[1]) if len(sys.argv)>1 else 5; IDLE=int(sys.argv[2]) if len(sys.argv)>2 else 60
@@ -49,4 +50,4 @@ with sync_playwright() as p:
 out={lab:{k:({'avg':round(st.mean(v),1),'max':round(max(v),1),'n':len(v)} if isinstance(v,list) and v and isinstance(v[0],(int,float)) else v) for k,v in R[lab].items()} for lab in R}
 out['env']={'kind':'ブラウザでのシミュレーション（実機ではない）','browser':'Chromium (Playwright) headless','viewport':'390x844 @2x','cpu':'boot は1倍と4倍、ほかは4倍遅延','order':'A と B を交互','runs':N,'idleRuns':3,'idleSec':IDLE}
 out['secs']=round(time.time()-t0)
-json.dump(out,open('/home/claude/base/perf/out/ab_final.json','w'),ensure_ascii=False,indent=1); print('done',out['secs'])
+json.dump(out,open(_B+'/perf/out/ab_final.json','w'),ensure_ascii=False,indent=1); print('done',out['secs'])
