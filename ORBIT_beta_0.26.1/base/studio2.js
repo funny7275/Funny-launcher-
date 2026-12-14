@@ -78,7 +78,7 @@ function fxClean(){const g=$('#ghost'),pg=$('#pg');g.innerHTML='';g.style.cssTex
 function fxEnd(){if(FX&&FX.s){const s=FX.s;s.stop()}if(FX)fxClean()}
 /* 開く：from（押した行）があれば、その行が広がる。無ければ右から入る */
 function fxOpen(html,sy,from){const g=ghostOf(html,sy),pg=$('#pg'),wr=$('#pgw').getBoundingClientRect();g.style.zIndex=0;pg.classList.add('nv');
- let R=null;if(from&&from.getBoundingClientRect){const r=from.getBoundingClientRect();if(r.height>0&&r.bottom>wr.top&&r.top<wr.bottom)R={t:r.top-wr.top,l:r.left-wr.left,b:wr.bottom-r.bottom,r:wr.right-r.right}}
+ let R=null;if(from){const r=from.getBoundingClientRect?from.getBoundingClientRect():from;if(r.height>0&&r.bottom>wr.top&&r.top<wr.bottom)R={t:r.top-wr.top,l:r.left-wr.left,b:wr.bottom-r.bottom,r:wr.right-r.right}}
  const W=wr.width;FX={dir:1};FX.s=SPR(p=>{const q=Math.max(0,Math.min(1,p));
    if(R){pg.style.clipPath='inset('+lerp(R.t,0,p).toFixed(1)+'px '+lerp(R.r,0,p).toFixed(1)+'px '+lerp(R.b,0,p).toFixed(1)+'px '+lerp(R.l,0,p).toFixed(1)+'px round '+lerp(20,0,q).toFixed(1)+'px)';pg.style.opacity=Math.min(1,.25+q*1.4).toFixed(3);pg.style.transform='translateY('+lerp(R.t*.06,0,p).toFixed(1)+'px)'}
    else{pg.style.transform='translateX('+((1-p)*W).toFixed(1)+'px)';pg.style.boxShadow='-20px 0 40px rgba(0,0,0,'+(.35*(1-q)).toFixed(3)+')'}
@@ -92,7 +92,7 @@ function fxBack(html,sy,toEl,drag){const g=ghostOf(html,sy),pg=$('#pg'),wr=$('#p
    else{g.style.transform='translateX('+((1-p)*W).toFixed(1)+'px)';g.style.boxShadow='-20px 0 40px rgba(0,0,0,'+(.35*q).toFixed(3)+')';g.style.borderRadius=(Math.min(1,(1-p)*4)*22).toFixed(1)+'px'}
    pg.style.transform=R?'scale('+lerp(1,.94,q).toFixed(4)+')':'translateX('+(-p*W*.28).toFixed(1)+'px)';pg.style.setProperty('--gd','0');pg.style.filter=q>.01?'brightness('+lerp(1,.6,q).toFixed(3)+')':''},R?420:470,R?.9:.92);
  FX.s.set(1);if(!drag)FX.s.to(0,()=>{pg.style.filter='';fxClean()});return FX}
-nav=function(to,o){fxEnd();o=o||{};const pg=$('#pg'),html=pg.innerHTML,sy=pg.scrollTop,cur=NAV[NAV.length-1];SCR[NAV.length-1+':'+cur]=sy;NAV.push(to);draw();pg.scrollTop=0;hdScr();if(o.instant)return;fxOpen(html,sy,o.from)};
+nav=function(to,o){fxEnd();o=o||{};const pg=$('#pg'),html=pg.innerHTML,sy=pg.scrollTop,cur=NAV[NAV.length-1],fr=o.from&&o.from.getBoundingClientRect?o.from.getBoundingClientRect():null;SCR[NAV.length-1+':'+cur]=sy;NAV.push(to);draw();pg.scrollTop=0;hdScr();if(o.instant)return;fxOpen(html,sy,fr)};
 back=function(o){o=o||{};if(closeDlg())return true;const a=$('#app');if(a.classList.contains('big')){a.classList.remove('big');stage();return true}
  if(NAV.length>1){fxEnd();const pg=$('#pg'),html=pg.innerHTML,sy=pg.scrollTop,from=NAV.pop();draw();const k=(NAV.length-1)+':'+NAV[NAV.length-1];pg.scrollTop=SCR[k]||0;hdScr();const el=$('#pg [data-nav="'+from+'"]');fxBack(html,sy,el,o.drag);return true}
  if(QRY){QRY='';draw();return true}
@@ -100,7 +100,7 @@ back=function(o){o=o||{};if(closeDlg())return true;const a=$('#app');if(a.classL
 anim=function(){};
 window.ORBIT_N.back=back;Object.assign(window.STUDIO,{nav:(t,o)=>nav(t,o),back:o=>back(o)});
 /* 横に払って戻る（指についてくる） */
-{let st=null;const NO='input,select,textarea,.seg,.ps,.fc,.chips,.qk,.wd,.fg,#stage,.gpv';
+{let st=null;const NO='input,select,textarea,.ps,.fc,.chips,#stage';
  document.addEventListener('pointerdown',e=>{if(NAV.length<2||e.button>0||$('#dlg').classList.contains('on')||$('#app').classList.contains('big'))return;if(!e.target.closest('#pg')||e.target.closest(NO))return;st={x:e.clientX,y:e.clientY,t:e.timeStamp,on:false,id:e.pointerId,vx:0,lx:e.clientX,lt:e.timeStamp}},true);
  document.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
   if(!st.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){st=null;return}if(dx>14&&dx>Math.abs(dy)*1.5){st.on=true;st.W=$('#pgw').getBoundingClientRect().width;back({drag:true});if(!FX||!FX.drag){st=null;return}try{e.target.releasePointerCapture&&e.target.releasePointerCapture(e.pointerId)}catch(_){}}else return}
@@ -116,8 +116,10 @@ document.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-hx]')){e.stopPropagation();e.preventDefault();const id=b.dataset.hx,n=document.getElementById(id);if(XO.has(id))XO.delete(id);else XO.add(id);if(n)n.classList.toggle('xo',XO.has(id));vib(4);return}
  if(b=t.closest('[data-rst]')){e.stopPropagation();e.preventDefault();const k=b.dataset.rst;vib(8);setp(D,k,clone(defOf(k)));changed();return}
  if(b=t.closest('#pg [data-nav]')){e.stopPropagation();vib(5);nav(b.dataset.nav,{from:b.classList.contains('row')||b.parentNode.classList.contains('qk')?b:null});return}
- if(b=t.closest('#pg [data-goto]')){e.stopPropagation();const[cid,i]=b.dataset.goto.split(':'),it=catOf(cid).items[+i];if(it.adv)OPENADV[cid]=1;vib(5);const pg=$('#pg'),html=pg.innerHTML,sy=pg.scrollTop;fxEnd();QRY='';NAV=['top',cid];draw();pg.scrollTop=0;fxOpen(html,sy,b);setTimeout(()=>{const n=$('#i'+cid+'-'+i);if(n){n.scrollIntoView({block:'center',behavior:RMS?'auto':'smooth'});(n.firstElementChild&&n.firstElementChild.classList.contains('grp')?n.firstElementChild:n).classList.add('hl')}},RMS?0:260);return}
+ if(b=t.closest('#pg [data-goto]')){e.stopPropagation();const[cid,i]=b.dataset.goto.split(':'),it=catOf(cid).items[+i];if(it.adv)OPENADV[cid]=1;vib(5);fxEnd();const pg=$('#pg'),html=pg.innerHTML,sy=pg.scrollTop,fr=b.getBoundingClientRect();QRY='';NAV=['top',cid];draw();pg.scrollTop=0;fxOpen(html,sy,fr);setTimeout(()=>{const n=$('#i'+cid+'-'+i);if(n){n.scrollIntoView({block:'center',behavior:RMS?'auto':'smooth'});(n.firstElementChild&&n.firstElementChild.classList.contains('grp')?n.firstElementChild:n).classList.add('hl')}},RMS?0:260);return}
  if(t.closest('#un')){e.stopPropagation();undo();return}},true);
+/* 検索欄を空にしたら、はじめの画面に戻す（結果の欄だけが残らないように） */
+document.addEventListener('input',e=>{const t=e.target;if(t.id!=='q'||t.value.trim())return;e.stopPropagation();QRY='';draw();const q=$('#q');if(q){q.focus()}},true);
 /* ── ひとつ前に戻す ── */
 let UNDO=[],PREVD=clone(D),UNSKIP=false;
 {const c0=changed;changed=function(r){if(!UNSKIP&&diff(PREVD,D).length){UNDO.push(PREVD);if(UNDO.length>50)UNDO.shift()}PREVD=clone(D);c0(r);unBtn()}}
