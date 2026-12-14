@@ -1,6 +1,6 @@
 # CLAUDE.md — ORBIT β（Android ランチャー）引き継ぎ書
 
-最終更新：2026-12-14（最新版 0.26.1 / versionCode 35 の時点）
+最終更新：2026-12-14（最新版 0.26.1 / versionCode 35 の時点。ソースをリポジトリへ移行・第3段階の計画を追加）
 
 このファイルは、claude.ai のチャットで作ってきた ORBIT を Claude Code に移す時の引き継ぎ書です。
 作業を始める前に必ず全部読んでください。特に「1. 持ち主と報告の決まり」と「12. してはいけない事」は毎回守ってください。
@@ -69,22 +69,23 @@ ORBIT 2〜9（宇宙・軌道の HTML ランチャー）→ ORBIT 9 を APK 化 
 ## 4. 復元・ビルド・配布
 
 ### 4-1. ソースのありか
-チャット側の作業場所は消えている事があります。控えは次の所にあります（claude.ai の作業場所 `/mnt/user-data/outputs/`）。Claude Code に移す時はこれをダウンロードして展開してください。
+**ソースはこのリポジトリに入っています**（2026-12-14 に移行済み）。以下、`base/` `o9/` と書いた所は `ORBIT_beta_0.26.1/base/`・`ORBIT_beta_0.26.1/o9/` の事です。
 
-| 控え | 中身 |
+| 場所 | 中身 |
 |---|---|
-| `base_backup.tgz`（2026-11-19、最新・0.26.1） | `base/`（画面のソース・試験・計測）＋ `o9/android/app/src`＋`o9/android/build_apk.sh` |
-| `o9_backup.tgz`（2026-11-15） | ORBIT 9 一式。**β のビルドにも要る物が入っている**：`o9/build.py`、`o9/android/fonts/*.woff2` と `fonts.css`、`o9/src/shade.html`、`o9/android/app/src/main/res/` |
-| `backup_0.25.0_before_stage2.tgz` | 軽量化（第2段階）の前の 0.25.0 |
-| `o10_backup.tgz` / `rebirth_backup.tgz` | ORBIT 10 試作・REBIRTH の構想（β では使っていない） |
-| `apk/` | 配った APK（最新 `ORBIT_base_0.26.1.apk`、948,363 バイト） |
+| `ORBIT_beta_0.26.1/base/` | 画面のソース・試験・計測・各版の報告（ここがほぼ全部） |
+| `ORBIT_beta_0.26.1/o9/` | Android 側（Java・Manifest・res・字・`build_apk.sh`）と、`build_apk.sh` が最初に呼ぶ ORBIT 9 の `build.py`・`src/shade.html` |
+| `old_generations/` | ORBIT 10 試作・REBIRTH の構想（β では使っていない） |
+| `ファイル一覧.md` | 全ファイルの一覧と説明 |
 
-復元の順番：**`o9_backup.tgz` を先に展開 → その上に `base_backup.tgz` を展開**（新しい方で上書き）。
+- 入っていない物：**署名の鍵**（`orbit_keys/`）、APK、`dist/`・`out/`（作り直せる物）。
+- 古い控え（claude.ai の `/mnt/user-data/outputs/` の `*.tgz`）と git のタグ（v0.25.0〜v0.26.1）はこのリポジトリには無い。git の記録はここが最初。
+- `o9/android/` の build.gradle・settings.gradle は ORBIT 9 時代の古い物（β では使わない）。
 
-- 以前は `/home/claude` に git の記録（タグ v0.25.0, v0.25.1, v0.25.2（枝 measure）, v0.26.0, v0.26.1）がありましたが、**`.git` は控えに入っていないので履歴は失われています**。移した後で `git init` して 0.26.1 を最初の記録にしてください。
-
-### 4-2. パスの注意
-`build.py` と `build_apk.sh` に **`/home/claude/...` と `/mnt/user-data/outputs/orbit_keys` が直接書かれています**。Claude Code の環境で場所が違う時は、まずここを環境変数か相対パスに直してください（動きは変えない）。
+### 4-2. パス（2026-12-14 に直し済み）
+- `base/build.py`・試験（`t*.py` など）・`perf/*.py` は、自分のファイルの場所から相対で探すように直した（動きは同じ）。
+- `build_apk.sh`：`base/` は `o9/../base` を使う。鍵の場所は **`ORBIT_KEYS`**（省略時は昔の `/mnt/user-data/outputs/orbit_keys`）、SDK は `ANDROID_HOME`。ORBIT 10 を作る時だけ `O10`。
+- **この Claude Code の環境には Android SDK と鍵が無いので、APK はここでは作れない。** 鍵は作り直さない（§12）。
 
 ### 4-3. 画面を組み立てる
 ```bash
@@ -255,6 +256,8 @@ cd base/dist && setsid nohup python3 -m http.server 8765 >/dev/null 2>&1 &   # �
 cd base && python3 build.py && for t in t.py t2.py t3.py … t26.py; do python3 $t; done
 ```
 - 26本・788項目がすべて合格するのが基準（0.26.1）。t7 と t22 は続けて流すとまれに落ちる（単独では通る）。
+- Claude Code の環境では Python の Playwright を先に入れる：`pip install --break-system-packages playwright==1.63.0`（ブラウザは入っている物を使う。`playwright install` はしない）。
+- t6 の「押すとブラウザで開く」はネットワークが閉じた環境では落ちる（google.com に出られないため。コードの問題ではない）。
 - **機能を変えたら、先に試験を足すか直してから** コードを変える。試験を弱めて通すのは禁止（待ち時間の調整は可、理由を書く）。
 - 計測：`perf/bench.py`（ブラウザのまね、CPU 1倍／4倍、待機60秒×3、操作、Studio、開閉の繰り返し）→ `perf/out/*.json`。`perf/abfull.py` は前の版と交互に比べる（片方ずつ続けて測ると偏る）。
 - ブラウザの結果（0.25.1 → 0.26.1）：待機の rAF 182→29回/秒、タイマー15→1本、待機の JS 42〜64%減、起動の時計とアイコン 33〜46%短縮、画面 1.03→0.62MB、Studio 19%短縮。**一覧・検索・フォルダ・設定を開く速さはほぼ変わらず。** 全部ブラウザでのまねで、実機は未計測。
@@ -263,6 +266,7 @@ cd base && python3 build.py && for t in t.py t2.py t3.py … t26.py; do python3 
 
 ## 10. 次にやりたい事（優先順）
 
+0. **【品質向上 第3段階（モーション・触り心地・見た目）】** 調査と計画：`base/ORBIT_品質向上_第3段階_調査と計画.md`。動きの棚卸し・フォルダの測定（途中で閉じると全開に跳ぶ等）・S/A/B/C の分類・参考資料（Emil／Jakub を中心）・段階の順。下の 1 番はこの第1段階に含まれる。
 1. **【本人の最新の依頼・未着手】フォルダを開く時のチカつき・カクつき・一瞬のラグを直す**＋**UI 全体をもっと洗練（全面一新、できる所は全部）**（2026-12-04、動画 `9389.mp4` つき）。
    - 原因の候補（ブラウザで見えている物）：40個のフォルダを開くとコマ落ち、開く時に中身を丸ごと作っている、content-visibility の出し入れ、包み直しの重なり。まず動画のコマを見て、何が起きているか確かめてから直す。
    - 「全面一新」でも**機能・設定・カスタマイズは消さない**。先にデザインの方向（見た目の案）を見せる進め方を本人は好む（ORBIT 9 以来）。前後の比較を見せる。直した後にデザイナー目線で違和感を20個以上探して直す（本人の希望）。

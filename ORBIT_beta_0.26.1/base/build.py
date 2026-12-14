@@ -7,7 +7,7 @@ os.makedirs(H+'/dist/ckf',exist_ok=True)
 # 0.26：時計の字（約0.4MB）はホームの中に入れず、別のファイルにして後から読む（ホームは起動時に今の字だけを先に入れる）
 open(H+'/dist/ckf/all.css','w',encoding='utf-8').write(open(H+'/clockfonts.css',encoding='utf-8').read())
 open(H+'/dist/orbit.html','w',encoding='utf-8').write(s.replace('<!--FONTS-->',FL))
-open(H+'/dist/orbit_apk.html','w',encoding='utf-8').write(s.replace('<!--FONTS-->',CSP+'<style>'+open('/home/claude/o9/android/fonts/fonts.css',encoding='utf-8').read()+'</style>'))
+open(H+'/dist/orbit_apk.html','w',encoding='utf-8').write(s.replace('<!--FONTS-->',CSP+'<style>'+open(os.path.join(os.path.dirname(H),'o9/android/fonts/fonts.css'),encoding='utf-8').read()+'</style>'))
 print('built',len(s))
 
 # ORBIT Studio（別の入口）。時計の字の見本のため clockfonts を同梱。プレビューはホームを ?preview=1 で埋め込む
@@ -15,5 +15,5 @@ st=open(H+'/studio.html',encoding='utf-8').read().replace('/*CKF*/',open(H+'/clo
 # 0.26：Studio も時計の字（約0.4MB）を中に入れず、画面が出た後に読む（字の見本は読み終わった時に揃う）
 CSP2=CSP.replace("frame-src 'none'","frame-src 'self'")
 open(H+'/dist/studio.html','w',encoding='utf-8').write(st.replace('/*PVURL*/','orbit.html?preview=1').replace('<!--FONTS-->',FL))
-open(H+'/dist/studio_apk.html','w',encoding='utf-8').write(st.replace('/*PVURL*/','/index.html?preview=1').replace('<!--FONTS-->',CSP2+'<style>'+open('/home/claude/o9/android/fonts/fonts.css',encoding='utf-8').read()+'</style>'))
+open(H+'/dist/studio_apk.html','w',encoding='utf-8').write(st.replace('/*PVURL*/','/index.html?preview=1').replace('<!--FONTS-->',CSP2+'<style>'+open(os.path.join(os.path.dirname(H),'o9/android/fonts/fonts.css'),encoding='utf-8').read()+'</style>'))
 print('studio',len(st))

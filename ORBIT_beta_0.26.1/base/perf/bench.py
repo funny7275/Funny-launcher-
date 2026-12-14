@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os as _os;_B=_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 """ORBIT 性能の基準計測（ブラウザでのシミュレーション。実機の値ではない）
 使い方: python3 perf/bench.py <ラベル> [回数]
  - Chromium（Playwright）・390×844・2倍密度・タッチあり・CPU 4倍遅延（CDP Emulation.setCPUThrottlingRate）
@@ -143,6 +144,6 @@ if __name__=='__main__':
         R['churn'],ce=churn(b); R['churn_errs']=ce[:3]
         b.close()
     R['secs']=round(time.time()-t0)
-    os.makedirs('/home/claude/base/perf/out',exist_ok=True)
-    open(f'/home/claude/base/perf/out/{LABEL}.json','w').write(json.dumps(R,ensure_ascii=False,indent=1))
+    os.makedirs(_B+'/perf/out',exist_ok=True)
+    open(_B+f'/perf/out/{LABEL}.json','w').write(json.dumps(R,ensure_ascii=False,indent=1))
     print('done',R['secs'])

@@ -1,5 +1,6 @@
+import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
-O='/home/claude/base/out/'; R=[]
+O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:220])
 MOCK="""window.__O=[];window.__M={on:true,pkg:'p1',app:'YT Music',title:'夜に駆ける・とても長い曲名のテスト',artist:'YOASOBI',playing:true,art:'a1',dur:261000,pos:60000,spd:1,at:1000,now:1000};
 window.__N=[{key:'n1',pkg:'p0',app:'LINE',title:'田中',text:'了解です。明日よろしく',t:Date.now()-120000,clear:true},{key:'n2',pkg:'p0',app:'LINE',title:'母',text:'今日ごはんいる？',t:Date.now()-60000,clear:true},{key:'n3',pkg:'p2',app:'Gmail',title:'図書館',text:'予約の本が届きました',t:Date.now()-3600000,clear:true},{key:'n4',pkg:'p1',app:'YT Music',title:'再生中',text:'',t:Date.now(),clear:false,ongoing:true}];
