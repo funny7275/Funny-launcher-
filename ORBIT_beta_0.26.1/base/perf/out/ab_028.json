@@ -1,0 +1,1257 @@
+{
+ "A": {
+  "boot_x1.first.fcp": {
+   "avg": 156,
+   "max": 168,
+   "n": 2
+  },
+  "boot_x1.first.dcl": {
+   "avg": 143.9,
+   "max": 148.1,
+   "n": 2
+  },
+  "boot_x1.first.tti": {
+   "avg": 143.9,
+   "max": 148.1,
+   "n": 2
+  },
+  "boot_x1.first.clock": {
+   "avg": 126.1,
+   "max": 135.8,
+   "n": 2
+  },
+  "boot_x1.first.icons": {
+   "avg": 126.2,
+   "max": 135.9,
+   "n": 2
+  },
+  "boot_x1.first.longest": {
+   "avg": 101.5,
+   "max": 109,
+   "n": 2
+  },
+  "boot_x1.first.cpu5s": {
+   "avg": 1085.5,
+   "max": 1155.0,
+   "n": 2
+  },
+  "boot_x1.first.heapMB": {
+   "avg": 2.8,
+   "max": 2.8,
+   "n": 2
+  },
+  "boot_x1.second.fcp": {
+   "avg": 88,
+   "max": 92,
+   "n": 2
+  },
+  "boot_x1.second.dcl": {
+   "avg": 58.5,
+   "max": 59,
+   "n": 2
+  },
+  "boot_x1.second.tti": {
+   "avg": 58.5,
+   "max": 59,
+   "n": 2
+  },
+  "boot_x1.second.clock": {
+   "avg": 58.9,
+   "max": 59.3,
+   "n": 2
+  },
+  "boot_x1.second.icons": {
+   "avg": 59.6,
+   "max": 60,
+   "n": 2
+  },
+  "boot_x1.second.longest": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "boot_x1.second.cpu5s": {
+   "avg": 977.3,
+   "max": 978.7,
+   "n": 2
+  },
+  "boot_x1.second.heapMB": {
+   "avg": 3.6,
+   "max": 3.7,
+   "n": 2
+  },
+  "boot_x4.first.fcp": {
+   "avg": 156,
+   "max": 164,
+   "n": 2
+  },
+  "boot_x4.first.dcl": {
+   "avg": 527.8,
+   "max": 542.1,
+   "n": 2
+  },
+  "boot_x4.first.tti": {
+   "avg": 1004,
+   "max": 1156,
+   "n": 2
+  },
+  "boot_x4.first.clock": {
+   "avg": 473.4,
+   "max": 486.1,
+   "n": 2
+  },
+  "boot_x4.first.icons": {
+   "avg": 474.0,
+   "max": 486.6,
+   "n": 2
+  },
+  "boot_x4.first.longest": {
+   "avg": 326,
+   "max": 334,
+   "n": 2
+  },
+  "boot_x4.first.cpu5s": {
+   "avg": 3598.9,
+   "max": 3652.8,
+   "n": 2
+  },
+  "boot_x4.first.heapMB": {
+   "avg": 3.0,
+   "max": 3.3,
+   "n": 2
+  },
+  "boot_x4.second.fcp": {
+   "avg": 170,
+   "max": 212,
+   "n": 2
+  },
+  "boot_x4.second.dcl": {
+   "avg": 429.7,
+   "max": 554.1,
+   "n": 2
+  },
+  "boot_x4.second.tti": {
+   "avg": 1102,
+   "max": 1401,
+   "n": 2
+  },
+  "boot_x4.second.clock": {
+   "avg": 368.3,
+   "max": 474.9,
+   "n": 2
+  },
+  "boot_x4.second.icons": {
+   "avg": 374.0,
+   "max": 486.3,
+   "n": 2
+  },
+  "boot_x4.second.longest": {
+   "avg": 190,
+   "max": 242,
+   "n": 2
+  },
+  "boot_x4.second.cpu5s": {
+   "avg": 3819.0,
+   "max": 4368.4,
+   "n": 2
+  },
+  "boot_x4.second.heapMB": {
+   "avg": 4.4,
+   "max": 4.8,
+   "n": 2
+  },
+  "op.page_switch.frames": {
+   "avg": 134,
+   "max": 136,
+   "n": 2
+  },
+  "op.page_switch.drops": {
+   "avg": 0.5,
+   "max": 1,
+   "n": 2
+  },
+  "op.page_switch.maxFrame": {
+   "avg": 25,
+   "max": 33,
+   "n": 2
+  },
+  "op.page_switch.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.drawer_open.frames": {
+   "avg": 90.5,
+   "max": 91,
+   "n": 2
+  },
+  "op.drawer_open.drops": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.drawer_open.maxFrame": {
+   "avg": 17,
+   "max": 17,
+   "n": 2
+  },
+  "op.drawer_open.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.search_type.frames": {
+   "avg": 132,
+   "max": 134,
+   "n": 2
+  },
+  "op.search_type.drops": {
+   "avg": 5,
+   "max": 6,
+   "n": 2
+  },
+  "op.search_type.maxFrame": {
+   "avg": 50,
+   "max": 50,
+   "n": 2
+  },
+  "op.search_type.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.search_type.respMs": {
+   "avg": 36.4,
+   "max": 39.4,
+   "n": 2
+  },
+  "op.filter_tab.frames": {
+   "avg": 48.5,
+   "max": 50,
+   "n": 2
+  },
+  "op.filter_tab.drops": {
+   "avg": 3,
+   "max": 3,
+   "n": 2
+  },
+  "op.filter_tab.maxFrame": {
+   "avg": 107,
+   "max": 121,
+   "n": 2
+  },
+  "op.filter_tab.ltMs": {
+   "avg": 108,
+   "max": 116,
+   "n": 2
+  },
+  "op.filter_tab.respMs": {
+   "avg": 144.7,
+   "max": 149.7,
+   "n": 2
+  },
+  "op.filter_back.frames": {
+   "avg": 65.5,
+   "max": 86,
+   "n": 2
+  },
+  "op.filter_back.drops": {
+   "avg": 4,
+   "max": 6,
+   "n": 2
+  },
+  "op.filter_back.maxFrame": {
+   "avg": 239,
+   "max": 245,
+   "n": 2
+  },
+  "op.filter_back.ltMs": {
+   "avg": 86,
+   "max": 111,
+   "n": 2
+  },
+  "op.filter_back.respMs": {
+   "avg": 320.7,
+   "max": 328.2,
+   "n": 2
+  },
+  "op.drawer_fast_scroll.frames": {
+   "avg": 286.5,
+   "max": 380,
+   "n": 2
+  },
+  "op.drawer_fast_scroll.drops": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.drawer_fast_scroll.maxFrame": {
+   "avg": 17,
+   "max": 17,
+   "n": 2
+  },
+  "op.drawer_fast_scroll.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.back_home.frames": {
+   "avg": 126.5,
+   "max": 153,
+   "n": 2
+  },
+  "op.back_home.drops": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.back_home.maxFrame": {
+   "avg": 17,
+   "max": 17,
+   "n": 2
+  },
+  "op.back_home.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.back_home.respMs": {
+   "avg": 21.6,
+   "max": 22.6,
+   "n": 2
+  },
+  "op.folder_open.frames": {
+   "avg": 40.5,
+   "max": 42,
+   "n": 2
+  },
+  "op.folder_open.drops": {
+   "avg": 5,
+   "max": 6,
+   "n": 2
+  },
+  "op.folder_open.maxFrame": {
+   "avg": 83.5,
+   "max": 117,
+   "n": 2
+  },
+  "op.folder_open.ltMs": {
+   "avg": 57,
+   "max": 114,
+   "n": 2
+  },
+  "op.folder_open.respMs": {
+   "avg": 143.3,
+   "max": 190.4,
+   "n": 2
+  },
+  "op.folder_scroll.frames": {
+   "avg": 253,
+   "max": 254,
+   "n": 2
+  },
+  "op.folder_scroll.drops": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.folder_scroll.maxFrame": {
+   "avg": 17,
+   "max": 17,
+   "n": 2
+  },
+  "op.folder_scroll.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.widget_show.frames": {
+   "avg": 45,
+   "max": 45,
+   "n": 2
+  },
+  "op.widget_show.drops": {
+   "avg": 1,
+   "max": 1,
+   "n": 2
+  },
+  "op.widget_show.maxFrame": {
+   "avg": 41.5,
+   "max": 50,
+   "n": 2
+  },
+  "op.widget_show.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.widget_show.respMs": {
+   "avg": 59.2,
+   "max": 62.6,
+   "n": 2
+  },
+  "op.settings_open.frames": {
+   "avg": 44.5,
+   "max": 45,
+   "n": 2
+  },
+  "op.settings_open.drops": {
+   "avg": 2,
+   "max": 3,
+   "n": 2
+  },
+  "op.settings_open.maxFrame": {
+   "avg": 100,
+   "max": 117,
+   "n": 2
+  },
+  "op.settings_open.ltMs": {
+   "avg": 88.5,
+   "max": 90,
+   "n": 2
+  },
+  "op.settings_open.respMs": {
+   "avg": 115.6,
+   "max": 123,
+   "n": 2
+  },
+  "op.app_launch_return.frames": {
+   "avg": 56,
+   "max": 56,
+   "n": 2
+  },
+  "op.app_launch_return.drops": {
+   "avg": 1,
+   "max": 1,
+   "n": 2
+  },
+  "op.app_launch_return.maxFrame": {
+   "avg": 33,
+   "max": 33,
+   "n": 2
+  },
+  "op.app_launch_return.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.app_launch_return.respMs": {
+   "avg": 43.1,
+   "max": 44.4,
+   "n": 2
+  },
+  "errs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "idle_plain.rafPerSec": {
+   "avg": 25.6,
+   "max": 27.4,
+   "n": 3
+  },
+  "idle_plain.rafBy": {
+   "W.requestAnimationFrame": 23
+  },
+  "idle_plain.intervals": {
+   "avg": 1000,
+   "max": 1000,
+   "n": 1
+  },
+  "idle_plain.intervalFiresPerMin": {
+   "avg": 60.0,
+   "max": 60.0,
+   "n": 3
+  },
+  "idle_plain.timeoutFiresPerMin": {
+   "avg": 927.0,
+   "max": 933.0,
+   "n": 3
+  },
+  "idle_plain.cpuMsPerSec": {
+   "avg": 280.2,
+   "max": 287.4,
+   "n": 3
+  },
+  "idle_plain.scriptMsPerSec": {
+   "avg": 23.5,
+   "max": 24.7,
+   "n": 3
+  },
+  "idle_plain.layoutsPerMin": {
+   "avg": 3.0,
+   "max": 3.0,
+   "n": 3
+  },
+  "idle_plain.styleRecalcsPerMin": {
+   "avg": 3.0,
+   "max": 3.0,
+   "n": 3
+  },
+  "idle_plain.domMutPerMin": {
+   "avg": 6.0,
+   "max": 6.0,
+   "n": 3
+  },
+  "idle_plain.bridgePerMin": {
+   "perfInfo": 6
+  },
+  "idle_plain.heapDeltaMB": {
+   "avg": -0.1,
+   "max": 0.2,
+   "n": 3
+  },
+  "idle_plain.hbTasks": {
+   "avg": 15,
+   "max": 15,
+   "n": 3
+  },
+  "idle_plain.longtasks": {
+   "avg": 0,
+   "max": 0,
+   "n": 3
+  },
+  "idle_full.rafPerSec": {
+   "avg": 16.3,
+   "max": 16.4,
+   "n": 3
+  },
+  "idle_full.": {
+   "perfInfo": 6,
+   "media": 3
+  },
+  "idle_full.intervalFiresPerMin": {
+   "avg": 60.0,
+   "max": 60.0,
+   "n": 3
+  },
+  "idle_full.timeoutFiresPerMin": {
+   "avg": 915.0,
+   "max": 915.0,
+   "n": 3
+  },
+  "idle_full.cpuMsPerSec": {
+   "avg": 269.8,
+   "max": 276.1,
+   "n": 3
+  },
+  "idle_full.scriptMsPerSec": {
+   "avg": 22.4,
+   "max": 23.7,
+   "n": 3
+  },
+  "idle_full.layoutsPerMin": {
+   "avg": 6.0,
+   "max": 6.0,
+   "n": 3
+  },
+  "idle_full.styleRecalcsPerMin": {
+   "avg": 973.0,
+   "max": 990.0,
+   "n": 3
+  },
+  "idle_full.domMutPerMin": {
+   "avg": 15.0,
+   "max": 15.0,
+   "n": 3
+  },
+  "idle_full.heapDeltaMB": {
+   "avg": 0.5,
+   "max": 0.5,
+   "n": 3
+  },
+  "idle_full.hbTasks": {
+   "avg": 15,
+   "max": 15,
+   "n": 3
+  },
+  "idle_full.longtasks": {
+   "avg": 0,
+   "max": 0,
+   "n": 3
+  },
+  "studio.fcp": {
+   "avg": 462,
+   "max": 468,
+   "n": 2
+  },
+  "studio.dcl": {
+   "avg": 661.1,
+   "max": 782.2,
+   "n": 2
+  },
+  "studio.load": {
+   "avg": 1492.7,
+   "max": 1753.9,
+   "n": 2
+  },
+  "studio.cpu5s": {
+   "avg": 1685.3,
+   "max": 1704.2,
+   "n": 2
+  },
+  "churn": [
+   {
+    "heapMB": 2.21,
+    "nodes": 3918,
+    "listeners": 153,
+    "intervals": 1,
+    "dom": 1681
+   },
+   {
+    "heapMB": 2.36,
+    "nodes": 3918,
+    "listeners": 153,
+    "intervals": 1,
+    "dom": 1681
+   },
+   {
+    "heapMB": 2.33,
+    "nodes": 3918,
+    "listeners": 153,
+    "intervals": 1,
+    "dom": 1681
+   },
+   {
+    "heapMB": 2.33,
+    "nodes": 3918,
+    "listeners": 153,
+    "intervals": 1,
+    "dom": 1681
+   }
+  ]
+ },
+ "B": {
+  "boot_x1.first.fcp": {
+   "avg": 156,
+   "max": 168,
+   "n": 2
+  },
+  "boot_x1.first.dcl": {
+   "avg": 140.4,
+   "max": 151.5,
+   "n": 2
+  },
+  "boot_x1.first.tti": {
+   "avg": 240.5,
+   "max": 256,
+   "n": 2
+  },
+  "boot_x1.first.clock": {
+   "avg": 126.0,
+   "max": 137.2,
+   "n": 2
+  },
+  "boot_x1.first.icons": {
+   "avg": 126.1,
+   "max": 137.3,
+   "n": 2
+  },
+  "boot_x1.first.longest": {
+   "avg": 97.5,
+   "max": 101,
+   "n": 2
+  },
+  "boot_x1.first.cpu5s": {
+   "avg": 1123.9,
+   "max": 1183.5,
+   "n": 2
+  },
+  "boot_x1.first.heapMB": {
+   "avg": 3.1,
+   "max": 3.1,
+   "n": 2
+  },
+  "boot_x1.second.fcp": {
+   "avg": 130,
+   "max": 140,
+   "n": 2
+  },
+  "boot_x1.second.dcl": {
+   "avg": 103.3,
+   "max": 116.9,
+   "n": 2
+  },
+  "boot_x1.second.tti": {
+   "avg": 103.3,
+   "max": 116.9,
+   "n": 2
+  },
+  "boot_x1.second.clock": {
+   "avg": 92.1,
+   "max": 103.3,
+   "n": 2
+  },
+  "boot_x1.second.icons": {
+   "avg": 92.2,
+   "max": 103.4,
+   "n": 2
+  },
+  "boot_x1.second.longest": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "boot_x1.second.cpu5s": {
+   "avg": 1083.3,
+   "max": 1096.8,
+   "n": 2
+  },
+  "boot_x1.second.heapMB": {
+   "avg": 4.8,
+   "max": 5.0,
+   "n": 2
+  },
+  "boot_x4.first.fcp": {
+   "avg": 180,
+   "max": 192,
+   "n": 2
+  },
+  "boot_x4.first.dcl": {
+   "avg": 608.4,
+   "max": 612,
+   "n": 2
+  },
+  "boot_x4.first.tti": {
+   "avg": 1094.5,
+   "max": 1251,
+   "n": 2
+  },
+  "boot_x4.first.clock": {
+   "avg": 545.2,
+   "max": 548.5,
+   "n": 2
+  },
+  "boot_x4.first.icons": {
+   "avg": 546.2,
+   "max": 549.1,
+   "n": 2
+  },
+  "boot_x4.first.longest": {
+   "avg": 360,
+   "max": 373,
+   "n": 2
+  },
+  "boot_x4.first.cpu5s": {
+   "avg": 4161.5,
+   "max": 4482.7,
+   "n": 2
+  },
+  "boot_x4.first.heapMB": {
+   "avg": 2.9,
+   "max": 2.9,
+   "n": 2
+  },
+  "boot_x4.second.fcp": {
+   "avg": 168,
+   "max": 176,
+   "n": 2
+  },
+  "boot_x4.second.dcl": {
+   "avg": 403.8,
+   "max": 436.3,
+   "n": 2
+  },
+  "boot_x4.second.tti": {
+   "avg": 1069,
+   "max": 1123,
+   "n": 2
+  },
+  "boot_x4.second.clock": {
+   "avg": 356.9,
+   "max": 387.9,
+   "n": 2
+  },
+  "boot_x4.second.icons": {
+   "avg": 356.9,
+   "max": 387.9,
+   "n": 2
+  },
+  "boot_x4.second.longest": {
+   "avg": 193,
+   "max": 217,
+   "n": 2
+  },
+  "boot_x4.second.cpu5s": {
+   "avg": 3901.7,
+   "max": 4091.6,
+   "n": 2
+  },
+  "boot_x4.second.heapMB": {
+   "avg": 4.9,
+   "max": 4.9,
+   "n": 2
+  },
+  "op.page_switch.frames": {
+   "avg": 137,
+   "max": 140,
+   "n": 2
+  },
+  "op.page_switch.drops": {
+   "avg": 2,
+   "max": 4,
+   "n": 2
+  },
+  "op.page_switch.maxFrame": {
+   "avg": 25,
+   "max": 33,
+   "n": 2
+  },
+  "op.page_switch.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.drawer_open.frames": {
+   "avg": 93,
+   "max": 94,
+   "n": 2
+  },
+  "op.drawer_open.drops": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.drawer_open.maxFrame": {
+   "avg": 17,
+   "max": 17,
+   "n": 2
+  },
+  "op.drawer_open.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.search_type.frames": {
+   "avg": 132,
+   "max": 132,
+   "n": 2
+  },
+  "op.search_type.drops": {
+   "avg": 4,
+   "max": 4,
+   "n": 2
+  },
+  "op.search_type.maxFrame": {
+   "avg": 67,
+   "max": 67,
+   "n": 2
+  },
+  "op.search_type.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.search_type.respMs": {
+   "avg": 37.5,
+   "max": 40.5,
+   "n": 2
+  },
+  "op.filter_tab.frames": {
+   "avg": 48.5,
+   "max": 56,
+   "n": 2
+  },
+  "op.filter_tab.drops": {
+   "avg": 3.5,
+   "max": 4,
+   "n": 2
+  },
+  "op.filter_tab.maxFrame": {
+   "avg": 133.5,
+   "max": 150,
+   "n": 2
+  },
+  "op.filter_tab.ltMs": {
+   "avg": 78.5,
+   "max": 83,
+   "n": 2
+  },
+  "op.filter_tab.respMs": {
+   "avg": 134.2,
+   "max": 171.9,
+   "n": 2
+  },
+  "op.filter_back.frames": {
+   "avg": 90,
+   "max": 92,
+   "n": 2
+  },
+  "op.filter_back.drops": {
+   "avg": 4,
+   "max": 4,
+   "n": 2
+  },
+  "op.filter_back.maxFrame": {
+   "avg": 166.5,
+   "max": 200,
+   "n": 2
+  },
+  "op.filter_back.ltMs": {
+   "avg": 60,
+   "max": 67,
+   "n": 2
+  },
+  "op.filter_back.respMs": {
+   "avg": 261.5,
+   "max": 287.9,
+   "n": 2
+  },
+  "op.drawer_fast_scroll.frames": {
+   "avg": 603,
+   "max": 621,
+   "n": 2
+  },
+  "op.drawer_fast_scroll.drops": {
+   "avg": 4.5,
+   "max": 6,
+   "n": 2
+  },
+  "op.drawer_fast_scroll.maxFrame": {
+   "avg": 33,
+   "max": 33,
+   "n": 2
+  },
+  "op.drawer_fast_scroll.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.back_home.frames": {
+   "avg": 117,
+   "max": 196,
+   "n": 2
+  },
+  "op.back_home.drops": {
+   "avg": 4.5,
+   "max": 9,
+   "n": 2
+  },
+  "op.back_home.maxFrame": {
+   "avg": 33.5,
+   "max": 50,
+   "n": 2
+  },
+  "op.back_home.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.back_home.respMs": {
+   "avg": 23.4,
+   "max": 25.1,
+   "n": 2
+  },
+  "op.folder_open.frames": {
+   "avg": 29,
+   "max": 39,
+   "n": 2
+  },
+  "op.folder_open.drops": {
+   "avg": 13,
+   "max": 18,
+   "n": 2
+  },
+  "op.folder_open.maxFrame": {
+   "avg": 75,
+   "max": 83,
+   "n": 2
+  },
+  "op.folder_open.ltMs": {
+   "avg": 107.5,
+   "max": 215,
+   "n": 2
+  },
+  "op.folder_open.respMs": {
+   "avg": 106.8,
+   "max": 123.5,
+   "n": 2
+  },
+  "op.folder_scroll.frames": {
+   "avg": 198.5,
+   "max": 256,
+   "n": 2
+  },
+  "op.folder_scroll.drops": {
+   "avg": 3,
+   "max": 6,
+   "n": 2
+  },
+  "op.folder_scroll.maxFrame": {
+   "avg": 25,
+   "max": 33,
+   "n": 2
+  },
+  "op.folder_scroll.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.widget_show.frames": {
+   "avg": 44.5,
+   "max": 45,
+   "n": 2
+  },
+  "op.widget_show.drops": {
+   "avg": 2,
+   "max": 3,
+   "n": 2
+  },
+  "op.widget_show.maxFrame": {
+   "avg": 41.5,
+   "max": 50,
+   "n": 2
+  },
+  "op.widget_show.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.widget_show.respMs": {
+   "avg": 62.9,
+   "max": 75.6,
+   "n": 2
+  },
+  "op.settings_open.frames": {
+   "avg": 65,
+   "max": 86,
+   "n": 2
+  },
+  "op.settings_open.drops": {
+   "avg": 3.5,
+   "max": 6,
+   "n": 2
+  },
+  "op.settings_open.maxFrame": {
+   "avg": 117,
+   "max": 117,
+   "n": 2
+  },
+  "op.settings_open.ltMs": {
+   "avg": 92.5,
+   "max": 94,
+   "n": 2
+  },
+  "op.settings_open.respMs": {
+   "avg": 130.4,
+   "max": 131.5,
+   "n": 2
+  },
+  "op.app_launch_return.frames": {
+   "avg": 56,
+   "max": 56,
+   "n": 2
+  },
+  "op.app_launch_return.drops": {
+   "avg": 0.5,
+   "max": 1,
+   "n": 2
+  },
+  "op.app_launch_return.maxFrame": {
+   "avg": 25,
+   "max": 33,
+   "n": 2
+  },
+  "op.app_launch_return.ltMs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "op.app_launch_return.respMs": {
+   "avg": 31.8,
+   "max": 42.2,
+   "n": 2
+  },
+  "errs": {
+   "avg": 0,
+   "max": 0,
+   "n": 2
+  },
+  "idle_plain.rafPerSec": {
+   "avg": 25.7,
+   "max": 28.4,
+   "n": 3
+  },
+  "idle_plain.rafBy": {
+   "W.requestAnimationFrame": 26
+  },
+  "idle_plain.intervals": {
+   "avg": 1000,
+   "max": 1000,
+   "n": 1
+  },
+  "idle_plain.intervalFiresPerMin": {
+   "avg": 60.0,
+   "max": 60.0,
+   "n": 3
+  },
+  "idle_plain.timeoutFiresPerMin": {
+   "avg": 926.0,
+   "max": 933.0,
+   "n": 3
+  },
+  "idle_plain.cpuMsPerSec": {
+   "avg": 279.0,
+   "max": 290.5,
+   "n": 3
+  },
+  "idle_plain.scriptMsPerSec": {
+   "avg": 23.5,
+   "max": 25.4,
+   "n": 3
+  },
+  "idle_plain.layoutsPerMin": {
+   "avg": 3.0,
+   "max": 3.0,
+   "n": 3
+  },
+  "idle_plain.styleRecalcsPerMin": {
+   "avg": 3.0,
+   "max": 3.0,
+   "n": 3
+  },
+  "idle_plain.domMutPerMin": {
+   "avg": 6.0,
+   "max": 6.0,
+   "n": 3
+  },
+  "idle_plain.bridgePerMin": {
+   "perfInfo": 6
+  },
+  "idle_plain.heapDeltaMB": {
+   "avg": -0.1,
+   "max": 0.2,
+   "n": 3
+  },
+  "idle_plain.hbTasks": {
+   "avg": 15,
+   "max": 15,
+   "n": 3
+  },
+  "idle_plain.longtasks": {
+   "avg": 0,
+   "max": 0,
+   "n": 3
+  },
+  "idle_full.rafPerSec": {
+   "avg": 16.3,
+   "max": 16.4,
+   "n": 3
+  },
+  "idle_full.": {
+   "perfInfo": 6,
+   "media": 3
+  },
+  "idle_full.intervalFiresPerMin": {
+   "avg": 60.0,
+   "max": 60.0,
+   "n": 3
+  },
+  "idle_full.timeoutFiresPerMin": {
+   "avg": 915.0,
+   "max": 915.0,
+   "n": 3
+  },
+  "idle_full.cpuMsPerSec": {
+   "avg": 261.7,
+   "max": 268.1,
+   "n": 3
+  },
+  "idle_full.scriptMsPerSec": {
+   "avg": 21.6,
+   "max": 22.6,
+   "n": 3
+  },
+  "idle_full.layoutsPerMin": {
+   "avg": 6.0,
+   "max": 6.0,
+   "n": 3
+  },
+  "idle_full.styleRecalcsPerMin": {
+   "avg": 977.0,
+   "max": 984.0,
+   "n": 3
+  },
+  "idle_full.domMutPerMin": {
+   "avg": 15.0,
+   "max": 15.0,
+   "n": 3
+  },
+  "idle_full.heapDeltaMB": {
+   "avg": 0.2,
+   "max": 0.5,
+   "n": 3
+  },
+  "idle_full.hbTasks": {
+   "avg": 15,
+   "max": 15,
+   "n": 3
+  },
+  "idle_full.longtasks": {
+   "avg": 0,
+   "max": 0,
+   "n": 3
+  },
+  "studio.fcp": {
+   "avg": 260,
+   "max": 276,
+   "n": 2
+  },
+  "studio.dcl": {
+   "avg": 652.7,
+   "max": 659.4,
+   "n": 2
+  },
+  "studio.load": {
+   "avg": 1351.7,
+   "max": 1379.4,
+   "n": 2
+  },
+  "studio.cpu5s": {
+   "avg": 1755.9,
+   "max": 1775.9,
+   "n": 2
+  },
+  "churn": [
+   {
+    "heapMB": 2.27,
+    "nodes": 3940,
+    "listeners": 161,
+    "intervals": 1,
+    "dom": 1687
+   },
+   {
+    "heapMB": 2.35,
+    "nodes": 3940,
+    "listeners": 161,
+    "intervals": 1,
+    "dom": 1687
+   },
+   {
+    "heapMB": 2.37,
+    "nodes": 3940,
+    "listeners": 161,
+    "intervals": 1,
+    "dom": 1687
+   },
+   {
+    "heapMB": 2.38,
+    "nodes": 3940,
+    "listeners": 161,
+    "intervals": 1,
+    "dom": 1687
+   }
+  ]
+ },
+ "env": {
+  "kind": "ブラウザでのシミュレーション（実機ではない）",
+  "browser": "Chromium (Playwright) headless",
+  "viewport": "390x844 @2x",
+  "cpu": "boot は1倍と4倍、ほかは4倍遅延",
+  "order": "A と B を交互",
+  "runs": 2,
+  "idleRuns": 3,
+  "idleSec": 20
+ },
+ "secs": 694
+}
