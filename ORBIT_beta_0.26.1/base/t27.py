@@ -9,17 +9,22 @@ REC="""(o)=>new Promise(res=>{const bx=document.querySelector('#fbox'),it=OB.S.p
     if(o.reopen!=null&&done===1&&t>o.reopen){done=2;openFolder(it);L.push(['open'])}
     if(t<(o.end||700))requestAnimationFrame(fr);else res(L)};requestAnimationFrame(fr)})"""
 def jumps(L):
-    # 跳び＝逆の操作をした後に、反対向きへ動く事。0.26.1 では「閉じる」の直後に全開（+58px）、「開き直す」の直後にアイコン大（-272px）へ跳んでいた
-    # 閉じた後は、閉じた時の幅より大きくならない／開き直した後は、その時の幅より小さくならない（12px までは許す：バネは向きを変える前に1コマだけ勢いで進むため）。戻り値は一番大きい跳び(px)
+    # 跳び＝逆の操作をした後に、反対向きへ動く量。0.26.1 では「閉じる」の直後に全開側へ 99px、「開き直す」の直後にアイコン大へ 244px 跳んでいた
+    # バネは向きを変える前に勢いで少し進む（その量は1コマの長さで変わる）。開き直す側は、直前の1コマで動いていた量の 1.5倍（最低 12px）までを「勢い」とみなす
+    # （0.26.1 の 244px は必ず超える）。閉じる側は 12px 固定。超えた分を返す。0 なら跳びなし
     out=[0]
     for i,x in enumerate(L):
         if x[0] in ('close','open'):
-            prev=[y for y in L[:i] if not isinstance(y[0],str)][-1][1]
-            nxt=[y for y in L[i+1:] if not isinstance(y[0],str)]
-            nxt=nxt[:next((k for k,y in enumerate(L[i+1:]) if isinstance(y[0],str)),len(nxt))] or nxt
+            pr=[y for y in L[:i] if not isinstance(y[0],str)]
+            prev=pr[-1][1]; step=abs(pr[-1][1]-pr[-2][1]) if len(pr)>1 else 0; tol=12 if x[0]=='close' else max(12,1.5*step)  # 閉じる側は 12px 固定（0.26.1 の +58〜99px を必ず捕まえる）
+            nxt=[]
+            for y in L[i+1:]:
+                if isinstance(y[0],str): break
+                nxt.append(y)
             for y in nxt[:8]:
                 if y[2]=='none': break
-                out.append(y[1]-prev if x[0]=='close' else prev-y[1])
+                d=y[1]-prev if x[0]=='close' else prev-y[1]
+                out.append(max(0,d-tol))
     return out
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True)
@@ -30,10 +35,10 @@ with sync_playwright() as p:
     ok('開く：アイコンの大きさから始まり、全部開く', w[0]<90 and abs(max(w)-w[-1])<6 and w[-1]>300, [w[0],max(w),w[-1]])
     E("closeFolder()"); h.wait_for_timeout(500)
     L=E(REC,{'close':70}); h.wait_for_timeout(300)
-    j=jumps(L); ok('開く途中で閉じる：全開へ跳ばず、その場から戻る', max(j)<12, max(j))
+    j=jumps(L); ok('開く途中で閉じる：全開へ跳ばず、その場から戻る', max(j)==0, max(j))
     ok('開く途中で閉じる：最後は消える', L[-1][2]=='none')
     L=E(REC,{'close':260,'reopen':330}); h.wait_for_timeout(300)
-    j=jumps(L); ok('閉じる途中で開き直す：アイコン大へ瞬間移動しない', max(j)<12, max(j))
+    j=jumps(L); ok('閉じる途中で開き直す：アイコン大へ瞬間移動しない', max(j)==0, max(j))
     ok('閉じる途中で開き直す：開いたまま終わる', L[-1][2]=='block' and E("!!FO"))
     E("closeFolder()"); h.wait_for_timeout(500)
     # 5回続けて押す → 最後に押した状態で終わる
