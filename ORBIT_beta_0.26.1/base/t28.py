@@ -22,10 +22,10 @@ with sync_playwright() as p:
     top=tops[-1]
     # 閉じる（×・外を押す）：すぐには消えず、下へ動いてから消える。id はすぐ外れる
     E("document.querySelector('#moed [data-x]').click()"); h.wait_for_timeout(40)
-    st=E("(()=>{const o=document.querySelector('.lsh[data-shid=moed]');return [!!document.querySelector('#moed'),!!o,o?getComputedStyle(o).pointerEvents:'']})()")
-    ok('閉じる：id はすぐ外れる（戻る・作り直しは今まで通り）', st[0] is False, st)
+    st=E("(()=>{const o=document.querySelector('#moed.shx');return [!!$('#moed'),!!o,o?getComputedStyle(o).pointerEvents:'',$$('.lsh').length]})()")
+    ok('閉じる：$ / $$ からはすぐ見えなくなる（戻る・作り直しは今まで通り。id と見た目は残る）', st[0] is False and st[3]==0, st)
     ok('閉じる：閉じる動きの間は残り、後ろを触れる', st[1] and st[2]=='none', st)
-    h.wait_for_timeout(600); ok('閉じる：動き終わると消える', E("!document.querySelector('.lsh[data-shid=moed]')&&!document.querySelector('#moed')"))
+    h.wait_for_timeout(600); ok('閉じる：動き終わると消える', E("!document.querySelector('#moed')&&SHX===0"))
     # 作り直し（同じ id を消してすぐ作る）：ちらつかない（閉じる動きをしない）
     E("FX.moEdit()"); h.wait_for_timeout(600)
     E("FX.moEdit()"); h.wait_for_timeout(30)
@@ -63,6 +63,13 @@ with sync_playwright() as p:
     E("menuOff()"); g=E("[document.querySelector('#menu').style.display,document.querySelectorAll('.mghost').length,document.querySelector('#menu')===document.querySelectorAll('[id=menu]')[0]]")
     ok('メニューを閉じる：本物はすぐ隠れ、写しが薄くなる（$(\'#menu\') は本物）', g==['none',1,True], g)
     h.wait_for_timeout(400); ok('メニュー：写しは消える', E("document.querySelectorAll('.mghost').length")==0)
+    # 戻るを続けて押す：閉じる途中の確かめは飛ばして、次の戻るが効く
+    E("w2Ask('確かめ',[['はい',()=>{window.__Y=1}],['いいえ',()=>{}]])"); h.wait_for_timeout(500)
+    E("$('.w2ask').remove()"); h.wait_for_timeout(30)
+    ok('閉じる途中の板は「開いている板」に数えない', E("$('.w2ask')===null&&!!document.querySelector('.w2ask.shx')"))
+    E("w2Ask('確かめ2',[['はい',()=>{window.__Y=2}],['いいえ',()=>{}]])"); h.wait_for_timeout(30)
+    E("$('.w2ask [data-i=\"0\"]').click()"); h.wait_for_timeout(500)
+    ok('閉じる途中に同じ種類の板を開いても、押したのは新しい方', E("window.__Y")==2 and E("document.querySelectorAll('.w2ask').length")==0)
     ok('エラーなし', not errs, errs[:2])
     b.close()
     # 動きを止める設定：板はすぐ出て、すぐ消える

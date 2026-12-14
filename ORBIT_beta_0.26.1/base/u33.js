@@ -87,7 +87,7 @@ applyTxz();
 
 /* ========== 下から出る板（.lsh / .lsb）：第2段階 ==========
    ・出る／閉じる／指で下げる を1本の進み具合（MS）で動かす。出る途中でつかめる・閉じる途中で… は後ろを触れる
-   ・閉じる時：どこで .remove() されても、閉じる動きをしてから本当に消す（閉じ始めに id を外すので、戻る・作り直しは今まで通り）
+   ・閉じる時：どこで .remove() されても、閉じる動きをしてから本当に消す（閉じ始めに .shx を付け、$ / $$ から見えなくするので、戻る・作り直しは今まで通り）
    ・指で下げる：板の中身が一番上までスクロールしている時だけ。速く払う（0.11px/ms 超）か、高さの35%を超えたら閉じる
      閉じる時は、その板の「外を押した時」と同じ処理を呼ぶ（やめる＝元に戻す、などの決まりを守る）。外を押しても閉じない板は元に戻る
    ・作り直し（同じ id の板を消してすぐ作る）は動かさずに入れ替える
@@ -103,19 +103,21 @@ function shPaint(n,p){const h=n._sh;if(!h)return;const b=h.b,q=cl01(p),m=S.mo||{
 function shOpen(n){const b=n.querySelector(':scope>.lsb')||n.firstElementChild;if(!b||n._sh)return;n.style.animation='none';b.style.animation='none';
   const id=n.id;let from=0;
   /* 同じ id の板を作り直した → 前の板はすぐ消して、続きの位置から */
-  if(id)document.querySelectorAll('.lsh[data-shid="'+id+'"]').forEach(o=>{if(o._sh&&performance.now()-o._sh.t0<60){from=o._sh.st.v;o._sh.st.set(0);SHR0.call(o)}});
+  if(id)document.querySelectorAll('.lsh.shx').forEach(o=>{if(o.id===id&&o._sh&&performance.now()-o._sh.t0<60){from=o._sh.st.v;shGone(o)}});
   const h=n._sh={b,bg:shBg(n),t0:0,fade:RMSYS,closing:false,drag:false};
   if(RM||ASC===0){h.st=MS({on:()=>{}});h.st.v=1;return}
   const r=b.getBoundingClientRect(),m=S.mo||{};h.tr=Math.max(80,r.height*Math.min(1,Math.max(.25,(m.dist==null?100:m.dist)/100)));
   b.style.transformOrigin=(m.from==='touch'?clamp(LPX-r.left,0,r.width):r.width/2)+'px 100%';
-  h.st=MS({kf:.6,on:p=>shPaint(n,p),done:t=>{if(t===0&&h.closing)SHR0.call(n);else if(t===1){b.style.transform='';b.style.opacity=''}}});
+  h.st=MS({kf:.6,on:p=>shPaint(n,p),done:t=>{if(t===0&&h.closing)shGone(n);else if(t===1){b.style.transform='';b.style.opacity=''}}});
   shDrag(n);if(from>=.98){h.st.set(1);return}
   h.st.set(from);h.st.to(1,{bounce:false})}
-function shClose(n,vel){const h=n._sh;if(!h||h.closing)return;h.closing=true;h.t0=performance.now();if(n.id){n.dataset.shid=n.id;n.removeAttribute('id')}
+var SHX=0;/* 閉じる動きの途中の板の数（$ が見る） */
+function shGone(n){if(n._sh&&n._sh.closing&&!n._sh.gone){n._sh.gone=true;SHX=Math.max(0,SHX-1);if(n._sh.st&&n._sh.st.raf)cancelAnimationFrame(n._sh.st.raf)}SHR0.call(n)}
+function shClose(n,vel){const h=n._sh;if(!h||h.closing)return;h.closing=true;h.t0=performance.now();n.classList.add('shx');SHX++;/* id とクラスは残す（見た目の決まりが外れない）。$ / $$ からは見えなくなる */
   n.style.pointerEvents='none';if(document.activeElement&&n.contains(document.activeElement))document.activeElement.blur();
-  if(RM||ASC===0||!h.st||!h.st.to){SHR0.call(n);return}
+  if(RM||ASC===0||!h.st||!h.st.to){shGone(n);return}
   h.st.to(0,{bounce:false,kf:.9,vel:vel})}
-Element.prototype.remove=function(){if(this._sh&&!this._sh.closing&&this.isConnected&&this.classList&&this.classList.contains('lsh'))return shClose(this);return SHR0.call(this)};
+Element.prototype.remove=function(){const h=this._sh;if(h&&!h.gone&&this.isConnected&&this.classList&&this.classList.contains('lsh')){if(!h.closing)shClose(this);return}/* 閉じる途中にもう一度消されても、動きはそのまま */return SHR0.call(this)};
 /* 指で下げて閉じる（touch で受ける：スクロールに取られないよう、動き始めで止める） */
 function shDrag(n){const h=n._sh,b=h.b;if(!b||h.fade)return;let y0=0,x0=0,on=false,ys=0,smp=[],t0=0;
   const blocked=t=>t.closest&&t.closest('input[type=range],textarea,[data-nodrag],.noswipe,canvas');

@@ -113,7 +113,8 @@ with sync_playwright() as p:
     ok('置いた物をもう一度編集できる', E("FX.WE&&FX.WE.it&&FX.WE.it.oid")==it)
     c=ctr(0); h.mouse.click(c[0],c[1]); E("document.querySelector('#wed [data-w=del]').click()")
     E("ORBIT_N.back()"); h.wait_for_timeout(200); ok('戻る：変えていたら確かめる', E("!!document.querySelector('.w2ask')"))
-    E("ORBIT_N.back()"); h.wait_for_timeout(100); ok('戻る：確かめを閉じる', not E("!!document.querySelector('.w2ask')") and E("!!document.querySelector('#wed')"))
+    # 0.27.1：板は閉じる動きの後で消える。待ちを 100→400ms（閉じる動きの分）
+    E("ORBIT_N.back()"); h.wait_for_timeout(400); ok('戻る：確かめを閉じる', not E("!!document.querySelector('.w2ask')") and E("!!document.querySelector('#wed')"))
     E("ORBIT_N.back()"); h.wait_for_timeout(100); E("document.querySelector('.w2ask [data-i=\"0\"]').click()"); h.wait_for_timeout(400)
     ok('保存せずに閉じる → 元のまま', not E("!!document.querySelector('#wed')") and E("OB.S.pages.flat().find(x=>x&&x.oid===%d).cw.els.length"%it)==len(json.loads(j)['d']['els']))
     # 長押しメニュー
