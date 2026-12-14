@@ -18,8 +18,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 /* 大きな題名（ページの中） */
 .lt{padding:6px 4px 18px}.lt h1{font-size:var(--t-disp);font-weight:600;letter-spacing:-.015em;line-height:1.12}.lt h1 b{font-weight:300;letter-spacing:.2em;font-size:13px;color:var(--sub);display:block;margin-bottom:6px}.lt p{font-size:var(--t-sm);color:var(--sub);margin-top:6px;line-height:1.6}
 /* プレビュー */
-#stage{flex:none;height:0;overflow:hidden;transition:height var(--d3) var(--e-out);display:flex;align-items:center;justify-content:center;gap:16px;position:relative;z-index:2}
-#app.pvon #stage{height:var(--stH)}
+#stage{position:absolute;left:0;right:0;top:calc(var(--hd) + env(safe-area-inset-top));height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:16px;z-index:3;transform-origin:50% 0;opacity:0;transition:opacity var(--d2) var(--e-out)}
+#app.pvon #stage{height:var(--stH);opacity:1}
+#app.pvon #pg{padding-top:var(--stH)}
 #phone{position:relative;width:var(--phW);height:var(--phH);border-radius:20px;overflow:hidden;background:#000;box-shadow:0 0 0 .5px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.2),0 24px 50px -16px rgba(0,0,0,.8);flex:none;cursor:zoom-in;transition:transform var(--d2) var(--e-press)}#phone:active{transform:scale(.97)}
 #pv{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:#000}
 #stinfo{width:124px;font-size:11.5px;line-height:1.65;color:var(--sub)}#stinfo b{display:block;color:var(--tx);font-weight:500;font-size:12.5px;margin-bottom:4px}#stinfo i{font-style:normal;color:var(--ac)}

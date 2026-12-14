@@ -76,6 +76,7 @@ with sync_playwright() as p:
     # 前と後を比べる（プレビューを押し続ける）
     E("document.querySelector('[data-rng=lgClear]')||STUDIO.nav('glass')"); s.wait_for_timeout(700)
     E("STUDIO.D.labels=0;STUDIO.revert&&0");E("(()=>{const b=document.querySelector('#pg [data-sw=lgAdapt]');b&&b.click()})()"); s.wait_for_timeout(1200)
+    E("document.querySelector('#pg').scrollTop=0"); s.wait_for_timeout(150)  # 0.28：下へ送るとプレビューは奥へたたむので、上に戻してから押す
     r=E("(()=>{const r=document.querySelector('#phone').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
     s.mouse.move(*r); s.mouse.down(); s.wait_for_timeout(450); c1=E("document.querySelector('#app').classList.contains('cmp')"); pv1=E("document.querySelector('#pv').contentWindow.OB.S.lgAdapt")
     s.mouse.up(); s.wait_for_timeout(300); pv2=E("document.querySelector('#pv').contentWindow.OB.S.lgAdapt")
@@ -85,6 +86,16 @@ with sync_playwright() as p:
     ok('設定を探す：「屈折」で Liquid Glass が出る', 'Liquid Glass' in E("document.querySelector('#sres').textContent"))
     E("document.querySelector('#q').value='';document.querySelector('#q').dispatchEvent(new Event('input',{bubbles:true}))")
     ok('変更のある分類に印', E("!!document.querySelector('#pg [data-nav=glass] .chg')"))
+    # プレビュー：見た目の画面だけ・下へ送ると奥へたたむ
+    E("STUDIO.nav('theme',{instant:true})"); s.wait_for_timeout(700)
+    o0=E("+getComputedStyle(document.querySelector('#stage')).opacity"); E("document.querySelector('#pg').scrollTop=700"); s.wait_for_timeout(200)
+    o1=E("+document.querySelector('#stage').style.opacity"); pe=E("document.querySelector('#stage').style.pointerEvents")
+    ok('プレビュー：下へ送ると奥へたたむ（薄くなり、触れなくなる）', o0>.9 and o1<.05 and pe=='none', [o0,o1,pe])
+    E("document.querySelector('#pg').scrollTop=0"); s.wait_for_timeout(200)
+    ok('プレビュー：上に戻すと元に出る', E("+document.querySelector('#stage').style.opacity")>.95)
+    E("STUDIO.nav('top',{instant:true})"); E("STUDIO.nav('system',{instant:true})"); s.wait_for_timeout(400)
+    ok('プレビュー：見た目が変わらない画面（システム連携）では出さない', not E("document.querySelector('#app').classList.contains('pvon')"))
+    E("STUDIO.nav('top',{instant:true})"); s.wait_for_timeout(300)
     # ホーム側
     h=ctx.new_page(); e2=[]; h.on('pageerror',lambda e: e2.append(str(e.stack or e)[:400])); h.goto('http://127.0.0.1:8765/orbit.html'); h.wait_for_timeout(1300); H=h.evaluate
     ok('ホーム：Liquid Glass が入っている（初期）', H("document.querySelector('#app').classList.contains('lg')") and 'rgba' in H("getComputedStyle(document.querySelector('#dockbg')).backgroundImage"))

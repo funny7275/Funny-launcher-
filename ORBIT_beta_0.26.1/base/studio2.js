@@ -66,18 +66,25 @@ function morphUI(m){$$('#pg [id^="i"]').forEach(n=>{const o=m[n.id];if(!o)return
 {const d0=draw;draw=function(k){const m=k?snapUI():null;d0(k);decorate();if(m)morphUI(m);hdScr()}}
 {const t0=title;title=function(){t0();const p=NAV[NAV.length-1];if(PGN[p]!=null&&p!=='top')$('#tt').textContent=PGN[p]}}
 function hdScr(){$('#app').classList.toggle('scr',$('#pg').scrollTop>34)}
-$('#pg').addEventListener('scroll',hdScr,{passive:true});
+$('#pg').addEventListener('scroll',()=>hdScr(),{passive:true});
+/* ── プレビュー：見た目が変わる画面だけに出し、下へ送ると奥へたたむ（中身はその下をくぐる） ── */
+const PVCAT=new Set(['theme','glass','icon','anim','home','layout','folder','widget','drawer','notif','apppop','live','fonts','presets']);
+{const s0=stage;stage=function(){s0();const p=NAV[NAV.length-1],a=$('#app');if(!PVCAT.has(p)&&!a.classList.contains('big'))a.classList.remove('pvon');stFold()}}
+function stFold(){const a=$('#app'),st=$('#stage'),pg=$('#pg');if(!st)return;if(!a.classList.contains('pvon')||a.classList.contains('big')){st.style.transform='';st.style.opacity='';return}
+ const H=parseFloat(getComputedStyle(a).getPropertyValue('--stH'))||300,y=pg.scrollTop,q=Math.max(0,Math.min(1,y/(H*.6)));st.style.transform='translateY('+(-y*.45).toFixed(1)+'px) scale('+(1-.18*q).toFixed(4)+')';st.style.opacity=(1-q).toFixed(3);st.style.pointerEvents=q>.6?'none':''}
+$('#pg').addEventListener('scroll',stFold,{passive:true});
+hdScr=function(){const a=$('#app'),H=a.classList.contains('pvon')?(parseFloat(getComputedStyle(a).getPropertyValue('--stH'))||0):0;a.classList.toggle('scr',$('#pg').scrollTop>34+H*.55)};
 /* ── 画面のつながり ── */
 function SPR(on,K,Z){K=K||430;const C=2*Math.sqrt(K)*(Z||.9);let x=0,v=0,t=0,raf=0,last=0,cb=null;
  const step=ts=>{const dt=last?Math.min(.034,(ts-last)/1000):1/60;last=ts;const f=-K*(x-t)-C*v;v+=f*dt;x+=v*dt;if(Math.abs(x-t)<.001&&Math.abs(v)<.02){x=t;v=0;raf=0;last=0;on(x);const c=cb;cb=null;c&&c();return}on(x);raf=requestAnimationFrame(step)};
  return{to(nt,c,vel){t=nt;if(vel!=null)v=vel;cb=c||null;if(RMS){x=t;v=0;on(x);if(raf){cancelAnimationFrame(raf);raf=0}const k=cb;cb=null;k&&k();return}if(!raf){last=0;raf=requestAnimationFrame(step)}},set(nx){x=nx;v=0;if(raf){cancelAnimationFrame(raf);raf=0;last=0}on(x)},stop(){if(raf){cancelAnimationFrame(raf);raf=0;last=0}const k=cb;cb=null;x=t;on(x);k&&k()},get x(){return x},get v(){return v},get busy(){return !!raf}}}
 let FX=null;const SCR={};
 const lerp=(a,b,p)=>a+(b-a)*p;
-function ghostOf(html,sy){const g=$('#ghost');g.innerHTML='<div style="transform:translateY('+(-sy)+'px)">'+html.replace(/ (id|data-[a-z-]+|for|aria-[a-z]+)="[^"]*"/g,'')+'</div>';g.style.cssText='';return g}
+function ghostOf(html,sy,pt){const g=$('#ghost');g.innerHTML='<div style="transform:translateY('+(-sy)+'px);padding-top:'+(pt||2)+'px">'+html.replace(/ (id|data-[a-z-]+|for|aria-[a-z]+)="[^"]*"/g,'')+'</div>';g.style.cssText='';return g}
 function fxClean(){const g=$('#ghost'),pg=$('#pg');g.innerHTML='';g.style.cssText='';pg.style.transform='';pg.style.clipPath='';pg.style.opacity='';pg.style.borderRadius='';pg.style.boxShadow='';pg.classList.remove('nv');FX=null}
 function fxEnd(){if(FX&&FX.s){const s=FX.s;s.stop()}if(FX)fxClean()}
 /* 開く：from（押した行）があれば、その行が広がる。無ければ右から入る */
-function fxOpen(html,sy,from){const g=ghostOf(html,sy),pg=$('#pg'),wr=$('#pgw').getBoundingClientRect();g.style.zIndex=0;pg.classList.add('nv');
+function fxOpen(html,sy,from,pt){const g=ghostOf(html,sy,pt),pg=$('#pg'),wr=$('#pgw').getBoundingClientRect();g.style.zIndex=0;pg.classList.add('nv');
  let R=null;if(from){const r=from.getBoundingClientRect?from.getBoundingClientRect():from;if(r.height>0&&r.bottom>wr.top&&r.top<wr.bottom)R={t:r.top-wr.top,l:r.left-wr.left,b:wr.bottom-r.bottom,r:wr.right-r.right}}
  const W=wr.width;FX={dir:1};FX.s=SPR(p=>{const q=Math.max(0,Math.min(1,p));
    if(R){pg.style.clipPath='inset('+lerp(R.t,0,p).toFixed(1)+'px '+lerp(R.r,0,p).toFixed(1)+'px '+lerp(R.b,0,p).toFixed(1)+'px '+lerp(R.l,0,p).toFixed(1)+'px round '+lerp(20,0,q).toFixed(1)+'px)';pg.style.opacity=Math.min(1,.25+q*1.4).toFixed(3);pg.style.transform='translateY('+lerp(R.t*.06,0,p).toFixed(1)+'px)'}
@@ -85,16 +92,16 @@ function fxOpen(html,sy,from){const g=ghostOf(html,sy),pg=$('#pg'),wr=$('#pgw').
    g.style.transform=R?'scale('+lerp(1,.94,q).toFixed(4)+')':'translateX('+(-p*W*.28).toFixed(1)+'px)';g.style.setProperty('--gd',(q*.5).toFixed(3))},R?400:470,R?.86:.92);
  FX.s.set(0);FX.s.to(1,fxClean)}
 /* 戻る：元の行へ縮む（行が見えていれば）。無ければ右へ出ていく */
-function fxBack(html,sy,toEl,drag){const g=ghostOf(html,sy),pg=$('#pg'),wr=$('#pgw').getBoundingClientRect();g.style.zIndex=2;
+function fxBack(html,sy,toEl,drag,pt){const g=ghostOf(html,sy,pt),pg=$('#pg'),wr=$('#pgw').getBoundingClientRect();g.style.zIndex=2;
  let R=null;if(!drag&&toEl){const r=toEl.getBoundingClientRect();if(r.height>0&&r.bottom>wr.top&&r.top<wr.bottom)R={t:r.top-wr.top,l:r.left-wr.left,b:wr.bottom-r.bottom,r:wr.right-r.right}}
  const W=wr.width;FX={dir:-1,drag:!!drag};FX.s=SPR(p=>{const q=Math.max(0,Math.min(1,p));
    if(R){g.style.clipPath='inset('+lerp(R.t,0,p).toFixed(1)+'px '+lerp(R.r,0,p).toFixed(1)+'px '+lerp(R.b,0,p).toFixed(1)+'px '+lerp(R.l,0,p).toFixed(1)+'px round '+lerp(20,0,q).toFixed(1)+'px)';g.style.opacity=Math.min(1,q*1.6).toFixed(3)}
    else{g.style.transform='translateX('+((1-p)*W).toFixed(1)+'px)';g.style.boxShadow='-20px 0 40px rgba(0,0,0,'+(.35*q).toFixed(3)+')';g.style.borderRadius=(Math.min(1,(1-p)*4)*22).toFixed(1)+'px'}
    pg.style.transform=R?'scale('+lerp(1,.94,q).toFixed(4)+')':'translateX('+(-p*W*.28).toFixed(1)+'px)';pg.style.setProperty('--gd','0');pg.style.filter=q>.01?'brightness('+lerp(1,.6,q).toFixed(3)+')':''},R?420:470,R?.9:.92);
  FX.s.set(1);if(!drag)FX.s.to(0,()=>{pg.style.filter='';fxClean()});return FX}
-nav=function(to,o){fxEnd();o=o||{};const pg=$('#pg'),html=pg.innerHTML,sy=pg.scrollTop,cur=NAV[NAV.length-1],fr=o.from&&o.from.getBoundingClientRect?o.from.getBoundingClientRect():null;SCR[NAV.length-1+':'+cur]=sy;NAV.push(to);draw();pg.scrollTop=0;hdScr();if(o.instant)return;fxOpen(html,sy,fr)};
+nav=function(to,o){fxEnd();o=o||{};const pg=$('#pg'),html=pg.innerHTML,sy=pg.scrollTop,cur=NAV[NAV.length-1],fr=o.from&&o.from.getBoundingClientRect?o.from.getBoundingClientRect():null,pt=parseFloat(getComputedStyle(pg).paddingTop);SCR[NAV.length-1+':'+cur]=sy;NAV.push(to);draw();pg.scrollTop=0;hdScr();if(o.instant)return;fxOpen(html,sy,fr,pt)};
 back=function(o){o=o||{};if(closeDlg())return true;const a=$('#app');if(a.classList.contains('big')){a.classList.remove('big');stage();return true}
- if(NAV.length>1){fxEnd();const pg=$('#pg'),html=pg.innerHTML,sy=pg.scrollTop,from=NAV.pop();draw();const k=(NAV.length-1)+':'+NAV[NAV.length-1];pg.scrollTop=SCR[k]||0;hdScr();const el=$('#pg [data-nav="'+from+'"]');fxBack(html,sy,el,o.drag);return true}
+ if(NAV.length>1){fxEnd();const pg=$('#pg'),html=pg.innerHTML,sy=pg.scrollTop,pt=parseFloat(getComputedStyle(pg).paddingTop),from=NAV.pop();draw();const k=(NAV.length-1)+':'+NAV[NAV.length-1];pg.scrollTop=SCR[k]||0;hdScr();const el=$('#pg [data-nav="'+from+'"]');fxBack(html,sy,el,o.drag,pt);return true}
  if(QRY){QRY='';draw();return true}
  if(diff(BASE,D).length){ask('変更を適用しますか？',diff(BASE,D).length+'件の変更があります。',[['適用して閉じる','p',()=>{applyNow();closeStudio()}],['捨てて閉じる','w',()=>{D=clone(BASE);closeStudio()}],['戻る','q']]);return true}closeStudio();return true};
 anim=function(){};
@@ -116,7 +123,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-hx]')){e.stopPropagation();e.preventDefault();const id=b.dataset.hx,n=document.getElementById(id);if(XO.has(id))XO.delete(id);else XO.add(id);if(n)n.classList.toggle('xo',XO.has(id));vib(4);return}
  if(b=t.closest('[data-rst]')){e.stopPropagation();e.preventDefault();const k=b.dataset.rst;vib(8);setp(D,k,clone(defOf(k)));changed();return}
  if(b=t.closest('#pg [data-nav]')){e.stopPropagation();vib(5);nav(b.dataset.nav,{from:b.classList.contains('row')||b.parentNode.classList.contains('qk')?b:null});return}
- if(b=t.closest('#pg [data-goto]')){e.stopPropagation();const[cid,i]=b.dataset.goto.split(':'),it=catOf(cid).items[+i];if(it.adv)OPENADV[cid]=1;vib(5);fxEnd();const pg=$('#pg'),html=pg.innerHTML,sy=pg.scrollTop,fr=b.getBoundingClientRect();QRY='';NAV=['top',cid];draw();pg.scrollTop=0;fxOpen(html,sy,fr);setTimeout(()=>{const n=$('#i'+cid+'-'+i);if(n){n.scrollIntoView({block:'center',behavior:RMS?'auto':'smooth'});(n.firstElementChild&&n.firstElementChild.classList.contains('grp')?n.firstElementChild:n).classList.add('hl')}},RMS?0:260);return}
+ if(b=t.closest('#pg [data-goto]')){e.stopPropagation();const[cid,i]=b.dataset.goto.split(':'),it=catOf(cid).items[+i];if(it.adv)OPENADV[cid]=1;vib(5);fxEnd();const pg=$('#pg'),html=pg.innerHTML,sy=pg.scrollTop,pt=parseFloat(getComputedStyle(pg).paddingTop),fr=b.getBoundingClientRect();QRY='';NAV=['top',cid];draw();pg.scrollTop=0;fxOpen(html,sy,fr,pt);setTimeout(()=>{const n=$('#i'+cid+'-'+i);if(n){n.scrollIntoView({block:'center',behavior:RMS?'auto':'smooth'});(n.firstElementChild&&n.firstElementChild.classList.contains('grp')?n.firstElementChild:n).classList.add('hl')}},RMS?0:260);return}
  if(t.closest('#un')){e.stopPropagation();undo();return}},true);
 /* 検索欄を空にしたら、はじめの画面に戻す（結果の欄だけが残らないように） */
 document.addEventListener('input',e=>{const t=e.target;if(t.id!=='q'||t.value.trim())return;e.stopPropagation();QRY='';draw();const q=$('#q');if(q){q.focus()}},true);
