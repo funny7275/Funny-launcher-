@@ -47,7 +47,8 @@ with sync_playwright() as p:
     ok('開き直しても文字・形・白黒のまま', E(ic+".textContent")=='🎬' and 'grayscale' in E(ic+".style.filter"))
     E("FX.icxEdit(BY['YouTube'])"); h.wait_for_timeout(200); E("document.querySelector('#icx [data-x=reset]').click()"); h.wait_for_timeout(200)
     ok('このアプリを元に戻す', not E("OB.S.icx['YouTube']") and E(ic+".textContent")=='Y' and E(ic+".style.filter")=='')
-    E("ORBIT_N.back()"); ok('戻るで閉じる', not E("!!document.querySelector('#icx')"))
+    # 0.27.1：板は閉じる動きの後で消える（$ からはすぐ見えなくなる）。待ちを閉じる動きの分だけ足す
+    E("ORBIT_N.back()"); ok('戻るで閉じる（すぐに「開いている板」ではなくなる）', E("$('#icx')===null")); h.wait_for_timeout(400); ok('戻るで閉じる', not E("!!document.querySelector('#icx')"))
     E("settings()"); h.wait_for_timeout(300)
     ok('ホームの設定「見た目」に「アイコンを1つずつ変える」', 'アイコンを1つずつ変える' in E("document.querySelector('#sbox .u23').textContent") and E("document.querySelector('#sbox .u23').style.display")=='')
     E("document.querySelector('#sbox [data-st=\"1\"]').click()"); h.wait_for_timeout(150); ok('ほかのタブでは隠れる', E("document.querySelector('#sbox .u23').style.display")=='none')
