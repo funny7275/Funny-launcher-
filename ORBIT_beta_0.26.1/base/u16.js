@@ -9,7 +9,7 @@ if(!S.mo){S.mo=JSON.parse(JSON.stringify(MO0));const k=S.feel&&S.feel.k||100,c=S
 {const D0={dyn:'off',acc:'#7fb4ff',dynL:68,dynGlass:0};Object.keys(D0).forEach(k=>{DEFS[k]=D0[k];if(S[k]==null)S[k]=D0[k]})}
 const MOP={supple:['しなやか',{spd:100,bounce:25,dist:100,op:0,blur:0}],snappy:['きびきび',{spd:72,bounce:8,dist:70,op:0,blur:0}],floaty:['ふわり',{spd:140,bounce:20,dist:130,op:0,blur:6}],bouncy:['よく弾む',{spd:110,bounce:80,dist:110,op:0,blur:0}],calm:['静か',{spd:90,bounce:0,dist:40,op:.3,blur:0}]};
 let ASC=1,LPX=W/2,LPY=H/2;document.addEventListener('pointerdown',e=>{LPX=e.clientX;LPY=e.clientY},true);
-const MO={get m(){return S.mo||MO0},d(ms){return RM?0:Math.round(ms*(this.m.spd/100)*ASC)},e(){return spEase()[0]},
+const MO={get m(){return S.mo||MO0},d(ms){return RM?0:Math.round(ms*(this.m.spd/100))}/* 0.27：Android の倍率は .animate() の入口（u33）で掛ける */,e(){return spEase()[0]},
   /* 触った所（または指定の点）から広がって出る */
   in(el,o){if(!el||RM)return null;const m=this.m,r=el.getBoundingClientRect(),c=o&&o.at||(m.from==='touch'?{x:LPX,y:LPY}:{x:r.left+r.width/2,y:r.top+r.height/2}),ox=clamp(c.x-r.left,0,r.width),oy=clamp(c.y-r.top,0,r.height),s=o&&o.scale!=null?o.scale:Math.max(.55,1-.35*m.dist/100),dy=o&&o.dy!=null?o.dy*m.dist/100:0;
     el.style.transformOrigin=ox+'px '+oy+'px';const f=[{transform:'translateY('+dy+'px) scale('+s+')',opacity:m.op,filter:m.blur?'blur('+m.blur+'px)':'none'},{transform:'none',opacity:1,filter:'none'}];return el.animate(f,{duration:this.d(o&&o.ms||320),easing:this.e()})}};

@@ -407,4 +407,14 @@
 /* 先頭の40個は開いた瞬間に見えるので、いつも描いておく（開く動きの最初のコマを重くしない） */
 #dg>.da:nth-child(n+41){content-visibility:auto;contain-intrinsic-size:auto 84px}
 #dg.list>.da:nth-child(n+41){contain-intrinsic-size:auto 56px}
-#fg>.da{content-visibility:auto;contain-intrinsic-size:auto 84px}
+#fg>.da:nth-child(n+25){content-visibility:auto;contain-intrinsic-size:auto 84px}
+
+/* 0.27 フォルダ：暗さとぼかしは別の層（#fscrim）に持たせ、ぼかしは動かさず透明度だけ変える。開き始めに中身が空で描かれないよう、最初の24個は content-visibility を外した */
+#fold{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#fscrim{position:absolute;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(var(--fd-blur,16px));-webkit-backdrop-filter:blur(var(--fd-blur,16px));opacity:0}
+#fbox{overscroll-behavior:contain}
+/* 0.27 端末の「動きを減らす」：@keyframes の動き（板が下から出る等）は止める。透明度・色の変化と、指で動かす物（ページ・一覧）はそのまま */
+html.rms *,html.rms *::before,html.rms *::after{animation-duration:.01ms!important;animation-iteration-count:1!important}
+/* 0.27 小さな ✓（画面に変化が出ない操作の時だけ） */
+#toast.mk{padding:9px;border-radius:50%;line-height:0}#toast.mk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:0;animation:mkDraw .32s cubic-bezier(.23,1,.32,1)}
+@keyframes mkDraw{from{stroke-dashoffset:24}}

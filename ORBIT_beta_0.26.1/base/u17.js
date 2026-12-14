@@ -10,18 +10,9 @@ addHome=function(a){let done=false;for(let p=CUR;p<S.pages.length&&!done;p++){co
 /* ---- フォルダ：押した所から、ぱっと・流れるように ---- */
 let FANIM=null,FFROM=null;
 const foldIcRect=it=>{const n=ELS.get(uid(it));if(!n||!n.isConnected)return null;const ic=$('.ic',n)||n,R=n.getBoundingClientRect();return ic===n?R:{left:R.left+ic.offsetLeft,top:R.top+ic.offsetTop,width:ic.offsetWidth,height:ic.offsetHeight}};
-openFolder=function(it){const bx=$('#fbox'),f=$('#fold');if(FANIM){FANIM.forEach(a=>a.cancel());FANIM=null}bx.getAnimations().forEach(a=>a.cancel());f.getAnimations().forEach(a=>a.cancel());
-  FO=it;$('#fname').value=it.name||'フォルダ';drawFolder();f.style.display='block';f.style.pointerEvents='';bx.style.setProperty('--fh',it.hue!=null?it.hue:S.feel.hue);
-  const r=foldIcRect(it);FFROM=r;if(RM||S.ft.folderAnim===0||!r){f.animate([{opacity:0},{opacity:1}],{duration:RM?0:120});return}
-  /* 動かす前の本当の位置（transform を外して測る） */
-  const b=bx.getBoundingClientRect(),cx=r.left+r.width/2-(b.left+b.width/2),cy=r.top+r.height/2-(b.top+b.height/2),s=Math.max(.1,r.width/b.width),d=MO.d(230);
-  FANIM=[f.animate([{backgroundColor:'rgba(0,0,0,0)',backdropFilter:'blur(0px)'},{}],{duration:d*.8,easing:'ease-out'}),
-    bx.animate([{transform:'translate(-50%,-50%) translate('+cx+'px,'+cy+'px) scale('+s+','+Math.max(.1,r.height/b.height)+')',borderRadius:'28%',opacity:.6},{transform:'translate(-50%,-50%)',borderRadius:'30px',opacity:1}],{duration:d,easing:'cubic-bezier(.16,.92,.22,1.03)'})];
-  [...$('#fg').children].forEach((n,i)=>FANIM.push(n.animate([{opacity:0,transform:'scale(.6) translate('+(-cx*.15)+'px,'+(-cy*.15)+'px)'},{opacity:1,transform:'none'}],{duration:d*.9,delay:d*.25+Math.min(i,12)*14,easing:'cubic-bezier(.2,.9,.3,1.05)',fill:'backwards'})))};
-closeFolder=function(){if(!FO)return false;const it=FO;FO=null;menuOff();const bx=$('#fbox'),f=$('#fold'),r=foldIcRect(it)||FFROM;if(FANIM){FANIM.forEach(a=>a.cancel());FANIM=null}bx.getAnimations().forEach(a=>a.cancel());
-  if(RM||S.ft.folderAnim===0||!r){f.style.display='none';return true}const b=bx.getBoundingClientRect(),cx=r.left+r.width/2-(b.left+b.width/2),cy=r.top+r.height/2-(b.top+b.height/2),d=MO.d(170);
-  bx.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate(-50%,-50%) translate('+cx+'px,'+cy+'px) scale('+Math.max(.1,r.width/b.width)+','+Math.max(.1,r.height/b.height)+')',borderRadius:'28%',opacity:0}],{duration:d,easing:'cubic-bezier(.4,0,.2,1)'});
-  f.style.pointerEvents='none';const a=f.animate([{opacity:1},{opacity:0}],{duration:d,easing:'ease-in'});FANIM=[a];a.onfinish=()=>{if(!FO){f.style.display='none';f.style.pointerEvents=''}};return true};
+/* 0.27：開閉の中身は u33 の fOpen/fClose（進み具合のバネ・割り込みできる）へ移した */
+openFolder=function(it){return fOpen(it)};
+closeFolder=function(){return fClose()};
 /* ---- Android 側の壁紙もそろえる（本人が選んだ時だけ） ---- */
 if(!S.sysWp)S.sysWp='ask';DEFS.sysWp='ask';
 async function sysWpImage(){const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(W*dpr),h=Math.round(H*dpr),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');

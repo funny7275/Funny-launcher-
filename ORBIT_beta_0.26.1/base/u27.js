@@ -22,13 +22,13 @@ function muFix(m){if(!m||!MUOPT)return m;if(Date.now()>MUOPT.until){MUOPT=null;r
    今は「今の位置から終わりまで」を1本の動きとしてブラウザに渡す（描画側で動くので、JS もスタイルの計算も毎コマ走らない）。見た目は同じ */
 function pgSync(){document.querySelectorAll('.pg[data-pl]').forEach(g=>{const i=g.firstElementChild;if(!i)return;const k=g.dataset.p0+'|'+g.dataset.t0+'|'+g.dataset.pl+'|'+g.dataset.d;if(g._k===k)return;g._k=k;if(g._a){g._a.cancel();g._a=null}
   const s=+g.dataset.pl,d=+g.dataset.d;if(!(s>0&&d>0)||!i.animate)return;const p=+g.dataset.p0+(Date.now()- +g.dataset.t0)*s,f=Math.min(1,Math.max(0,p/d)),rem=(d-p)/s;if(rem<=0)return;
-  g._a=i.animate([{transform:'scaleX('+f.toFixed(4)+')'},{transform:'scaleX(1)'}],{duration:rem,easing:'linear',fill:'forwards'})})}
+  g._a=i.animate([{transform:'scaleX('+f.toFixed(4)+')'},{transform:'scaleX(1)'}],{duration:rem,easing:'linear',fill:'forwards',real:true})})}
 {let q=0;const go=()=>{q=0;pgSync()};new MutationObserver(()=>{if(!q)q=requestAnimationFrame(go)}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-p0','data-t0','data-pl','data-d']});document.addEventListener('visibilitychange',()=>{if(!document.hidden){document.querySelectorAll('.pg[data-pl]').forEach(g=>g._k='');pgSync()}})}
 /* ---------- 壁紙：ページめくりと連動 ---------- */
 {const D0={wpMove:'auto'};Object.keys(D0).forEach(k=>{DEFS[k]=D0[k];if(S[k]==null)S[k]=D0[k]})}
 const WPAR={};let WPU='',WPL=null,WPLK='';
 function wpLinkCalc(){const d=WPE.firstChild;if(!d)return;const m=/url\("?(.*?)"?\)$/.exec(d.style.backgroundImage||''),u=m?m[1]:'';if(u!==WPU){WPU=u;if(u&&WPAR[u]==null){WPAR[u]=0;const im=new Image();im.onload=()=>{WPAR[u]=im.naturalWidth/Math.max(1,im.naturalHeight);WPLK='';if(typeof wpKick==='function')wpKick()};im.src=u}}
-  const ar=WPAR[u]||0,r0=W/H,own=S.wp&&wpId()===S.wp,mode=S.wpMove||'auto',key=[u.length,ar,W,H,mode,own,S.pages.length].join('|');if(key===WPLK)return;WPLK=key;
+  const ar=WPAR[u]||0,r0=W/H,own=S.wp&&wpId()===S.wp,mode=(S.wpMove||'auto')==='auto'&&S.wpPar?'link':(S.wpMove||'auto')/* 0.27：古い「ページめくりで壁紙が動く」(wpPar)を入れると、自動の時もいつも連動 */,key=[u.length,ar,W,H,mode,own,S.pages.length].join('|');if(key===WPLK)return;WPLK=key;
   let k=0;if(own&&ar>r0*1.03&&mode!=='fixed'){const base=Math.pow(Math.min(1,(ar-r0)/(1.6-r0)),1.2);k=mode==='link'?base:(ar>=1.2?base:0)}
   if(!k){WPL=null;d.style.left=d.style.width=d.style.right=d.style.backgroundSize=d.style.translate='';return}const sw=H*ar,range=sw-W;WPL={T:range*k,last:null};d.style.right='auto';d.style.left=((W-sw)/2).toFixed(1)+'px';d.style.width=sw.toFixed(1)+'px';d.style.backgroundSize='100% 100%'}
 /* 0.26：前は毎コマ回り続けていた。ページが動いている間・指が触れている間・壁紙が替わった時だけ回し、止まって30コマで休む */

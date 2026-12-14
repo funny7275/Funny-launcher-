@@ -329,6 +329,9 @@ class Bridge {
         } catch (Exception e) { return "[]"; }
     }
     /** Android の「アニメーション速度」（開発者向けオプション）。0 なら動きを止める */
+    /* 0.27：端末の文字サイズ（設定の「フォントサイズ」の倍率）と、ホームの文字の大きさ（WebView の textZoom、50〜200%） */
+    @JavascriptInterface public float fontScale() { try { return a.getResources().getConfiguration().fontScale; } catch (Exception e) { return 1f; } }
+    @JavascriptInterface public void textZoom(int pct) { final int p = Math.max(50, Math.min(200, pct)); a.runOnUiThread(() -> { if (a.web != null) a.web.getSettings().setTextZoom(p); }); }
     @JavascriptInterface public float animScale() { try { return android.provider.Settings.Global.getFloat(a.getContentResolver(), android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f); } catch (Exception e) { return 1f; } }
     @JavascriptInterface public String eventNow() { return Sys.eventNow(a); }
     @JavascriptInterface public String eventsFind(String q, int n) { return Sys.eventsFind(a, q, Math.max(1, Math.min(30, n))); }
