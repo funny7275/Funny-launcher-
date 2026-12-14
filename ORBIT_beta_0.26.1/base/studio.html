@@ -1,0 +1,509 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#0d0f13"><title>ORBIT Studio</title><!--FONTS--><style>
+:root{--bg:#0d0f13;--sf:#16191f;--sf2:#1d2129;--ln:rgba(255,255,255,.065);--tx:#ecebe6;--sub:#8b909a;--dim:#5d626c;--hue:214;--ac:hsl(var(--hue) 82% 72%);--acs:hsla(var(--hue),82%,72%,.16);--fn:'Outfit','Jost',system-ui,'Noto Sans JP',sans-serif;--sp:cubic-bezier(.2,1.25,.32,1);--ez:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;background:var(--bg);color:var(--tx);font-family:var(--fn);font-size:14px;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}input{font:inherit;color:inherit}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+/* 見出し */
+#hd{flex:none;height:56px;display:flex;align-items:center;gap:4px;padding:0 8px 0 6px;position:relative;z-index:3}
+#hd h1{flex:1;min-width:0;font-size:17px;font-weight:500;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px}
+#hd h1 b{font-weight:600;letter-spacing:.14em;font-size:12.5px;color:var(--sub);margin-right:8px}
+.ib{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;transition:background .2s}.ib:active{background:rgba(255,255,255,.08)}.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#bk{width:0;overflow:hidden;opacity:0;transition:width .3s var(--ez),opacity .2s}#app.sub #bk{width:44px;opacity:1}
+#pvb.off{color:var(--dim)}
+/* プレビュー */
+#stage{flex:none;height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:14px;transition:height .42s var(--ez);position:relative}
+#app.pvon #stage{height:var(--stH)}
+#phone{position:relative;width:var(--phW);height:var(--phH);border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 18px 40px rgba(0,0,0,.5);flex:none;cursor:zoom-in}
+#pv{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:#000}
+#stinfo{width:118px;font-size:11.5px;line-height:1.65;color:var(--sub)}#stinfo b{display:block;color:var(--tx);font-weight:500;font-size:12.5px;margin-bottom:4px}#stinfo i{font-style:normal;color:var(--ac)}
+#app.big #stage{position:fixed;inset:0;height:100%!important;z-index:30;background:rgba(5,6,9,.86);flex-direction:column}#app.big #phone{cursor:zoom-out}#app.big #stinfo{width:auto;text-align:center}
+/* 本文 */
+#pg{flex:1;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:4px 16px calc(120px + env(safe-area-inset-bottom));scrollbar-width:none}#pg::-webkit-scrollbar{display:none}
+.srch{position:relative;margin:2px 0 18px}.srch input{width:100%;height:46px;border-radius:23px;border:0;outline:0;background:var(--sf);padding:0 18px 0 44px;font-size:14.5px;color:var(--tx);box-shadow:inset 0 0 0 1px var(--ln);transition:box-shadow .2s}.srch input:focus{box-shadow:inset 0 0 0 1.5px var(--ac)}.srch input::placeholder{color:var(--dim)}.srch svg{position:absolute;left:16px;top:14px;width:18px;height:18px;fill:none;stroke:var(--sub);stroke-width:1.7;stroke-linecap:round}
+h2{font-size:11.5px;font-weight:600;letter-spacing:.12em;color:var(--sub);margin:22px 4px 10px;text-transform:uppercase}h2 small{font-weight:400;letter-spacing:0;text-transform:none;margin-left:6px;color:var(--dim)}
+.grp{background:var(--sf);border-radius:20px;overflow:hidden}.grp+.grp{margin-top:10px}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:10px 16px;text-align:left;position:relative}.row+.row::before,.row+.blk::before,.blk+.row::before,.blk+.blk::before{content:'';position:absolute;left:16px;right:0;top:0;height:1px;background:var(--ln)}
+button.row{transition:background .15s}button.row:active{background:rgba(255,255,255,.045)}
+.row .tx{flex:1;min-width:0}.row .tx b{display:block;font-weight:400;font-size:14.5px;line-height:1.35}.row .tx small{display:block;font-size:12px;line-height:1.5;color:var(--sub);margin-top:2px}
+.row .gl{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--sf2)}.row .gl svg{width:19px;height:19px;fill:none;stroke:var(--tx);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.row .go{flex:none;width:8px;height:8px;border-right:1.6px solid var(--dim);border-top:1.6px solid var(--dim);transform:rotate(45deg);margin-right:4px}
+.row .vl{flex:none;font-size:12.5px;color:var(--ac)}.row .vl.d{color:var(--sub)}
+.row.hl{animation:hl 1.6s var(--ez)}@keyframes hl{0%,30%{background:var(--acs)}100%{background:transparent}}
+.blk{padding:12px 16px 14px;position:relative}.blk>.lb{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}.blk>.lb b{font-weight:400;font-size:14.5px}.blk>.lb small{display:block;font-size:12px;color:var(--sub);margin-top:2px;line-height:1.5}.blk>.lb output{flex:none;font-size:13px;color:var(--ac);font-variant-numeric:tabular-nums;min-width:40px;text-align:right}
+.blk.hl{animation:hl 1.6s var(--ez)}
+/* つまみ（スイッチ） */
+.sw{flex:none;width:50px;height:30px;border-radius:15px;background:#353a44;position:relative;transition:background .25s}.sw::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:12px;background:#f4f3ef;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .38s var(--sp),width .18s}.sw.on{background:var(--ac)}.sw.on::after{transform:translateX(20px)}button.row:active .sw::after{width:28px}button.row:active .sw.on::after{transform:translateX(16px)}
+/* 選ぶ */
+.seg{display:flex;flex-wrap:wrap;gap:7px}.seg button{min-height:38px;padding:0 15px;border-radius:19px;background:var(--sf2);font-size:13px;color:var(--tx);transition:background .2s,color .2s,transform .2s var(--sp)}.seg button:active{transform:scale(.95)}.seg button.on{background:var(--ac);color:#0b0d12;font-weight:500}.seg button:disabled{opacity:.3}
+/* すべらせる */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--ac) var(--p,50%),#353a44 var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9.5px;border-radius:12px;background:#f4f3ef;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:transform .25s var(--sp)}input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
+input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:#353a44}input[type=range]::-moz-range-progress{height:5px;border-radius:3px;background:var(--ac)}input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:12px;background:#f4f3ef}
+.note{font-size:12px;line-height:1.7;color:var(--sub);padding:2px 6px;margin:10px 0 0}.note b{color:var(--tx);font-weight:500}
+.adv{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border-radius:22px;color:var(--sub);font-size:13px}.adv i{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .3s var(--ez)}.adv.on i{transform:rotate(225deg) translate(-1px,-1px)}
+.na{font-size:10.5px;color:var(--dim);border:1px solid var(--ln);border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+/* プリセット */
+.ps{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none;scroll-snap-type:x proximity;touch-action:pan-x pan-y}.ps::-webkit-scrollbar{display:none}
+.pt{flex:none;width:92px;scroll-snap-align:start;text-align:left}.pt .sv{height:118px;border-radius:18px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .3s var(--sp),box-shadow .2s}.pt:active .sv{transform:scale(.95)}.pt.on .sv{box-shadow:inset 0 0 0 2px var(--ac)}
+.pt .sv i{position:absolute;left:12px;right:12px;bottom:12px;height:22px;border-radius:11px}.pt .sv em{position:absolute;left:12px;top:12px;font-style:normal;font-size:20px;font-weight:300;color:rgba(255,255,255,.92);letter-spacing:-.01em}
+.pt span{display:block;font-size:12px;margin:7px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pt small{display:block;font-size:10.5px;color:var(--dim);margin:1px 2px 0}
+.pt.add .sv{display:grid;place-items:center;background:var(--sf);font-size:26px;color:var(--sub);font-weight:200}
+/* 性能 */
+.pm{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--sf);border-radius:20px;padding:6px}.pm button{height:58px;border-radius:15px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--sub);transition:background .25s,color .25s}.pm button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}.pm button.on{background:var(--sf2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--ln)}.pm button.on svg{stroke:var(--ac)}
+.pmx{font-size:12px;line-height:1.7;color:var(--sub);padding:10px 8px 0}
+table.pt2{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}table.pt2 th,table.pt2 td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--ln);font-weight:400}table.pt2 th{color:var(--sub);font-size:11px}table.pt2 td:first-child,table.pt2 th:first-child{text-align:left;color:var(--sub)}table.pt2 td.c{color:var(--ac)}
+/* 世界・字 */
+.wd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wd button{height:76px;border-radius:16px;padding:10px;display:flex;align-items:flex-end;font-size:12.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:transform .3s var(--sp)}.wd button:active{transform:scale(.95)}.wd button.on{box-shadow:inset 0 0 0 2.5px var(--ac)}
+.fc{display:flex;gap:7px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px;scrollbar-width:none;touch-action:pan-x pan-y}.fc::-webkit-scrollbar{display:none}.fc button{flex:none;height:34px;padding:0 14px;border-radius:17px;background:var(--sf);font-size:12.5px;color:var(--sub)}.fc button.on{background:var(--tx);color:var(--bg)}
+.fg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fg button{height:84px;border-radius:16px;background:var(--sf);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;padding:0 4px;transition:transform .3s var(--sp)}.fg button:active{transform:scale(.95)}.fg button b{font-size:27px;line-height:1;font-weight:400;white-space:nowrap}.fg button span{font-size:10px;color:var(--sub);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.fg button.on{box-shadow:inset 0 0 0 2px var(--ac)}
+/* 規則・控え */
+.rl{display:flex;align-items:center;gap:8px;padding:10px 16px;position:relative}.rl+.rl::before{content:'';position:absolute;left:16px;right:0;top:0;height:1px;background:var(--ln)}.rl .n{flex:none;width:22px;height:22px;border-radius:11px;background:var(--sf2);font-size:11px;display:grid;place-items:center;color:var(--sub)}.rl .tx{flex:1;min-width:0;font-size:13.5px;line-height:1.5}.rl .tx small{display:block;color:var(--sub);font-size:11.5px}
+.mini{flex:none;height:34px;min-width:34px;padding:0 11px;border-radius:17px;background:var(--sf2);font-size:12.5px}.mini.a{color:var(--ac)}.mini:disabled{opacity:.3}
+.pr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pr select,.pr input[type=time]{height:38px;border-radius:12px;border:0;background:var(--sf2);padding:0 10px;color:var(--tx);font-size:13px}
+/* 下の帯 */
+#bar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));height:60px;border-radius:30px;background:#232832;box-shadow:0 14px 36px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07);display:flex;align-items:center;gap:6px;padding:0 8px 0 20px;z-index:20;transform:translateY(140%);transition:transform .5s var(--sp)}#bar.on{transform:none}
+#bar span{flex:1;font-size:13px;color:var(--sub)}#bar span b{color:var(--tx);font-weight:500;font-size:15px;margin-right:4px}#bar button{height:44px;padding:0 18px;border-radius:22px;font-size:13.5px}#ap{background:var(--ac);color:#0b0d12;font-weight:500}#rv{color:var(--sub)}
+/* 知らせ・確認 */
+#tst{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,16px);max-width:86%;padding:12px 18px;border-radius:16px;background:#2a2f39;font-size:13px;line-height:1.5;opacity:0;pointer-events:none;transition:opacity .25s,transform .4s var(--sp);z-index:40;text-align:center}#tst.on{opacity:1;transform:translate(-50%,0)}
+#dlg{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(3,4,7,.6)}#dlg.on{display:flex}#dlg>div{max-height:84vh;overflow-y:auto;width:100%;max-width:520px;margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:22px 20px 14px;border-radius:26px;background:#1c2028}#dlg h3{font-size:17px;font-weight:500;margin-bottom:8px}#dlg p{font-size:13.5px;line-height:1.7;color:var(--sub);margin-bottom:16px}#dlg input[type=text]{width:100%;height:46px;border-radius:14px;border:0;background:var(--sf2);padding:0 14px;font-size:15px;margin-bottom:14px;outline:0}#dlg .bs{display:flex;flex-direction:column;gap:6px}#dlg .bs button{height:50px;border-radius:16px;background:var(--sf2);font-size:14.5px}#dlg .bs button.p{background:var(--ac);color:#0b0d12;font-weight:500}#dlg .bs button.w{color:#ff8a7a}#dlg .bs button.q{background:none;color:var(--sub)}
+.foot{text-align:center;font-size:11px;color:var(--dim);line-height:1.8;margin-top:26px}
+.empty{padding:26px 16px;text-align:center;color:var(--sub);font-size:13px;line-height:1.7}
+.sr .crumb{font-size:11px;color:var(--dim)}
+.cmpb{margin-left:8px;height:24px;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:11.5px;vertical-align:2px}.cmpl{flex-wrap:wrap;margin:10px 0}.cmpt{display:flex;flex-direction:column;gap:6px;margin:8px 0 14px}.cmpt div{display:grid;grid-template-columns:1.3fr 1fr auto 1fr;gap:6px;align-items:center;font-size:12.5px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.05)}.cmpt span{opacity:.7}.cmpt .nw{opacity:1;color:var(--ac);font-weight:600}.cmpt i{font-style:normal;opacity:.5}.row.hr{cursor:default}.row.hr small{font-variant-numeric:tabular-nums}
+</style></head><body><div id="app">
+<header id="hd"><button class="ib" id="bk" aria-label="戻る"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="tt"><b>ORBIT</b>Studio</h1><button class="ib" id="pvb" aria-label="プレビューを出す・しまう"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18h3"/></svg></button><button class="ib" id="hm" aria-label="ホームへ"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg></button></header>
+<div id="stage"><div id="phone" aria-label="プレビュー。押すと大きく"><iframe id="pv" title="プレビュー" tabindex="-1" aria-hidden="true"></iframe></div><div id="stinfo"></div></div>
+<main id="pg"></main>
+<div id="bar" role="status"><span id="bn"></span><button id="rv">元に戻す</button><button id="ap">適用</button></div>
+<div id="tst" role="status" aria-live="polite"></div><div id="dlg" role="dialog" aria-modal="true"></div>
+</div><script>
+/*CKF*/
+/* ═══ ORBIT Studio ═══
+   ・保存先はホームと同じ（localStorage 'ob:s'）。Studio は「下書き D」を作り、プレビューに映し、「適用」で書き込む
+   ・書き込む時は、その時の保存内容を読み直し、変えた所だけを重ねる（ホーム側で動かした配置を消さない）
+   ・ホームは戻った時（onResume）に読み直す */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),clone=o=>JSON.parse(JSON.stringify(o==null?null:o));
+const NV=window.OrbitNative||null,IS_APK=!!NV,NJ=(f,...a)=>{try{if(!NV||!NV[f])return null;const r=NV[f](...a);return typeof r==='string'&&/^[\[{]/.test(r)?JSON.parse(r):r}catch(e){return null}};
+const vib=ms=>{try{IS_APK?NV.vibrate(ms):navigator.vibrate&&navigator.vibrate(ms)}catch(_){}};
+const PVURL='/*PVURL*/';
+/* ── 初期値（プレビューが読み込まれたら、ホームの本当の初期値で上書き） ── */
+let FTDEF={live:1,cw:1,sppl:1,scal:1,smemo:1,sconv:1,sfold:1,sact:1,tags:1,pop:1,cover:1,shutter:1,dIndex:1,fsc:1,world:1,wtouch:1,secrets:1,usage:1,recent:1,fav:1,newapps:1,calc:1,scs:1,sets:1,hist:1,undo:1,hints:1,anim:1,folderAnim:1};
+let FEEL0={mat:'glass',r:50,dep:100,hl:100,grain:20,k:100,c:100,sq:100,hue:214};
+let DEFS={wpMove:'auto',dockH:86,dockB:18,dockM:10,dockPg:1,cols:4,rows:6,isz:56,labels:1,badge:1,clock:1,down:'notifs',lock:0,ckSize:68,ckWt:300,ckPos:'l',ckDate:1,ish:'sq',lsz:11.5,dockBg:1,bg:0,bgHue:220,wall:0,world:'night',amb:'std',motion:1,spd:100,tod:1,rip:1,tilt:0,eco:1,q:'auto',season:'auto',wx:'none',pet:0,petForm:'orb',petAuto:0,tr:'light',trSpd:100,trHue:-1,trGrain:150,ckFont:'outfit',ckLs:-1,ckCol:'w',hap:2,dtap:'none',autoBk:1,dsort:'name',dcols:4,dview:'grid',seng:'g',padX:10,gridShow:1,dockN:5,dockOn:1,dockOp:100,homePg:0,blurFx:0,wpWorld:0,wpPar:0,dHideFolder:0,wFrameDef:0,dFocus:0,ipack:'',stackSec:0,smartN:8,layout:'classic',ltRate:'auto',dyn:'off',acc:'#7fb4ff',dynL:68,dynGlass:0,mo:{pre:'supple',spd:100,bounce:25,inertia:50,dist:100,op:0,blur:0,shadow:50,press:50,fx:1,from:'touch'},popSz:'m',popDir:'auto',popBg:'glass',popOp:92,popRad:26,dPos:'keep',bdShape:'pill',bdCol:'red',bdSize:100,bdPos:'tr',bdRing:0,dropFx:'settle',slotSty:'icon',stkSwipe:1,auto:{on:0,lock:0,cur:null,rules:[]}};
+const KEYX=new Set(['pages','dock','use','found','seenW','flowers','wps','fid','scenes','lamps','pwp','myWorlds','trSets','ver','favs','presets','sq','hidden','onb','tipDrag','wp','sel','oid','info','canvas','cvTip','muPkg','ax','catX','tags','fx','fxAt','pplAsk','lt','cwLib','pgName','icx']);
+const ST=(()=>{try{return JSON.parse(localStorage.getItem('ob:st'))||{}}catch(_){return{}}})(),stSave=()=>{try{localStorage.setItem('ob:st',JSON.stringify(ST))}catch(_){}};
+const read=()=>{try{return JSON.parse(localStorage.getItem('ob:s')||'{}')||{}}catch(_){return{}}},write=o=>{try{localStorage.setItem('ob:s',JSON.stringify(o));return true}catch(_){toast('保存できませんでした（保存する場所が足りない可能性）');return false}};
+const sp=p=>{const i=p.indexOf('.');return i<0?[p]:[p.slice(0,i),p.slice(i+1)]};
+const getp=(o,p)=>{const[a,b]=sp(p);if(b==null)return o[a];return o[a]==null?undefined:o[a][b]};
+const setp=(o,p,v)=>{const[a,b]=sp(p);if(b==null){if(v===undefined)delete o[a];else o[a]=clone(v);return}if(o[a]==null||typeof o[a]!=='object')o[a]={};if(v===undefined)delete o[a][b];else o[a][b]=clone(v)};
+const defOf=p=>{const[a,b]=sp(p);if(b==null)return DEFS[a];if(a==='feel')return FEEL0[b];if(a==='ft')return FTDEF[b];if(a==='auto')return(DEFS.auto||{})[b];if(a==='mo')return(DEFS.mo||{})[b];return undefined};
+const val=p=>{const v=getp(D,p);return v==null?defOf(p):v};
+let BASE=read(),D=clone(BASE);
+function diff(a,b){const out=[],ks=new Set([...Object.keys(a),...Object.keys(b)]);ks.forEach(k=>{if(KEYX.has(k))return;const x=a[k],y=b[k];if(['feel','ft','auto','wel'].includes(k)&&((x&&typeof x==='object')||(y&&typeof y==='object'))){new Set([...Object.keys(x||{}),...Object.keys(y||{})]).forEach(s=>{if(JSON.stringify((x||{})[s])!==JSON.stringify((y||{})[s]))out.push(k+'.'+s)})}else if(JSON.stringify(x)!==JSON.stringify(y))out.push(k)});return out}
+/* ── 項目の定義 ── t: sw（つまみ）seg（選ぶ）rng（すべらせる）act（押す）note（説明）x（専用の画面）。adv=くわしい設定、apk=アプリ版だけ */
+const G={home:'M4 11l8-7 8 7v9H4zM10 20v-5h4v5',icon:'M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z',folder:'M3 7h6.5l2 2H21v10H3z',drawer:'M5 5h4v4H5zM15 5h4v4h-4zM5 15h4v4H5zM15 15h4v4h-4z',widget:'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',search:'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.5 15.5L20 20',gesture:'M4 12h13M13 8l4 4-4 4M4 7v10',anim:'M3 13c3-7 6-7 9 0s6 7 9 0',haptic:'M9 4h6v16H9zM5 8v8M19 8v8',theme:'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4',notif:'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',auto:'M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4M12 8v4l3 2',system:'M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1',privacy:'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z',backup:'M12 4v10M8 10l4 4 4-4M5 19h14',perf:'M5 17a7 7 0 1 1 14 0M12 17l4-5',adv:'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',feat:'M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7zM16 12h.01'};
+const svg=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
+const PERF={hq:['高品質','M12 3l2.6 5.6 6 .7-4.5 4 1.3 6L12 16.4 6.6 19.3l1.3-6-4.5-4 6-.7z',{q:'hi',blurFx:1,amb:'rich',motion:1,wpPar:1}],bal:['バランス','M4 12h16M8 8v8M16 6v12',{q:'auto',blurFx:0,amb:'std',motion:1,wpPar:0}],perf:['軽さ優先','M13 3L5 14h6l-1 7 8-11h-6z',{q:'lo',blurFx:0,amb:'low',motion:1,wpPar:0}],bat:['省電力','M4 8h14v8H4zM18 11h2v2h-2zM7 11h4',{q:'lo',blurFx:0,amb:'off',motion:0,wpPar:0}]};
+const perfOf=()=>Object.keys(PERF).find(k=>Object.entries(PERF[k][2]).every(([p,v])=>val(p)===v))||'custom';
+const WORLDS=[['night','夜空','linear-gradient(165deg,#2b3550,#141a2a 50%,#090c14)'],['deep','深海','linear-gradient(170deg,#1c4a5c,#0d2633 55%,#06121a)'],['garden','庭','linear-gradient(175deg,#c9d8c2,#7f9a78)'],['city','電脳街','linear-gradient(160deg,#3a1d4a,#170c24 55%,#0a0612)'],['base','秘密基地','linear-gradient(170deg,#3c3027,#1d1814)'],['plain','静か','linear-gradient(170deg,#2c3038,#16181d)']];
+const wname=k=>(WORLDS.find(w=>w[0]===k)||[0,k])[1];
+const MATN={glass:'ガラス',metal:'金属',ceramic:'陶器',resin:'マット樹脂',paper:'紙',liquid:'液体',cloth:'布'};
+const ACTN={none:'なし',notifs:'通知（ORBIT）',shade:'端末の通知パネル',apps:'アプリ一覧',search:'検索',world:'世界の板',scene:'次の場面',torch:'ライト',lock:'画面を消す',edit:'編集',studio:'Studio'};
+const ckName=()=>{const f=(typeof CKF!=='undefined'?CKF:[]).find(x=>x[0]===val('ckFont'));return f?f[1]:val('ckFont')};
+const cnt=t=>{let n=0;(D.pages||[]).forEach(p=>p.forEach(x=>{if(x&&x.t===t)n++}));(D.dock||[]).forEach(x=>{if(x&&x.t===t)n++});return n};
+const CATS=[
+ {id:'layout',n:'ホーム画面の構成',g:0,sum:()=>({classic:'クラシック',info:'インフォメーション',canvas:'キャンバス'}[val('layout')]||'クラシック'),items:[
+  {t:'note',h:'ホーム画面の作りそのものを選びます。<b>切り替えても、ほかの構成の中身は消えません</b>（クラシックの配置はそのまま残ります）。'},
+  {k:'layout',t:'seg',l:'構成',o:[['classic','クラシック'],['info','インフォメーション'],['canvas','キャンバス']],kw:'レイアウト 情報 ブロック 自由配置 キャンバス'},
+  {t:'note',h:'<b>クラシック</b>：アイコン・フォルダ・ウィジェット・ドック・複数ページ。<br><b>インフォメーション</b>：情報ブロックを縦に並べます。見出しを押すと折りたたみ、長押しで大きさ・幅・見た目・色・名前、長押しのまま動かすと並べ替え。グループごとに折りたためます。下の帯を上へ払うとアプリ一覧。<br><b>キャンバス</b>：テキスト・時計・日付・図形・画像・アプリ・電池・音楽を自由に置けます。重なりの順・グループ・ロック・非表示、出す時（曲の再生中・充電中・夜 など）、押した時の動きを選べます。'},
+  {t:'act',l:'インフォメーションにブロックを足す',cmd:'lay:info',a:'ホームへ'},
+  {t:'act',l:'キャンバスを編集する',cmd:'lay:canvas',a:'ホームへ'},
+  {t:'note',h:'天気のブロックは出せません（ORBIT はネットにつながらない作りで、天気を取る手段がありません）。<b>キャンバスに Android のウィジェットを置く事は、まだ出来ません。</b>'}]},
+ {id:'apppop',n:'ポップアップ・カバー・シャッター',g:1,sum:()=>[val('ft.pop')?'ポップアップ':'',val('ft.cover')?'カバー':'',val('ft.shutter')?'シャッター':''].filter(Boolean).join('・')||'切っています',items:[
+  {t:'note',h:'アイコン1つに、開く以外の役目を持たせます。<b>ホームでアイコンを長押し →「ポップアップと操作…」</b>で、押す・上へ払う・下へ払う・2回押す時の動きを、アプリごとに決めます。その画面の「試す」で、実際の動きを見ながら決められます。'},
+  {k:'ft.pop',t:'sw',l:'ポップアップ',d:'アイコンの場所から開く小さな板。再生中の曲・そのアプリの通知・ショートカット・関連するアプリ'},
+  {k:'ft.cover',t:'sw',l:'カバー（フォルダ）',d:'フォルダを押すと決めたアプリが開き、上下に払うとフォルダが開く。フォルダを長押し →「カバー」'},
+  {k:'ft.shutter',t:'sw',l:'シャッター',d:'アイコンから情報の板が広がる（音楽・予定・電池・時計・通知・メモ）'},
+  {k:'popSz',t:'seg',l:'板の大きさ',o:[['s','小'],['m','中'],['l','大']]},
+  {k:'popDir',t:'seg',l:'開く向き',o:[['auto','空いている方'],['up','上'],['down','下']]},
+  {k:'popBg',t:'seg',l:'板の見た目',o:[['glass','ガラス'],['solid','濃い'],['light','明るい']]},
+  {k:'popOp',t:'rng',l:'板の濃さ',min:40,max:100,step:2,u:'%'},
+  {k:'popRad',t:'rng',l:'角の丸み',min:8,max:40,step:1,u:'px'},
+  {t:'note',h:'閉じる：板の外を押す・戻る。<b>シャッターに Android の本物のウィジェットを出す事は、まだ出来ません</b>（ORBIT が作る情報の板を出します）。'}]},
+ {id:'live',n:'ライブタイル・ウィジェットエディター',g:1,sum:()=>[val('ft.live')?'ライブ':'',val('ft.cw')?'エディター':''].filter(Boolean).join('・')||'切っています',items:[
+  {k:'ft.live',t:'sw',l:'ライブアイコン・ライブタイル',d:'アイコン自体が情報になる。時計＝今の時刻、カレンダー＝今日の日付、音楽＝再生中のジャケットと動く棒、通知のあるアプリ＝数。取れない時は普通のアイコン。付け方：アイコンを長押し →「ライブアイコン」'},
+  {k:'ltRate',t:'seg',l:'更新',o:[['auto','1分ごと＋変わった時'],['slow','5分ごと（電池を節約）'],['off','止める']],d:'通知・曲は、届いた時に変わります。時計は分が変わる時だけ。止めると普通のアイコンに戻ります'},
+  {k:'ft.cw',t:'sw',l:'ウィジェットエディター',d:'0.19で作り直し。13種のひな形から始めて、部品を指で動かす・つまみで大きさ・数字で位置を入れる・揃える・レイヤー・グループ・鍵。文字は {time} {batt} {music.title} {next.title} などの式で自動に変わる。字体110種以上・グラデーション・影・縁取り。出す時（曲の再生中だけ・夜だけ・電池が少ない時 など）・押した時の動き'},
+  {t:'act',l:'新しいウィジェットを作る',cmd:'cw:new',a:'ホームへ'},
+  {t:'act',l:'自作ウィジェットのライブラリ（置く・複製・書き出し・読み込み）',cmd:'cw:lib',a:'ホームへ'},
+  {t:'note',h:'書き出しは文字（JSON）なので、メモなどに貼って保存・共有できます。読み込む時は種類・数字・色の形を確かめて取り込み（前の形の書き出しも読めます）、この端末に無いアプリや画像は知らせます。<b>画像は書き出しに入りません。</b>'}]},
+ {id:'home',n:'ホーム画面',g:0,sum:()=>val('cols')+'×'+val('rows')+'・時計'+(val('clock')?'あり':'なし')+'・ドック'+(val('dockOn')?val('dockN')+'個':'なし'),items:[
+  {t:'x',x:'grid',k:'grid',l:'グリッド',kw:'列 行 マス 4×6 5×5'},
+  {k:'padX',t:'seg',l:'左右の余白',o:[[4,'せまい'],[10,'ふつう'],[20,'ひろい'],[30,'とても']]},
+  {k:'clock',t:'sw',l:'時計',d:'1ページ目の上に出す'},
+  {t:'act',l:'時計の字',kw:'フォント 字体 書体 font',v:()=>ckName(),go:'fonts'},
+  {k:'ckSize',t:'rng',l:'時計の大きさ',min:40,max:110,step:2,u:'px'},
+  {k:'ckWt',t:'rng',l:'時計の太さ',min:100,max:600,step:100,d:'字が持っている太さの中で一番近い物になります'},
+  {k:'ckPos',t:'seg',l:'時計の位置',o:[['l','左'],['c','中央'],['r','右']]},
+  {k:'ckDate',t:'sw',l:'日付'},
+  {k:'ckLs',t:'rng',l:'時計の字の間',min:-8,max:24,step:1,adv:1},
+  {k:'ckCol',t:'seg',l:'時計の色',o:[['w','白'],['a','さし色']],adv:1},
+  {k:'dockOn',t:'sw',l:'ドック',d:'隠すと、その分ホームが広がります'},
+  {k:'dockN',t:'seg',l:'ドックに置ける数',o:[[3,'3'],[4,'4'],[5,'5'],[6,'6']],min:()=>Math.ceil((D.dock||[]).length/Math.max(1,D.dockPg||1)),d:()=>'いま '+(D.dock||[]).length+' 個置いています。それより少なくはできません'},
+  {k:'dockBg',t:'sw',l:'ドックの板'},
+  {k:'dockOp',t:'seg',l:'ドックの板の濃さ',o:[[0,'なし'],[50,'うすい'],[100,'ふつう']],adv:1},
+  {k:'dockH',t:'seg',l:'ドックの高さ',o:[[70,'低い'],[86,'ふつう'],[104,'高い']]},
+  {k:'dockB',t:'seg',l:'ドックの位置（下から）',o:[[6,'下につける'],[18,'ふつう'],[40,'浮かせる'],[72,'もっと上']]},
+  {k:'dockM',t:'seg',l:'ドックの横の余白',o:[[0,'なし'],[10,'ふつう'],[28,'広い']],adv:1},
+  {k:'dockPg',t:'seg',l:'ドックのページ',o:[[1,'1'],[2,'2'],[3,'3']],min:()=>Math.ceil((D.dock||[]).length/((D.dockN)||5)),d:'2つ以上にすると、ドックの上で横に払って切り替えます'},
+  {k:'lock',t:'sw',l:'配置をロック',d:'アイコンを動かせなくします'},
+  {k:'gridShow',t:'sw',l:'編集中にマス目を見せる',adv:1},
+  {k:'gridSt',t:'seg',l:'マス目の形',o:[['line','線'],['dot','点']],adv:1},
+  {k:'gridDrag',t:'sw',l:'アイコンを運んでいる間もマス目を見せる',adv:1},
+  {k:'dropMode',t:'seg',l:'置く先にアイコンがある時',o:[['push','よける'],['swap','入れ替える'],['folder','重ねてフォルダ']],d:'よける：周りが場所を空ける（重ねて少し待つとフォルダ）／入れ替える：置いた所のアイコンと場所を交換／重ねてフォルダ：重ねるとすぐフォルダ'},
+  {k:'pgLoop',t:'sw',l:'ページをループする',d:'最後のページの次は最初のページ'},
+  {k:'dotSt',t:'seg',l:'ページの印',o:[['dots','点'],['line','線'],['num','数字'],['name','名前'],['none','なし']],d:'名前はホームの設定 →「ページと控え」で付けられます'},
+  {k:'dotPos',t:'seg',l:'ページの印の場所',o:[['dock','ドックの上'],['top','画面の上']],adv:1},
+  {k:'homePg',t:'seg',l:'ホームボタンで戻るページ',o:()=>(D.pages||[0]).map((_,i)=>[i,(i+1)+'ページ目']),adv:1},
+  {t:'act',l:'ホームで編集する',d:'アイコンの移動・複数選んでまとめて運ぶ・ページの追加・ウィジェットは、ホームで直接触ります。入った時の配置に「やめる」で戻せます',cmd:'edit',a:'ホームへ'}]},
+ {id:'icon',n:'アイコン',g:0,sum:()=>({sq:'角丸',ci:'丸',ro:'四角',dr:'しずく'}[val('ish')]||'')+'・'+val('isz')+'px・名前'+(val('labels')?'あり':'なし'),items:[
+  {k:'isz',t:'rng',l:'大きさ',min:44,max:68,step:2,u:'px'},
+  {k:'ish',t:'seg',l:'形',o:[['sq','角丸'],['ci','丸'],['ro','四角'],['dr','しずく']]},
+  {k:'labels',t:'sw',l:'名前を表示'},
+  {k:'lsz',t:'rng',l:'名前の大きさ',min:10,max:14,step:.5,u:'px'},
+  {k:'badge',t:'sw',l:'通知の数',d:'通知へのアクセスを許可した時に出ます'},
+  {t:'x',x:'ipack',l:'アイコンパック',kw:'アイコン パック icon pack 絵 テーマ'},
+  {t:'note',h:'1つずつの名前は、ホームでアイコンを長押し →「名前を変える」。パックに無いアプリは元の絵のままです。<b>1つずつ絵を差し替える事は、まだ出来ません。</b>'}]},
+ {id:'folder',n:'フォルダ',g:1,sum:()=>cnt('f')+'個・開く動き'+(val('ft.folderAnim')?'あり':'なし'),items:[
+  {k:'ft.folderAnim',t:'sw',l:'アイコンの場所から開く',d:'切ると、その場に出るだけになります'},
+  {k:'ft.fsc',t:'sw',l:'フォルダの中にアプリの近道',d:'中のアプリが持つ近道（自撮り・新しいメモなど）を下に並べます'},
+  {k:'dHideFolder',t:'sw',l:'フォルダの中のアプリを、アプリ一覧に出さない',d:'検索では見つかります'},
+  {k:'smartN',t:'seg',l:'「最近使った」「よく使う」に出す数',o:[[4,'4'],[8,'8'],[12,'12'],[16,'16']],d:'種類ごと（ゲームなど）・新しく入れたは、当てはまるアプリを全部集めます。手で入れたアプリは数に関係なく残ります'},
+  {t:'act',l:'スマートフォルダを置く',d:'最近使った・よく使う・新しく入れた・種類ごと。ホームの「置く物」から選びます',cmd:'widget',a:'ホームへ'},
+  {t:'note',h:'スマートフォルダは、条件で自動で集まります。<b>手で入れたアプリは固定</b>され、手で出したアプリは二度と入りません。集め方はフォルダを長押しで変えられます。色はフォルダを長押し →「色を変える」。<b>フォルダの中のウィジェットはまだありません。</b>'}]},
+ {id:'drawer',n:'アプリ一覧',g:1,sum:()=>({name:'名前順',use:'よく使う順',new:'入れた順',cat:'種類ごと'}[val('dsort')]||'')+'・'+(val('dview')==='list'?'リスト':val('dcols')+'列'),items:[
+  {k:'dview',t:'seg',l:'表示',o:[['grid','マス目'],['list','リスト']]},
+  {k:'ft.dIndex',t:'sw',l:'右に五十音・ABC の索引',d:'名前順の時。なぞると、その文字の所へ飛びます'},
+  {k:'dPos',t:'seg',l:'開いた時の位置',o:[['keep','前の位置のまま'],['top','いつも一番上']]},
+  {t:'note',h:'種類（ゲーム・動画 など）が違うアプリは、一覧で長押し →「種類を変える」。手直しした種類は、自動の分類で上書きされません。'},
+  {k:'dcols',t:'seg',l:'列の数',o:[[4,'4'],[5,'5']]},
+  {k:'dsort',t:'seg',l:'並び',o:[['name','名前順'],['use','よく使う順'],['new','入れた順'],['cat','種類ごと']],d:'入れた順・種類ごとは、端末が教えてくれる時だけ働きます'},
+  {k:'ft.recent',t:'sw',l:'最近使ったアプリを上に'},
+  {k:'ft.fav',t:'sw',l:'お気に入りを上に',d:'一覧で長押し →「お気に入りに」'},
+  {k:'ft.newapps',t:'sw',l:'新しく入れたアプリを上に',d:'入れてから3日間'},
+  {k:'dFocus',t:'sw',l:'開いたら すぐ文字を打てる',d:'キーボードが出ます'},
+  {t:'act',l:'隠したアプリを戻す',v:()=>(D.hidden||[]).length+'個',run:'unhide',dis:()=>!(D.hidden||[]).length}]},
+ {id:'widget',n:'ウィジェット',g:0,sum:()=>cnt('w')+'個置いています',items:[
+  {k:'wFrameDef',t:'sw',l:'新しく置くウィジェットに素材の枠',d:'中身はアプリが描くので変えません。後ろに板を敷くだけです'},
+  {t:'act',l:'すべてのウィジェットに枠を付ける',run:'frameAll',dis:()=>!cnt('w')},
+  {t:'act',l:'すべての枠を外す',run:'frameNone',dis:()=>!cnt('w')},
+  {t:'act',l:'ホームで置く（ORBIT の部品・Android のウィジェット）',cmd:'widget',a:'ホームへ'},
+  {k:'stkSwipe',t:'sw',l:'スタックを上下に払って切り替える',d:'スタックの上で上下に払っても、アプリ一覧は出ません'},
+  {k:'stackSec',t:'seg',l:'スタックを自動でめくる',o:[[0,'めくらない'],[10,'10秒'],[30,'30秒'],[60,'1分']],d:'見えている時だけ。初期はめくりません'},
+  {t:'note',h:'<b>ORBIT の部品</b>：電池・音楽（再生中の曲と操作）・予定（カレンダーの許可が要る）・メモ・スタック（部品を重ねて、上下に払うか右の点を押すと切り替え）。取れない情報は出しません。置いた後の Android のウィジェットの設定は、長押し →「ウィジェットの設定」。<b>Android のウィジェットをスタックに入れる事は、まだ出来ません。</b>'}]},
+ {id:'search',n:'検索',g:1,sum:()=>'ウェブ：'+({g:'Google',d:'DuckDuckGo',b:'Bing',y:'Yahoo!',off:'使わない'}[val('seng')]||'')+'・履歴'+(val('ft.hist')?'あり':'なし'),items:[
+  {k:'seng',t:'seg',l:'ウェブ検索',o:[['g','Google'],['d','DuckDuckGo'],['b','Bing'],['y','Yahoo! JAPAN'],['off','使わない']],d:'ブラウザが開くだけで、ORBIT 自身は通信しません'},
+  {k:'ft.calc',t:'sw',l:'計算',d:'「500×3」と打つと答え'},
+  {k:'ft.scs',t:'sw',l:'アプリの近道'},
+  {k:'ft.sets',t:'sw',l:'Android の設定・ORBIT の機能も探す'},
+  {k:'ft.hist',t:'sw',l:'検索の履歴を残す'},
+  {t:'act',l:'検索の履歴を消す',v:()=>(D.sq||[]).length+'件',run:'clearSq',dis:()=>!(D.sq||[]).length},
+  {k:'ft.sact',t:'sw',l:'一番合うアプリに、その場の操作を並べる',d:'開く・アプリ情報・ショートカット・ホームに置く・お気に入り・タグ'},
+  {k:'ft.tags',t:'sw',l:'タグ',d:'「#学校」と打つと、そのタグのアプリ。「#学校 #毎日」で2つ合わせて絞る。付け方：一覧でアプリを長押し →「タグ…」'},
+  {k:'ft.sconv',t:'sw',l:'単位・通貨の換算',d:'「5km」「100ドル 円」「70℉」。通貨のレートはネットから取れないので、自分で入れます'},
+  {k:'ft.sppl',t:'sw',l:'連絡先',d:'初めての時に、連絡先を読む許可を頼みます。押すと連絡先、📞で電話の画面（かけるのは自分）'},
+  {k:'ft.scal',t:'sw',l:'カレンダーの予定',d:'前30日〜先120日の予定を題名で'},
+  {k:'ft.smemo',t:'sw',l:'ORBIT のメモ'},
+  {k:'ft.sfold',t:'sw',l:'フォルダ',d:'名前か、中のアプリの名前で'},
+  {t:'note',h:'2種類以上の結果がある時は、上の札（アプリ・設定・連絡先…）で絞れます。'}]},
+ {id:'gesture',n:'ジェスチャー',g:1,sum:()=>'下へ：'+ACTN[val('down')]+'・2回：'+ACTN[val('dtap')],items:[
+  {t:'act',l:'ジェスチャーの感じを試して調整する',cmd:'gs:test',a:'ホームへ',d:'長押しの時間・2回押す間隔・払う距離と速さ・横と判断する角度。やってみると、何と判断したかが出ます'},
+  {k:'down',t:'seg',l:'下へ払う（画面のまん中あたりから）',o:['notifs','shade','search','apps','world','scene','edit','studio','none'].map(k=>[k,ACTN[k]]),d:'「通知（ORBIT）」は ORBIT の中に通知の一覧を出します（通知へのアクセスが要ります）。「端末の通知パネル」は機種によってクイック設定が開くことがあります。その時は「ユーザー補助」を許可すると、通知の側を開くよう頼みます。画面のいちばん上の端から払った時は、Android の決まりで Android のパネルが出ます'},
+  {k:'dtap',t:'seg',l:'空いた所を2回押す',o:['none','search','world','scene','torch','lock','edit','studio'].map(k=>[k,ACTN[k]]),d:'「画面を消す」は Android の「ユーザー補助」の許可が要ります'},
+  {t:'note',h:'決まっている操作：<b>上へ払う</b>＝アプリ一覧（指に付いてくる動きのため）／<b>左右に払う</b>＝ページ／<b>空いた所を長押し</b>＝編集。Android の「戻る」操作は横取りしません。'}]},
+ {id:'anim',n:'アニメーション',g:2,sum:()=>val('ft.anim')?'速さ '+val('mo.spd')+'%・弾み '+val('mo.bounce'):'切っています',items:[
+  {k:'ft.anim',t:'sw',l:'アニメーション',d:'切ると、動きは一瞬で終わります。出る・消えるはそのまま分かります'},
+  {t:'x',x:'demo',l:'動きを試す',kw:'見本 再生 サンプル'},
+  {t:'act',l:'モーションエディター（見本を触りながら調整）',cmd:'mo:edit',a:'ホームへ'},
+  {k:'mo.spd',t:'rng',l:'速さ（大きいほどゆっくり）',min:50,max:200,step:5,u:'%',d:'ORBIT 全体の動き（ページ・フォルダ・一覧・板・メニュー・ポップアップ）に効きます'},
+  {k:'mo.bounce',t:'rng',l:'弾み',min:0,max:100,step:5,d:'0 で弾まない'},
+  {k:'mo.inertia',t:'rng',l:'慣性',min:0,max:100,step:5,adv:1,d:'払った勢いがどれだけ残るか'},
+  {k:'mo.dist',t:'rng',l:'移動距離',min:0,max:200,step:10,u:'%',adv:1},
+  {k:'mo.op',t:'rng',l:'出始めの透明度',min:0,max:.8,step:.1,adv:1},
+  {k:'mo.blur',t:'rng',l:'ぼかし',min:0,max:12,step:1,u:'px',adv:1,d:'重い時は 0 に'},
+  {k:'mo.shadow',t:'rng',l:'影',min:0,max:100,step:5,u:'%',adv:1},
+  {k:'mo.from',t:'seg',l:'広がり方',o:[['touch','触った所から'],['center','真ん中から']]},
+  {k:'mo.fx',t:'sw',l:'粒子（世界を触った時の光）'},
+  {k:'feel.sq',t:'rng',l:'押した時の沈み',min:0,max:300,step:10},
+  {k:'ft.folderAnim',t:'sw',l:'フォルダをアイコンの場所から開く'},
+  {k:'dropFx',t:'seg',l:'アイコンを置いた時',o:[['settle','すっと収まる'],['pop','ぽんと弾む'],['glow','ふちが光る'],['ripple','波紋']],kw:'ドロップ 置く 波紋'},
+  {k:'slotSty',t:'seg',l:'運ぶ時の置き場所の印',o:[['icon','アイコンの形'],['none','出さない']],kw:'枠 ドラッグ'},
+  {k:'tr',t:'seg',l:'場面・世界の切り替え',o:[['light','光'],['depth','奥へ'],['grain','粒'],['curtain','幕'],['none','なし']]},
+  {k:'trSpd',t:'rng',l:'切り替えの速さ',min:50,max:200,step:10,u:'%'},
+  {k:'spd',t:'rng',l:'背景の動きの速さ',min:30,max:200,step:5,u:'%'},
+  {k:'trHue',t:'rng',l:'切り替えの光の色',min:-1,max:359,step:1,adv:1,f:v=>v<0?'さし色':v},
+  {k:'trGrain',t:'rng',l:'切り替えの粒の量',min:40,max:320,step:10,adv:1}]},
+ {id:'haptic',n:'触覚・サウンド',g:2,sum:()=>'振動 '+['なし','弱','ふつう','強'][val('hap')]+'・音なし',items:[
+  {k:'hap',t:'seg',l:'振動の強さ',o:[[0,'なし'],[1,'弱'],[2,'ふつう'],[3,'強']]},
+  {t:'act',l:'振動を試す',run:'vibe',a:'試す'},
+  {t:'note',h:'振動は、置いた時・持ち上げた時・選んだ時など意味のある所だけに使っています。<b>操作音はまだありません。</b>'}]},
+ {id:'theme',n:'壁紙・テーマ',g:0,sum:()=>wname(val('world'))+'・'+(MATN[val('feel.mat')]||''),items:[
+  {k:'dyn',t:'seg',l:'さし色',o:[['wall','壁紙から'],['pick','自分で選ぶ'],['off','手ざわりの色']],d:'壁紙（自分の画像・端末の壁紙・世界）から色を取って、ORBIT のさし色を合わせます。色は少しずつ変わります'},
+  {t:'act',l:'色を選ぶ（取った色の見本・明るさ・ガラス）',cmd:'dyn:edit',a:'ホームへ'},
+  {k:'dynL',t:'rng',l:'さし色の明るさ（読みやすさ）',min:55,max:80,step:1,adv:1},
+  {t:'x',x:'worlds',l:'世界',kw:'夜空 深海 庭 電脳街 秘密基地 静か テーマ'},
+  {k:'feel.mat',t:'seg',l:'素材',o:Object.entries(MATN)},
+  {k:'feel.hue',t:'rng',l:'さし色',min:0,max:359,step:1,hue:1},
+  {k:'feel.r',t:'rng',l:'丸み',min:0,max:100,step:1},
+  {k:'amb',t:'seg',l:'背景の動きの量',o:[['off','なし'],['low','少し'],['std','ふつう'],['rich','多め']]},
+  {k:'tod',t:'sw',l:'時間で光が変わる'},
+  {k:'pet',t:'sw',l:'相棒',d:'ホームの中を歩く小さな住人。世話は要りません'},
+  {k:'wpWorld',t:'sw',l:'自分の壁紙の上にも世界の動きを重ねる',d:'切っていれば、壁紙だけが見えます'},
+  {t:'act',l:'自分の画像を壁紙にする',d:'画像はホームで選びます（端末の中だけに保存）',cmd:'panel:bg',a:'ホームへ'},
+  {k:'bg',t:'seg',l:'世界の背景の色',o:[[0,'夜'],[1,'夕'],[2,'霧'],[3,'墨'],[4,'極光']],adv:1},
+  {k:'bgHue',t:'rng',l:'背景の色あい',min:0,max:359,step:1,hue:1,adv:1},
+  {k:'wall',t:'sw',l:'端末の壁紙を使う',apk:1,adv:1},
+  {k:'feel.dep',t:'rng',l:'厚み・影',min:0,max:200,step:5,adv:1},
+  {k:'feel.hl',t:'rng',l:'つや',min:0,max:200,step:5,adv:1},
+  {k:'feel.grain',t:'rng',l:'表面の粒',min:0,max:100,step:5,adv:1},
+  {k:'season',t:'seg',l:'季節',o:[['auto','暦どおり'],['spring','春'],['summer','夏'],['autumn','秋'],['winter','冬']],adv:1},
+  {k:'wx',t:'seg',l:'天気（自分で選ぶ）',o:[['none','なし'],['rain','雨'],['snow','雪'],['fog','霧']],adv:1,d:'実際の天気ではありません（通信しないため）'},
+  {k:'petForm',t:'seg',l:'相棒の姿',o:[['orb','ひかり'],['drop','しずく'],['star','ほし'],['kodama','こだま'],['mech','からくり'],['jelly','くらげ']],adv:1},
+  {k:'wpMove',t:'seg',l:'ページをめくった時の壁紙',o:[['auto','自動（横長だけ動く）'],['link','いつも連動'],['fixed','動かさない']],d:'横長の写真は、ページの数に合わせて端から端まで動きます（ページが少ないほど1回で大きく動く）'}]},
+ {id:'notif',n:'通知',g:1,sum:()=>(val('badge')?'数を表示':'数を出さない')+(IS_APK?'・アクセス'+(PST.notif?'許可済み':'未許可'):''),items:[
+  {k:'badge',t:'sw',l:'アイコンに通知の数'},
+  {k:'bdShape',t:'seg',l:'数の形',o:[['pill','丸'],['sq','角丸の四角'],['dot','点だけ']],kw:'バッジ 形'},
+  {k:'bdCol',t:'seg',l:'数の色',o:[['red','赤'],['orange','橙'],['ac','さし色'],['blue','青'],['green','緑'],['white','白']],kw:'バッジ 色'},
+  {k:'bdSize',t:'rng',l:'数の大きさ',min:70,max:140,step:5,u:'%',kw:'バッジ'},
+  {k:'bdPos',t:'seg',l:'数の場所',o:[['tr','右上'],['tl','左上']],kw:'バッジ'},
+  {k:'bdRing',t:'sw',l:'数に白いふち',d:'アイコンと色が近くて見えにくい時に',kw:'バッジ'},
+  {t:'x',x:'perm',p:'notif',l:'通知へのアクセス'},
+  {t:'note',h:'切り替えが灰色で押せない時は、Android の「制限付き設定」です（ストア以外から入れたアプリに付く決まり）。<b>アプリ情報 → 右上の︙ →「制限付き設定を許可」</b>のあと、もう一度許可してください。'},
+  {t:'act',l:'ORBIT のアプリ情報を開く',run:'appinfo',a:'開く'},
+  {t:'note',h:'通知の中身は端末の外へは送りません。通知の一覧は、ジェスチャーの「下へ払う」を「通知（ORBIT）」にすると開けます。<b>進行中の物を出す帯（音楽・タイマー）は、まだありません。</b>'}]},
+ {id:'auto',n:'自動切り替え',g:2,sum:()=>val('auto.on')?(val('auto.lock')?'固定中':((D.auto&&D.auto.rules||[]).length+'個の決まり')):'切っています',items:[
+  {k:'auto.on',t:'sw',l:'自動切り替え',d:'本人が入れた時だけ働きます。初期は切'},
+  {k:'auto.lock',t:'sw',l:'いまの場面で固定',d:'自動を一時止めます'},
+  {t:'act',l:'決まり・モード・履歴を開く',cmd:'auto:edit',a:'ホームへ'},
+  {t:'x',x:'rules',l:'切り替えの決まり',kw:'時刻 充電 場面 朝 夜 イヤホン Bluetooth Wi-Fi アプリ 予定 モード'},
+  {t:'note',h:'条件：時刻・曜日・充電中・電池20%以下・イヤホン・Bluetooth・Wi‑Fi（名前は読みません）・アプリを開いた後・予定の最中。動き：モード（場面）・ページ・構成・世界・動きの量・情報ブロックを広げる。<b>指で触っている時や編集中は待ち、続けて切り替えない間隔を守ります。</b>位置情報を使う条件はありません。'}]},
+ {id:'system',n:'システム連携',g:3,sum:()=>IS_APK?(PST.home==='orbit'?'標準のホーム':'標準のホームではありません'):'ブラウザ版',items:[
+  {t:'x',x:'perm',p:'home',l:'標準のホームアプリ'},
+  {t:'x',x:'jump',l:'Android の設定へ',kw:'Wi-Fi Bluetooth 画面 音 電池 壁紙'},
+  {k:'eco',t:'sw',l:'電池が20%以下なら背景を止める'}]},
+ {id:'privacy',n:'プライバシー・権限',g:3,sum:()=>'外へは何も送りません',items:[
+  {t:'note',h:'ORBIT はインターネットの許可を持っていません。アプリの使い方・通知・壁紙の画像は、<b>この端末の中だけ</b>に置きます。'},
+  {t:'x',x:'perm',p:'all',l:'許可の状態'},
+  {k:'ft.usage',t:'sw',l:'使ったアプリを記録する',d:'「よく使う順」「最近使った」に使います'},
+  {t:'act',l:'使った記録を消す',v:()=>Object.keys(D.use||{}).length+'件',run:'clearUse',dis:()=>!Object.keys(D.use||{}).length},
+  {t:'act',l:'見つけた物（小さな秘密）の記録を消す',v:()=>Object.keys(D.found||{}).length+'件',run:'clearFound',dis:()=>!Object.keys(D.found||{}).length}]},
+ {id:'backup',n:'バックアップ',g:3,sum:()=>bk2().length+'個の控え・毎日'+(val('autoBk')?'取る':'取らない'),items:[
+  {k:'autoBk',t:'sw',l:'毎日の控え',d:'配置を1日1つ、7日分。端末の中だけ'},
+  {t:'x',x:'backup',l:'控え',kw:'復元 戻す 書き出し 読み込み エクスポート インポート'}]},
+ {id:'perf',n:'パフォーマンス',g:3,sum:()=>(PERF[perfOf()]||['カスタム'])[0],items:[
+  {t:'x',x:'perfmode',l:'モード'},
+  {k:'q',t:'seg',l:'背景の描画の品質',o:[['auto','おまかせ'],['hi','きれい'],['lo','軽い']]},
+  {k:'blurFx',t:'sw',l:'板のぼかし',d:'きれいですが重くなります'},
+  {k:'motion',t:'sw',l:'背景を動かす',d:'切ると静止画になります'},
+  {k:'wpMove',t:'seg',l:'ページめくりで壁紙が動く',o:[['auto','自動'],['link','連動'],['fixed','固定']]},
+  {k:'tilt',t:'sw',l:'端末の傾きで奥行き',adv:1,d:'センサーを使います'},
+  {k:'eco',t:'sw',l:'電池が20%以下なら背景を止める'}]},
+ {id:'adv',n:'高度な設定',g:3,sum:()=>'初期化・案内・記録',items:[
+  {t:'act',l:'使い方の案内をもう一度',cmd:'onb',a:'ホームへ'},
+  {t:'act',l:'設定だけを初期値に戻す',d:'配置・フォルダ・場面・壁紙は残します。適用するまでは何も変わりません',run:'resetSettings'},
+  {k:'ft.hints',t:'sw',l:'初めての操作に一言そえる'},
+  {k:'ft.undo',t:'sw',l:'動かした後に「元に戻す」を出す',d:'編集中はいつも出ます'},
+  {t:'x',x:'stpref',l:'Studio の表示'},
+  {t:'x',x:'crash',l:'困った時の記録'},
+  {t:'x',x:'about',l:'この版について'}]}
+];
+const CATG=['見た目','操作','動き','管理'];
+/* すべての機能の ON/OFF（データは消えない） */
+const FEATS=[['見た目',[['clock','時計'],['dockOn','ドック'],['labels','アイコンの名前'],['badge','通知の数'],['ft.world','世界の演出（背景の物）'],['pet','相棒'],['tod','時間で光が変わる'],['wpWorld','自分の壁紙に世界を重ねる'],['blurFx','板のぼかし']]],
+ ['操作',[['ft.recent','一覧：最近使った'],['ft.fav','一覧：お気に入り'],['ft.newapps','一覧：新しく入れた'],['ft.calc','検索：計算'],['ft.scs','検索：アプリの近道'],['ft.sets','検索：設定・機能'],['ft.hist','検索の履歴'],['ft.fsc','フォルダの近道'],['ft.undo','動かした後の「元に戻す」'],['ft.hints','初めての一言']]],
+ ['動き',[['ft.anim','アニメーション'],['ft.folderAnim','フォルダの開く動き'],['motion','背景を動かす'],['ft.wtouch','世界の物に触れる'],['ft.secrets','小さな秘密'],['wpPar','ページめくりで壁紙が動く'],['tilt','傾きで奥行き']]],
+ ['管理',[['ft.usage','使ったアプリの記録'],['auto.on','自動切り替え'],['autoBk','毎日の控え'],['eco','電池が少ない時に止める']]]];
+/* プリセット：配置には触れない。見た目と動きだけ */
+const PKEYS=['world','amb','bg','bgHue','feel','ish','isz','labels','lsz','ckFont','ckWt','ckSize','ckPos','ckDate','ckLs','ckCol','clock','blurFx','dockBg','dockOp','tr','trSpd','hap','pet','petForm','tod','spd','rip','q','motion','ft','badge','padX','wpWorld'];
+const PRESETS=[['default','ORBIT Default',{world:'night',amb:'std',bg:0,bgHue:220,feel:{mat:'glass',r:50,dep:100,hl:100,grain:20,k:100,c:100,sq:100,hue:214},ish:'sq',isz:56,labels:1,ckFont:'outfit',ckWt:300,ckSize:68,ckPos:'l',ckCol:'w',dockBg:1,dockOp:100,tr:'light',hap:2,tod:1,q:'auto',motion:1}],
+ ['minimal','Minimal',{world:'plain',amb:'low',bg:3,bgHue:220,feel:{mat:'resin',r:40,dep:60,hl:30,grain:0,k:140,c:150,sq:50,hue:220},ish:'ci',labels:0,ckFont:'inter',ckWt:200,ckSize:64,pet:0,dockBg:0,tr:'none',hap:1}],
+ ['dense','Information Dense',{world:'plain',amb:'off',feel:{mat:'resin',r:30,dep:60,hl:30,grain:0,k:160,c:150,sq:40,hue:200},isz:48,labels:1,lsz:10.5,ckFont:'barlow-condensed',ckWt:500,ckSize:52,ckDate:1,badge:1,padX:4,tr:'none'}],
+ ['glass','Glass',{world:'deep',amb:'low',feel:{mat:'glass',r:70,dep:110,hl:140,grain:10,k:100,c:90,sq:120,hue:196},blurFx:1,ckFont:'quicksand',ckWt:300,tr:'light'}],
+ ['matte','Matte',{world:'plain',amb:'low',bg:3,bgHue:30,feel:{mat:'resin',r:45,dep:80,hl:20,grain:30,k:130,c:140,sq:60,hue:30},blurFx:0,ckFont:'dm-serif-display',ckWt:400,tr:'curtain'}],
+ ['scifi','Sci-Fi',{world:'city',amb:'std',bg:4,bgHue:300,feel:{mat:'metal',r:14,dep:150,hl:110,grain:14,k:280,c:140,sq:30,hue:312},ckFont:'orbitron',ckWt:400,ckSize:60,tr:'grain'}],
+ ['gaming','Gaming',{world:'base',amb:'std',bg:3,bgHue:10,feel:{mat:'metal',r:22,dep:140,hl:120,grain:30,k:220,c:120,sq:40,hue:4},ckFont:'dseg7',ckWt:400,ckSize:60,hap:3,tr:'curtain'}],
+ ['work','Productivity',{world:'plain',amb:'off',pet:0,feel:{mat:'paper',r:30,dep:50,hl:0,grain:60,k:160,c:130,sq:50,hue:205},isz:52,ckFont:'jetbrains-mono',ckWt:400,ckSize:56,ckDate:1,tr:'none',hap:1}],
+ ['night','Night',{world:'night',amb:'low',bg:0,bgHue:240,feel:{mat:'ceramic',r:55,dep:90,hl:40,grain:15,k:90,c:150,sq:60,hue:236},ckFont:'cormorant-garamond',ckWt:300,ckSize:72,tod:1,tr:'depth'}]];
+const pSwatch=v=>{const w=WORLDS.find(x=>x[0]===v.world)||WORLDS[0],h=(v.feel||{}).hue==null?214:v.feel.hue;return '<div class="sv" style="background:'+w[2]+'"><em style="font-family:\'ck-'+(v.ckFont||'outfit')+'\',var(--fn);font-weight:'+(v.ckWt||300)+'">12:45</em><i style="background:hsla('+h+',70%,70%,.42);box-shadow:inset 0 0 0 1px hsla('+h+',80%,85%,.4)"></i></div>'};
+const presetOn=v=>{for(const k in v){if(k==='feel'||k==='ft'){for(const s in v[k])if(val(k+'.'+s)!==v[k][s])return false}else if(val(k)!==v[k])return false}return true};
+function applyPreset(v){PKEYS.forEach(k=>{if(v[k]===undefined)return;if(k==='feel'||k==='ft')D[k]=Object.assign({},k==='feel'?FEEL0:FTDEF,D[k],v[k]);else D[k]=clone(v[k])});changed()}
+/* ── 画面 ── */
+let NAV=['top'],OPENADV={},PST={},PVREADY=false,QRY='';
+function sumFeat(){let on=0,n=0;FEATS.forEach(g=>g[1].forEach(([p])=>{n++;if(val(p))on++}));return [on,n]}
+function rowSw(p,l,d){return '<button class="row" data-sw="'+p+'" role="switch" aria-checked="'+!!val(p)+'"><span class="tx"><b>'+l+'</b>'+(d?'<small>'+d+'</small>':'')+'</span><span class="sw'+(val(p)?' on':'')+'"></span></button>'}
+function item(it,ci){const d=typeof it.d==='function'?it.d():it.d,id='i'+ci;if(it.apk&&!IS_APK)return '';
+ if(it.t==='sw')return rowSw(it.k,it.l,d).replace('class="row"','class="row" id="'+id+'"');
+ if(it.t==='seg'){const o=typeof it.o==='function'?it.o():it.o,mn=it.min?it.min():-1e9;return '<div class="blk" id="'+id+'"><div class="lb"><span><b>'+it.l+'</b>'+(d?'<small>'+d+'</small>':'')+'</span></div><div class="seg" role="radiogroup">'+o.map(([v,t])=>'<button role="radio" aria-checked="'+(String(val(it.k))===String(v))+'" data-seg="'+it.k+'" data-v="'+esc(JSON.stringify(v))+'" class="'+(String(val(it.k))===String(v)?'on':'')+'"'+(typeof v==='number'&&v<mn?' disabled':'')+'>'+esc(t)+'</button>').join('')+'</div></div>'}
+ if(it.t==='rng'){const v=val(it.k),p=(v-it.min)/(it.max-it.min)*100,hb=it.hue?'style="--p:100%;--ac:hsl('+v+' 82% 72%)"':'style="--p:'+p+'%"';return '<div class="blk" id="'+id+'"><div class="lb"><span><b>'+it.l+'</b>'+(d?'<small>'+d+'</small>':'')+'</span><output>'+fmt(it,v)+'</output></div><input type="range" aria-label="'+esc(it.l)+'" data-rng="'+it.k+'" min="'+it.min+'" max="'+it.max+'" step="'+it.step+'" value="'+v+'" '+hb+'></div>'}
+ if(it.t==='act'){const dis=it.dis&&it.dis(),vv=it.v?it.v():(it.a||'');return '<button class="row" id="'+id+'" data-act="'+ci+'"'+(dis?' disabled style="opacity:.4"':'')+'><span class="tx"><b>'+it.l+'</b>'+(d?'<small>'+d+'</small>':'')+'</span>'+(vv?'<span class="vl'+(it.v?' d':'')+'">'+esc(vv)+'</span>':'')+(it.go?'<span class="go"></span>':'')+'</button>'}
+ if(it.t==='note')return '<p class="note" id="'+id+'">'+it.h+'</p>';
+ if(it.t==='x')return '<div id="'+id+'">'+X[it.x](it)+'</div>';return ''}
+const fmt=(it,v)=>it.f?it.f(v):(Math.round(v*10)/10)+(it.u||'');
+/* 項目は「つまみ・押す」は1枚の板にまとめ、「選ぶ・すべらせる」も同じ板の中に。説明と専用画面は板の外 */
+function body(cat){const items=cat.items.map((it,i)=>[it,cat.id+'-'+i]),adv=items.filter(([it])=>it.adv&&!(it.apk&&!IS_APK)),basic=items.filter(([it])=>!it.adv),open=OPENADV[cat.id]||ST.adv;
+ const pack=list=>{let h='',grp='';const flush=()=>{if(grp){h+='<div class="grp">'+grp+'</div>';grp=''}};list.forEach(([it,ci])=>{const s=item(it,ci);if(!s)return;if(it.t==='note'||it.t==='x'){flush();h+=s.startsWith('<p')?s:'<div style="margin-top:10px">'+s+'</div>'}else grp+=s});flush();return h};
+ return pack(basic)+(adv.length?'<button class="adv'+(open?' on':'')+'" data-adv="'+cat.id+'" aria-expanded="'+!!open+'">くわしい設定（'+adv.length+'）<i></i></button>'+(open?pack(adv):''):'')}
+const X={
+ grid:()=>{const o=[[4,5],[4,6],[5,5],[5,6]];return '<div class="grp"><div class="blk"><div class="lb"><span><b>グリッド</b><small>変えると、ホームのアイコンを並べ直します</small></span></div><div class="seg">'+o.map(([c,r])=>'<button data-grid="'+c+'x'+r+'" class="'+(val('cols')===c&&val('rows')===r?'on':'')+'">'+c+'×'+r+'</button>').join('')+'</div></div></div>'},
+ demo:()=>'<div class="grp"><div class="blk"><div class="lb"><span><b>動きを試す</b><small>上のプレビューで、いまの下書きのまま動きます</small></span></div><div class="seg">'+[['page','ページめくり'],['folder','フォルダ'],['drawer','アプリ一覧'],['scene','場面の切り替え'],['edit','編集に入る'],['tap','触れた反応']].map(([k,t])=>'<button data-demo="'+k+'">'+t+'</button>').join('')+'</div></div></div>',
+ worlds:()=>'<div class="grp"><div class="blk"><div class="lb"><span><b>世界</b><small>背景・素材・動きが一式で変わります</small></span></div><div class="wd">'+WORLDS.map(([k,n,g])=>'<button data-world="'+k+'" class="'+(val('world')===k?'on':'')+'" style="background:'+g+'">'+n+'</button>').join('')+'</div>'+rowSw('ft.world','世界の演出（星・泡・草など）','切ると背景の物を描きません').replace('class="row"','class="row" style="margin:10px -16px -14px;width:calc(100% + 32px)"')+'</div></div>',
+ perfmode:()=>{const cur=perfOf();return '<div class="pm">'+Object.entries(PERF).map(([k,[n,ic]])=>'<button data-perf="'+k+'" class="'+(cur===k?'on':'')+'">'+svg(ic)+n+'</button>').join('')+'</div><p class="pmx">'+(cur==='custom'?'いまは<b style="color:var(--tx);font-weight:500">カスタム</b>（下で1つずつ選んだ状態）です。':'')+'どのモードでも、<b style="color:var(--tx);font-weight:500">指の操作への反応（ページめくり・運ぶ・開く）は同じ速さ</b>です。変わるのは背景と板だけです。</p><div class="grp" style="margin-top:12px;padding:6px 12px"><table class="pt2"><tr><th></th>'+Object.values(PERF).map(p=>'<th>'+p[0]+'</th>').join('')+'</tr>'+[['q','描画',{hi:'きれい',auto:'おまかせ',lo:'軽い'}],['blurFx','ぼかし',{1:'あり',0:'なし'}],['amb','背景の量',{rich:'多め',std:'ふつう',low:'少し',off:'なし'}],['motion','背景の動き',{1:'あり',0:'止める'}],['wpPar','壁紙の動き',{1:'あり',0:'なし'}]].map(([k,l,m])=>'<tr><td>'+l+'</td>'+Object.keys(PERF).map(p=>'<td class="'+(cur===p?'c':'')+'">'+m[PERF[p][2][k]]+'</td>').join('')+'</tr>').join('')+'</table></div>'},
+ perm:it=>{const L={home:['標準のホームアプリ','ホームボタンで ORBIT に戻ります',()=>PST.home==='orbit','home'],notif:['通知へのアクセス','アイコンの数・札で通知を読む',()=>PST.notif,'notif-access'],usage:['使用状況へのアクセス','使った時間（今は使っていません。今後の自動整理用）',()=>PST.usage,'usage'],cal:['カレンダー','次の予定（今は使っていません）',()=>PST.cal,'cal'],write:['システム設定の変更','明るさ・回転を ORBIT から変える',()=>PST.write,'write-settings'],a11y:['ユーザー補助','「画面を消す」操作',()=>PST.a11y,'accessibility']};
+  const ks=it.p==='all'?['home','notif','usage','cal','write','a11y']:[it.p];if(!IS_APK)return '<div class="grp"><div class="row"><span class="tx"><b>'+L[ks[0]][0]+'</b><small>ブラウザ版では確かめられません。アプリ版で表示されます</small></span></div></div>';
+  return '<div class="grp">'+ks.map(k=>{const[l,d,ok,go]=L[k],y=ok();return '<button class="row" data-perm="'+go+'"><span class="tx"><b>'+l+'</b><small>'+d+'</small></span><span class="vl'+(y?' d':'')+'">'+(y?'許可済み':'許可する')+'</span></button>'}).join('')+'</div>'+(it.p==='all'?'<p class="note">許可は必要になった時だけ頼みます。取り消しても、ふつうのホームとしてはそのまま使えます。</p>':'')},
+ jump:()=>'<div class="grp">'+[['wifi','Wi‑Fi'],['bt','Bluetooth'],['display','画面・明るさ'],['sound','音とバイブ'],['battery','電池'],['wallpaper','Android の壁紙'],['main','Android の設定']].map(([k,l])=>'<button class="row" data-jump="'+k+'"><span class="tx"><b>'+l+'</b></span><span class="go"></span></button>').join('')+'</div>',
+ rules:()=>{const A=D.auto||{rules:[]};return '<div class="grp">'+(A.rules.length?A.rules.map((r,i)=>'<div class="rl"><span class="n">'+(i+1)+'</span><span class="tx">'+esc(r.name||'決まり')+(r.on===0?'（休み）':'')+'<small>'+esc(r.desc||'')+'</small></span></div>').join(''):'<div class="empty">決まりはまだありません。上の「決まり・モード・履歴を開く」から作れます</div>')+'</div>'},
+ backup:()=>{const l=bk2(),dl=bkDaily();return '<div class="grp"><button class="row" data-bk="add"><span class="tx"><b>いま控えを取る</b><small>ホームを丸ごと（壁紙の画像とウィジェットは含みません）。5つまで</small></span><span class="vl">取る</span></button>'+l.map((x,i)=>'<div class="rl"><span class="tx">'+esc(x.n)+'<small>'+new Date(x.at).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</small></span><button class="mini a" data-bk="go:'+i+'">戻す</button><button class="mini" data-bk="dup:'+i+'">複製</button><button class="mini" data-bk="nm:'+i+'">名前</button><button class="mini" data-bk="del:'+i+'">消す</button></div>').join('')+'</div>'+
+  (dl.length?'<h2>毎日の控え <small>配置だけ</small></h2><div class="grp">'+dl.map((x,i)=>'<div class="rl"><span class="tx">'+x.d+'</span><button class="mini a" data-bk="day:'+i+'">この配置に戻す</button></div>').join('')+'</div>':'')+
+  '<h2>ファイル</h2><div class="grp"><button class="row" data-bk="out"><span class="tx"><b>書き出す</b><small>配置・見た目・世界・場面・プリセットを1つのファイルに</small></span><span class="go"></span></button><button class="row" data-bk="in"><span class="tx"><b>ファイルから読み込む</b><small>いまのホームと入れ替わります（その前に自動で控えを取ります）</small></span><span class="go"></span></button></div><p class="note">ウィジェットは端末ごとの番号なので、控えや書き出しから戻すと置き直しになります。無くなったアプリは表示されません。</p>'},
+ stpref:()=>'<div class="grp">'+'<button class="row" data-stp="adv"><span class="tx"><b>くわしい設定を最初から開く</b></span><span class="sw'+(ST.adv?' on':'')+'"></span></button>'+'<button class="row" data-stp="pv"><span class="tx"><b>プレビューを出す</b><small>右上の電話の印でも切り替えられます</small></span><span class="sw'+(ST.pv!==0?' on':'')+'"></span></button></div>',
+ ipack:()=>{const L=IS_APK?(NJ('iconPacks')||[]):null,cur=val('ipack')||'';if(!L)return '<div class="grp"><div class="row"><span class="tx"><b>アイコンパック</b><small>アプリ版で、入っているアイコンパックが出ます</small></span></div></div>';return '<div class="grp"><div class="blk"><div class="lb"><span><b>アイコンパック</b><small>'+(L.length?'Nova などと同じ形式のパックが使えます':'入っているパックがありません。Play ストアで「アイコンパック」を入れると、ここに出ます')+'<br>1つずつ変える（別のパック・パックの中の絵・写真・文字・形・背景）：ホームでアイコンを長押し →「アイコンを変える…」。パックに絵が無いアプリは、ホームの設定 →「見た目」で確かめられます</small></span></div><div class="seg">'+[['','使わない']].concat(L.map(p=>[p.pkg,p.label])).map(([k,n])=>'<button data-seg="ipack" data-v="'+esc(JSON.stringify(k))+'" class="'+(cur===k?'on':'')+'">'+esc(n)+'</button>').join('')+'</div></div></div>'},
+ crash:()=>{const c=IS_APK?NJ('lastCrash'):null;return '<div class="grp"><div class="blk"><div class="lb"><span><b>困った時の記録</b><small>'+(c?'前に止まった時の記録があります。不具合を伝える時に役立ちます':'止まった記録はありません')+'</small></span></div>'+(c?'<p class="note" style="margin:0 0 10px;font-family:monospace;font-size:10.5px;white-space:pre-wrap;max-height:140px;overflow:auto;user-select:text">'+esc(String(c).slice(0,1600))+'</p><div class="seg"><button data-crash="copy">写す</button><button data-crash="clear">消す</button></div>':'')+'</div></div>'},
+ about:()=>{const i=IS_APK?NJ('info'):null;return '<div class="grp"><div class="row"><span class="tx"><b>ORBIT β</b><small>'+(i&&i.version?'版 '+esc(i.version):'ブラウザ版')+'・Studio 1.0</small></span></div></div>'}};
+/* ── 描く ── */
+function catOf(id){return CATS.find(c=>c.id===id)}
+function title(){const p=NAV[NAV.length-1],c=catOf(p);$('#tt').innerHTML=p==='top'?'<b>ORBIT</b>Studio':p==='features'?'すべての機能':p==='fonts'?'時計の字':p==='presets'?'プリセット':c?c.n:'';$('#app').classList.toggle('sub',p!=='top')}
+function draw(keepScroll){const p=NAV[NAV.length-1],pg=$('#pg'),sy=pg.scrollTop;let h='';
+ if(p==='top')h=topPage();else if(p==='features')h=feats();else if(p==='fonts')h=fonts();else{const c=catOf(p);h=c?body(c):''}
+ pg.innerHTML=h;title();stage();if(keepScroll)pg.scrollTop=sy;bar()}
+function topPage(){const[on,n]=sumFeat(),cur=perfOf(),srch='<div class="srch">'+svg(G.search)+'<input id="q" type="search" placeholder="設定を探す（例：時計の字、ぼかし、ドック）" value="'+esc(QRY)+'" autocomplete="off" aria-label="設定を探す"></div>';
+ if(QRY.trim())return srch+'<div id="sres">'+results()+'</div>';
+ const mine=D.presets||[];
+ return srch+'<h2>プリセット <small>見た目と動きだけ。配置は変えません</small></h2><div class="ps">'+PRESETS.map(([k,n,v])=>'<button class="pt'+(presetOn(v)?' on':'')+'" data-pre="'+k+'">'+pSwatch(v)+'<span>'+n+'</span></button>').join('')+mine.map((m,i)=>'<button class="pt'+(presetOn(m.v)?' on':'')+'" data-mine="'+i+'">'+pSwatch(m.v)+'<span>'+esc(m.name)+'</span><small>自作</small></button>').join('')+'<button class="pt add" data-pre="+"><div class="sv">＋</div><span>いまの設定を保存</span></button></div>'+
+ '<h2>動きと軽さ</h2><div class="pm">'+Object.entries(PERF).map(([k,[nn,ic]])=>'<button data-perf="'+k+'" class="'+(cur===k?'on':'')+'">'+svg(ic)+nn+'</button>').join('')+'</div>'+(cur==='custom'?'<p class="pmx">いまはカスタムです（パフォーマンスで1つずつ選んだ状態）</p>':'')+
+ '<div class="grp" style="margin-top:18px"><button class="row" data-nav="features"><span class="gl">'+svg(G.feat)+'</span><span class="tx"><b>すべての機能</b><small>'+on+' / '+n+' が ON。切っても、配置やデータは消えません</small></span><span class="go"></span></button></div>'+
+ CATG.map((g,gi)=>'<h2>'+g+'</h2><div class="grp">'+CATS.filter(c=>c.g===gi).map(c=>'<button class="row" data-nav="'+c.id+'"><span class="gl">'+svg(G[c.id])+'</span><span class="tx"><b>'+c.n+'</b><small>'+esc(c.sum())+'</small></span><span class="go"></span></button>').join('')+'</div>').join('')+
+ '<p class="foot">ORBIT Studio　·　変えた物は下書きです。「適用」でホームに反映されます<br>'+(IS_APK?(PST.home==='orbit'?'ORBIT は標準のホームです':'ORBIT はまだ標準のホームではありません'):'ブラウザ版（アプリと通知は見本）')+'</p>'}
+function feats(){return FEATS.map(([g,l])=>'<h2>'+g+'</h2><div class="grp">'+l.map(([p,n])=>rowSw(p,n)).join('')+'</div>').join('')+'<p class="note">切った機能の設定やデータは残ります。もう一度入れると元どおりです。</p>'}
+function fonts(){const cats=[...new Set(CKF.map(f=>f[2]))],cur=CKF.find(f=>f[0]===val('ckFont'))||CKF[0];ST.fc=ST.fc&&cats.includes(ST.fc)?ST.fc:cur[2];const d=new Date(),tm=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+ return '<p class="note" style="margin:0 0 12px">いま：<b>'+esc(cur[1])+'</b>（全 '+CKF.length+' 種）</p><div class="fc">'+cats.map(c=>'<button data-fc="'+c+'" class="'+(ST.fc===c?'on':'')+'">'+c+'</button>').join('')+'</div><div class="fg">'+CKF.filter(f=>f[2]===ST.fc).map(f=>'<button data-ckf="'+f[0]+'" class="'+(f[0]===cur[0]?'on':'')+'" aria-label="'+esc(f[1])+'"><b style="font-family:\'ck-'+f[0]+'\',var(--fn)">'+tm+'</b><span>'+esc(f[1])+'</span></button>').join('')+'</div>'}
+/* 設定を探す：名前・説明・言い換えから */
+const IDX=[];CATS.forEach(c=>c.items.forEach((it,i)=>{if(it.t==='note'||(it.apk&&!IS_APK))return;IDX.push({c,i,l:it.l,s:(it.l+' '+(typeof it.d==='string'?it.d:'')+' '+(it.kw||'')+' '+c.n).toLowerCase()})}));FEATS.forEach(([g,l])=>l.forEach(([p,n])=>IDX.push({c:null,p,l:n,s:(n+' 機能 on off オン オフ '+g).toLowerCase()})));
+const nrm=s=>s.toLowerCase().replace(/[ァ-ン]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+function results(){const q=nrm(QRY.trim());const r=IDX.filter(x=>nrm(x.s).includes(q)).slice(0,30);if(!r.length)return '<div class="empty">「'+esc(QRY)+'」に当たる設定はありません</div>';return '<div class="grp sr">'+r.map(x=>x.c?'<button class="row" data-goto="'+x.c.id+':'+x.i+'"><span class="gl">'+svg(G[x.c.id])+'</span><span class="tx"><b>'+esc(x.l)+'</b><small class="crumb">'+x.c.n+'</small></span><span class="go"></span></button>':rowSw(x.p,x.l,'すべての機能')).join('')+'</div>'}
+/* ── 下書き・適用 ── */
+let SENDT=0;
+function send(){if(SENDT)return;SENDT=requestAnimationFrame(()=>{SENDT=0;if(PVREADY)try{$('#pv').contentWindow.postMessage({t:'draft',s:D},'*')}catch(_){}})}
+function changed(redraw=true){document.documentElement.style.setProperty('--hue',val('feel.hue'));send();if(redraw)draw(true);else bar()}
+function bar(){const n=diff(BASE,D).length;$('#bar').classList.toggle('on',n>0);$('#bn').innerHTML='<b>'+n+'</b>件の変更';$('#stinfo').innerHTML='<b>'+(n?'下書き':'いまのホーム')+'</b>'+(n?'<i>'+n+'件</i>の変更をプレビューしています。「適用」でホームに入ります。':'変えると、ここにすぐ映ります。')+'<br>押すと大きく'}
+function applyNow(){const ch=diff(BASE,D);if(!ch.length)return;const L=read();ch.forEach(p=>setp(L,p,getp(D,p)));if(!write(L))return;BASE=clone(L);D=clone(L);vib(12);bar();toast('適用しました。ホームに戻ると変わっています')}
+function revert(){D=clone(BASE);vib(6);changed();toast('下書きを捨てました')}
+function rebase(){const L=read(),ch=diff(BASE,D),nd=clone(L);ch.forEach(p=>setp(nd,p,getp(D,p)));BASE=L;D=nd;changed()}
+/* その場で保存する物（データを消す・控えを作るなど）。下書きとは別に、すぐ書き込む */
+function commitNow(fn){const L=read();fn(L);if(!write(L))return false;fn(BASE);fn(D);changed();return true}
+/* ── 控え ── */
+const bk2=()=>{try{return JSON.parse(localStorage.getItem('ob:bk2'))||[]}catch(_){return[]}},bk2put=l=>{try{localStorage.setItem('ob:bk2',JSON.stringify(l));return true}catch(_){toast('保存する場所が足りません');return false}},bkDaily=()=>{try{return JSON.parse(localStorage.getItem('ob:bk'))||[]}catch(_){return[]}};
+function bkAdd(name,s){const l=bk2();l.unshift({n:name||('控え '+(l.length+1)),at:Date.now(),s:JSON.stringify(s||read())});return bk2put(l.slice(0,5))}
+const stripW=s=>{s.pages=s.pages.map(p=>p.map(x=>x&&(x.t==='w'||x.t==='s'&&String(x.of).startsWith('w:'))?null:x));return s};
+function restoreObj(o,label){if(!o||!Array.isArray(o.pages)||!Array.isArray(o.dock)){toast('ORBIT の控えとして読めませんでした。いまのホームはそのままです');return false}bkAdd('戻す前のホーム');if(!write(stripW(clone(o))))return false;BASE=read();D=clone(BASE);changed();toast((label||'控え')+'に戻しました。ホームに戻ると変わっています');return true}
+function exportFile(){const txt=JSON.stringify({orbit:'base',v:9,at:Date.now(),s:read()}),nm='ORBIT_'+new Date().toISOString().slice(0,10)+'.json';if(IS_APK)NV.saveText(nm,txt);else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=nm;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('書き出しました')}}
+function importText(t){let o;try{o=JSON.parse(t)}catch(_){toast('読めないファイルでした');return}if(!o||o.orbit!=='base'){toast('ORBIT の書き出しファイルではありません');return}ask('このファイルに入れ替えますか？','いまのホームは、自動で控えを取ってから入れ替えます。',[['入れ替える','p',()=>restoreObj(o.s,'ファイル')],['やめる','q']])}
+function importFile(){if(IS_APK){NV.openText();return}const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files[0];if(f)f.text().then(importText)};i.click()}
+/* ── 知らせ・確認 ── */
+function toast(m){const t=$('#tst');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+function ask(h,p,bs,input){const d=$('#dlg');d.innerHTML='<div><h3>'+esc(h)+'</h3>'+(p?'<p>'+esc(p)+'</p>':'')+(input!=null?'<input type="text" id="dli" maxlength="24" value="'+esc(input)+'">':'')+'<div class="bs">'+bs.map((b,i)=>'<button class="'+(b[1]||'')+'" data-dl="'+i+'">'+esc(b[0])+'</button>').join('')+'</div></div>';d.classList.add('on');d.firstChild.animate([{transform:'translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,1.1,.3,1)'});if(input!=null)setTimeout(()=>{const i=$('#dli');i.focus();i.select()},80);
+ d.onclick=e=>{const b=e.target.closest('[data-dl]');if(e.target===d){closeDlg();return}if(!b)return;const f=bs[+b.dataset.dl][2],v=input!=null?$('#dli').value.trim():null;closeDlg();if(f)f(v)}}
+function closeDlg(){const d=$('#dlg');if(!d.classList.contains('on'))return false;d.classList.remove('on');d.onclick=null;return true}
+/* ── プレビュー ── */
+let VW=innerWidth,VH=innerHeight;
+function stage(){const p=NAV[NAV.length-1],show=ST.pv!==0&&p!=='top'&&p!=='features',a=$('#app');a.classList.toggle('pvon',show);$('#pvb').classList.toggle('off',ST.pv===0);
+ const big=a.classList.contains('big'),H=VH,stH=big?Math.round(H*.74):Math.round(Math.min(H*.3,270)),s=stH/H;a.style.setProperty('--stH',(big?H:stH+16)+'px');a.style.setProperty('--phW',Math.round(VW*s)+'px');a.style.setProperty('--phH',stH+'px');const f=$('#pv');f.style.width=VW+'px';f.style.height=H+'px';f.style.transform='scale('+s+')'}
+function loadPv(){const f=$('#pv');if(f.src)return;f.src=PVURL}
+addEventListener('message',e=>{const m=e.data||{};if(m.t!=='ready')return;PVREADY=true;if(m.defs)DEFS=Object.assign({},DEFS,m.defs);if(m.feel0)FEEL0=m.feel0;if(m.ftdef)FTDEF=m.ftdef;send();if(NAV.length>1)draw(true)});
+addEventListener('resize',()=>{VW=innerWidth;VH=innerHeight;stage()});
+/* ── 操作 ── */
+function nav(to,dir){NAV.push(to);draw();$('#pg').scrollTop=0;anim(1)}
+function back(){if(closeDlg())return true;const a=$('#app');if(a.classList.contains('big')){a.classList.remove('big');stage();return true}if(NAV.length>1){NAV.pop();draw();anim(-1);return true}if(QRY){QRY='';draw();return true}if(diff(BASE,D).length){ask('変更を適用しますか？',diff(BASE,D).length+'件の変更があります。',[['適用して閉じる','p',()=>{applyNow();closeStudio()}],['捨てて閉じる','w',()=>{D=clone(BASE);closeStudio()}],['戻る','q']]);return true}closeStudio();return true}
+function closeStudio(){if(IS_APK&&NV.close)NV.close();else toast('ブラウザ版では、このタブを閉じてください')}
+function anim(d){$('#pg').animate([{transform:'translateX('+(d*28)+'px)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.9,.25,1)'})}
+function goHome(cmd){const go=()=>{if(cmd)try{localStorage.setItem('ob:cmd',cmd)}catch(_){}if(IS_APK&&NV.openHome)NV.openHome();else{window.open('orbit.html','orbit-home');toast('ホームのタブで開きます')}};if(diff(BASE,D).length)ask('先に適用しますか？','下書きのままだと、ホームには入っていません。',[['適用してホームへ','p',()=>{applyNow();go()}],['適用せずにホームへ','',go],['やめる','q']]);else go()}
+const RUN={appinfo:()=>{if(IS_APK)NV.openSettings('orbit');else toast('アプリ版で開きます')},unhide:()=>commitNow(o=>{o.hidden=[]})&&toast('すべて戻しました'),clearSq:()=>commitNow(o=>{o.sq=[]})&&toast('消しました'),clearUse:()=>ask('使った記録を消しますか？','よく使う順・最近使ったが最初からになります。',[['消す','w',()=>commitNow(o=>{o.use={}})&&toast('消しました')],['やめる','q']]),clearFound:()=>ask('見つけた物の記録を消しますか？','',[['消す','w',()=>commitNow(o=>{o.found={}})&&toast('消しました')],['やめる','q']]),
+ frameAll:()=>commitNow(o=>(o.pages||[]).forEach(p=>p.forEach(x=>{if(x&&x.t==='w')x.fr=1})))&&toast('枠を付けました'),frameNone:()=>commitNow(o=>(o.pages||[]).forEach(p=>p.forEach(x=>{if(x&&x.t==='w')x.fr=0})))&&toast('枠を外しました'),vibe:()=>{const k=[0,.6,1,1.7][val('hap')];if(!k){toast('振動は「なし」です');return}vib(Math.round(14*k));setTimeout(()=>vib(Math.round(8*k)),160)},
+ resetSettings:()=>ask('設定だけを初期値に戻しますか？','配置・フォルダ・場面・壁紙・プリセットは残ります。下書きになるので、プレビューで見てから適用できます。',[['初期値の下書きを作る','p',()=>{const keep={};Object.keys(D).forEach(k=>{if(KEYX.has(k))keep[k]=D[k]});D=keep;changed();toast('初期値の下書きです。よければ「適用」')}],['やめる','q']])};
+document.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b;
+ if(c('#bk')){back();return}if(c('#hm')){vib(6);goHome();return}if(c('#pvb')){ST.pv=ST.pv===0?1:0;stSave();vib(5);stage();return}if(c('#phone')){const a=$('#app');a.classList.toggle('big');stage();return}if(c('#stage')&&$('#app').classList.contains('big')){$('#app').classList.remove('big');stage();return}
+ if(c('#ap')){applyNow();return}if(c('#rv')){revert();return}
+ if(b=c('[data-nav]')){vib(5);nav(b.dataset.nav);return}
+ if(b=c('[data-goto]')){const[cid,i]=b.dataset.goto.split(':'),it=catOf(cid).items[+i];if(it.adv)OPENADV[cid]=1;QRY='';NAV=['top',cid];draw();anim(1);setTimeout(()=>{const n=$('#i'+cid+'-'+i);if(n){n.scrollIntoView({block:'center',behavior:'smooth'});(n.firstElementChild&&n.firstElementChild.classList.contains('grp')?n.firstElementChild:n).classList.add('hl')}},60);return}
+ if(b=c('[data-sw]')){vib(6);const p=b.dataset.sw;setp(D,p,val(p)?0:1);if(p==='auto.on'&&!val(p)){}changed();return}
+ if(b=c('[data-seg]')){vib(5);setp(D,b.dataset.seg,JSON.parse(b.dataset.v));changed();return}
+ if(b=c('[data-adv]')){vib(4);OPENADV[b.dataset.adv]=!OPENADV[b.dataset.adv];draw(true);return}
+ if(b=c('[data-act]')){const[cid,i]=b.dataset.act.split('-'),it=catOf(cid).items[+i];vib(6);if(it.go){nav(it.go);return}if(it.cmd){goHome(it.cmd);return}if(it.run)RUN[it.run]();return}
+ if(b=c('[data-grid]')){vib(5);const[cc,r]=b.dataset.grid.split('x').map(Number);D.cols=cc;D.rows=r;changed();return}
+ if(b=c('[data-world]')){vib(6);D.world=b.dataset.world;changed();return}
+ if(b=c('[data-perf]')){vib(8);Object.entries(PERF[b.dataset.perf][2]).forEach(([p,v])=>setp(D,p,v));changed();return}
+ if(b=c('[data-pre]')){vib(7);const k=b.dataset.pre;if(k==='+'){ask('いまの設定をプリセットに','見た目と動きだけを保存します（配置は含みません）。',[['保存','p',v=>{const vv={};PKEYS.forEach(p=>{if(D[p]!==undefined)vv[p]=clone(D[p])});commitNow(o=>{o.presets=(o.presets||[]).concat([{name:v||'わたしの設定',at:Date.now(),v:vv}]).slice(-12)});toast('保存しました')}],['やめる','q']],'わたしの設定');return}applyPreset(PRESETS.find(p=>p[0]===k)[2]);toast(PRESETS.find(p=>p[0]===k)[1]+' の下書き。よければ「適用」');return}
+ if(b=c('[data-mine]')){vib(7);const i=+b.dataset.mine,m=(D.presets||[])[i];if(!m)return;ask(m.name,'',[['この設定にする（下書き）','p',()=>{applyPreset(m.v);toast(m.name+' の下書き')}],['複製','',()=>commitNow(o=>{o.presets=(o.presets||[]).concat([{name:m.name+' のコピー',at:Date.now(),v:clone(m.v)}]).slice(-12)})],['名前を変える','',()=>ask('プリセットの名前','',[['決める','p',v=>{if(v)commitNow(o=>{o.presets[i].name=v})}],['やめる','q']],m.name)],['消す','w',()=>commitNow(o=>{o.presets.splice(i,1)})],['とじる','q']]);return}
+ if(b=c('[data-fc]')){ST.fc=b.dataset.fc;stSave();draw(true);return}
+ if(b=c('[data-ckf]')){vib(5);D.ckFont=b.dataset.ckf;changed();return}
+ if(b=c('[data-demo]')){vib(5);if(!PVREADY){toast('プレビューを読み込んでいます');return}$('#pv').contentWindow.postMessage({t:'demo',d:b.dataset.demo},'*');return}
+ if(b=c('[data-perm]')){vib(6);const k=b.dataset.perm;if(!IS_APK)return;if(k==='home')NV.requestHome();else if(k==='cal')NV.requestCalendar();else NV.openSettings(k);return}
+ if(b=c('[data-jump]')){vib(6);if(IS_APK)NV.openSettings(b.dataset.jump);else toast('アプリ版で Android の設定が開きます');return}
+ if(b=c('[data-radd]')){vib(7);const ty=$('#rty').value,r={id:'r'+Date.now().toString(36),type:ty,scene:+$('#rsc').value};if(ty==='time'){r.from=$('#rfr').value;r.to=$('#rto').value;if(!r.from||!r.to||r.from===r.to){toast('時刻を確かめてください');return}}if(!D.auto)D.auto=clone(DEFS.auto);D.auto.rules=(D.auto.rules||[]).concat([r]);changed();return}
+ if(b=c('[data-rdel]')){D.auto.rules.splice(+b.dataset.rdel,1);D.auto=clone(D.auto);changed();return}
+ if(b=c('[data-rup]')){const i=+b.dataset.rup,l=D.auto.rules;[l[i-1],l[i]]=[l[i],l[i-1]];D.auto=clone(D.auto);changed();return}
+ if(b=c('[data-bk]')){vib(6);const[k,i]=b.dataset.bk.split(':'),l=bk2();
+  if(k==='add'){if(bkAdd())toast('控えを取りました');draw(true)}else if(k==='go'){ask('この控えに戻しますか？',l[+i].n+'。いまのホームは自動で控えを取ってから戻します。',[['戻す','p',()=>{try{restoreObj(JSON.parse(l[+i].s),l[+i].n)}catch(_){toast('この控えは読めませんでした')}}],['やめる','q']])}
+  else if(k==='dup'){l.splice(+i,0,Object.assign({},l[+i],{n:l[+i].n+' のコピー',at:Date.now()}));bk2put(l.slice(0,5));draw(true)}else if(k==='nm'){ask('控えの名前','',[['決める','p',v=>{if(v){l[+i].n=v;bk2put(l);draw(true)}}],['やめる','q']],l[+i].n)}
+  else if(k==='del'){ask('この控えを消しますか？',l[+i].n,[['消す','w',()=>{l.splice(+i,1);bk2put(l);draw(true)}],['やめる','q']])}
+  else if(k==='day'){const x=bkDaily()[+i];ask(x.d+' の配置に戻しますか？','見た目の設定はそのままで、配置だけが戻ります。',[['戻す','p',()=>{const L=read();L.pages=clone(x.p);L.dock=clone(x.k);L.cols=x.c;L.rows=x.r;L.clock=x.ck;restoreObj(L,x.d+' の配置')}],['やめる','q']])}
+  else if(k==='out')exportFile();else if(k==='in')importFile();return}
+ if(b=c('[data-stp]')){const k=b.dataset.stp;if(k==='adv')ST.adv=ST.adv?0:1;else ST.pv=ST.pv===0?1:0;stSave();vib(5);draw(true);return}
+ if(b=c('[data-crash]')){if(b.dataset.crash==='clear'){NJ('clearCrash');draw(true)}else{const ok=NJ('copy',String(NJ('lastCrash')||''));toast(ok?'写しました':'写せませんでした')}return}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){QRY=t.value;$('#sres')?$('#sres').innerHTML=results():(draw(),setTimeout(()=>{const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}));return}
+ if(t.dataset&&t.dataset.rng){const p=t.dataset.rng,v=+t.value,it=CATS.flatMap(c=>c.items).find(x=>x.k===p);setp(D,p,v);const o=t.closest('.blk').querySelector('output');if(o)o.textContent=fmt(it,v);if(it.hue)t.style.setProperty('--ac','hsl('+v+' 82% 72%)');else t.style.setProperty('--p',((v-it.min)/(it.max-it.min)*100)+'%');if(p==='feel.hue')document.documentElement.style.setProperty('--hue',v);send();bar()}});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.rng){vib(3)}});
+/* ネイティブから */
+window.ORBIT_N={back,on(t,j){if(t==='resume'||t==='perm'){PST=NJ('state')||{};rebase()}else if(t==='saved'){let d=j;try{d=JSON.parse(j)}catch(_){}if(d&&d.ok)toast('書き出しました')}else if(t==='opened'){let d=j;try{d=JSON.parse(j)}catch(_){}if(d&&d.ok&&d.text)importText(d.text)}}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!IS_APK)rebase()});
+addEventListener('storage',e=>{if(e.key==='ob:s')rebase()});
+if(IS_APK)PST=NJ('state')||{};
+document.documentElement.style.setProperty('--hue',val('feel.hue'));draw();setTimeout(loadPv,IS_APK?250:0);
+window.STUDIO={get D(){return D},get BASE(){return BASE},diff,applyNow,revert,val,nav,back,PRESETS,PERF,perfOf,CATS,FEATS,get PVREADY(){return PVREADY}};
+/* ── 0.25：設定画面 ── お気に入り（長押しで入れる）・最近変えた・変更の履歴（戻せる）・プリセットを比べる */
+ST.fav=ST.fav||[];ST.rec=ST.rec||[];ST.hist=ST.hist||[];
+const fidOf=(c,i)=>{const it=c.items[i];return it.k||('l:'+it.l)};
+const itemByFid=f=>{for(const c of CATS)for(let i=0;i<c.items.length;i++){if(c.items[i].t!=='note'&&fidOf(c,i)===f)return{c,i,it:c.items[i]}}return null};
+const ITK=new Map();CATS.forEach(c=>c.items.forEach((it,i)=>{if(it.k&&it.t!=='note'&&!ITK.has(it.k))ITK.set(it.k,{c,i,it})}));
+const FLAB={world:'世界（背景）',ckFont:'時計の字',presets:'プリセット','feel.mat':'素材','feel.r':'丸み','feel.dep':'厚み・影','feel.hl':'つや','feel.grain':'表面の粒','feel.k':'弾み','feel.c':'粘り','feel.sq':'押した時の沈み','feel.hue':'色'};
+const labOf=k=>{const x=ITK.get(k);if(x)return x.it.l;if(FLAB[k])return FLAB[k];const f=FEATS.flatMap(g=>g[1]).find(([p])=>p===k);return f?f[1]:k};
+const showV=(k,v)=>{if(v==null)return '—';const x=ITK.get(k);if(x){const it=x.it;if(it.t==='sw')return v?'ON':'OFF';if(it.t==='seg'){const o=typeof it.o==='function'?it.o():it.o,f=o.find(([a])=>String(a)===String(v));if(f)return f[1]}if(it.t==='rng')return fmt(it,v)}if(/^ft\./.test(k))return v===0?'OFF':'ON';if(k==='feel.mat')return MATN[v]||v;if(typeof v==='object')return JSON.stringify(v).slice(0,30);return String(v)};
+const packIt=L=>{let h='',grp='';const fl=()=>{if(grp){h+='<div class="grp">'+grp+'</div>';grp=''}};L.forEach(({c,i,it})=>{const s=item(it,c.id+'-'+i);if(!s)return;if(it.t==='note'||it.t==='x'){fl();h+='<div style="margin-top:10px">'+s+'</div>'}else grp+=s});fl();return h};
+/* 最近変えた：下書きが変わるたびに覚える */
+let LASTD=clone(D);
+{const c0=changed;changed=function(r){c0(r);const ks=diff(LASTD,D).filter(k=>ITK.has(k)||FLAB[k]);LASTD=clone(D);if(ks.length){ks.forEach(k=>{ST.rec=ST.rec.filter(x=>x.k!==k);ST.rec.unshift({k,at:Date.now()})});ST.rec=ST.rec.slice(0,12);stSave()}}}
+/* 変更の履歴：適用した時に、何を何から何にしたかを残す */
+{const a0=applyNow;applyNow=function(){const ch=diff(BASE,D).map(k=>({k,f:getp(BASE,k),t:getp(D,k)}));const b0=BASE;a0();if(BASE!==b0&&ch.length){ST.hist.unshift({at:Date.now(),ch:ch.slice(0,40)});ST.hist=ST.hist.slice(0,30);stSave()}}}
+const tm=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+{const t0=topPage;topPage=function(){const h=t0();if(QRY.trim())return h;const fav=ST.fav.map(itemByFid).filter(Boolean),rec=ST.rec.map(r=>ITK.get(r.k)).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).slice(0,4);
+  let add='<h2>お気に入り <small>設定を長押しすると、ここに入れたり外したりできます</small></h2>'+(fav.length?packIt(fav):'<p class="note">よく変える設定を長押しすると、ここにまとまります</p>');
+  if(rec.length)add+='<h2>最近変えた</h2>'+packIt(rec);
+  add+='<div class="grp" style="margin-top:10px"><button class="row" data-nav="hist"><span class="tx"><b>変更の履歴</b><small>'+(ST.hist.length?'最後の適用 '+tm(ST.hist[0].at)+'・'+ST.hist.length+' 回分。押すと、前の状態に戻せます':'「適用」するたびに、何を変えたかが残ります')+'</small></span><span class="go"></span></button></div>';
+  const i=h.indexOf('<h2>プリセット');return i<0?h+add:h.slice(0,i)+add+h.slice(i).replace('<h2>プリセット <small>','<h2>プリセット <button class="cmpb" data-cmp>比べる</button> <small>')}}
+function histPage(){if(!ST.hist.length)return '<p class="empty">まだ履歴はありません。設定を変えて「適用」すると、ここに残ります。</p>';return ST.hist.map((h,n)=>'<h2>'+tm(h.at)+' <small>'+h.ch.length+' 件</small></h2><div class="grp">'+h.ch.slice(0,12).map(c=>'<div class="row hr"><span class="tx"><b>'+esc(labOf(c.k))+'</b><small>'+esc(showV(c.k,c.f==null&&typeof defOf==='function'?defOf(c.k):c.f))+' → '+esc(showV(c.k,c.t))+'</small></span></div>').join('')+(h.ch.length>12?'<p class="note">ほか '+(h.ch.length-12)+' 件</p>':'')+'<button class="row" data-hu="'+n+'"><span class="tx"><b>この変更の前に戻す</b><small>下書きに戻します。よければ「適用」</small></span></button></div>').join('')}
+{const d0=draw;draw=function(k){const p=NAV[NAV.length-1];if(p!=='hist')return d0(k);const pg=$('#pg'),sy=pg.scrollTop;pg.innerHTML=histPage();title();stage();if(k)pg.scrollTop=sy;bar()}}
+{const t0=title;title=function(){t0();if(NAV[NAV.length-1]==='hist')$('#tt').innerHTML='変更の履歴'}}
+/* プリセットを比べる */
+const pkFlat=v=>{const o={};PKEYS.forEach(k=>{if(v[k]===undefined)return;if((k==='feel'||k==='ft')&&typeof v[k]==='object')Object.keys(v[k]).forEach(s=>o[k+'.'+s]=v[k][s]);else o[k]=v[k]});return o};
+function cmpOpen(pk){const L=PRESETS.map(([k,n,v])=>[k,n,v]).concat((D.presets||[]).map((m,i)=>['m'+i,m.name,m.v]));const cur=pk&&L.find(x=>x[0]===pk);let h='<div class="cmpw"><h3>プリセットを比べる</h3><div class="seg cmpl">'+L.map(([k,n])=>'<button data-cp="'+esc(k)+'" class="'+(cur&&cur[0]===k?'on':'')+'">'+esc(n)+'</button>').join('')+'</div>';
+  if(cur){const f=pkFlat(cur[2]),rows=Object.keys(f).filter(k=>JSON.stringify(val(k))!==JSON.stringify(f[k]));h+=rows.length?'<p class="pd">いま と「'+esc(cur[1])+'」でちがう所（'+rows.length+'）</p><div class="cmpt">'+rows.map(k=>'<div><b>'+esc(labOf(k))+'</b><span>'+esc(showV(k,val(k)))+'</span><i>→</i><span class="nw">'+esc(showV(k,f[k]))+'</span></div>').join('')+'</div><button class="pl" data-cpa="'+esc(cur[0])+'">このプリセットにする（下書き）</button>':'<p class="pd">いまの設定と同じです</p>'}else h+='<p class="pd">比べたいプリセットを選んでください。いまの設定とちがう所だけが出ます。</p>';
+  h+='<button class="pl q" data-cpx>とじる</button></div>';const d=$('#dlg');d.innerHTML='<div>'+h+'</div>';d.classList.add('on');d.onclick=e=>{const b=e.target.closest('button');if(e.target===d||(b&&b.dataset.cpx!=null)){closeDlg();return}if(!b)return;vib(5);if(b.dataset.cp)cmpOpen(b.dataset.cp);else if(b.dataset.cpa){const x=L.find(y=>y[0]===b.dataset.cpa);closeDlg();applyPreset(x[2]);toast('「'+x[1]+'」を下書きにしました。よければ「適用」')}}}
+/* 長押しでお気に入り */
+{let lp=0,st=null,eat=false;document.addEventListener('pointerdown',e=>{const n=e.target.closest('#pg [id^="i"]');if(!n||e.button>0)return;st={x:e.clientX,y:e.clientY,n};clearTimeout(lp);lp=setTimeout(()=>{if(!st)return;const id=st.n.id.slice(1),j=id.lastIndexOf('-'),c=catOf(id.slice(0,j)),i=+id.slice(j+1);if(!c||!c.items[i])return;const f=fidOf(c,i),on=ST.fav.includes(f);ST.fav=on?ST.fav.filter(x=>x!==f):[f].concat(ST.fav).slice(0,30);stSave();vib(14);eat=true;toast(on?'お気に入りから外しました':'お気に入りに入れました（Studio のいちばん上）');st.n.animate([{transform:'scale(.97)'},{transform:'none'}],{duration:220});if(NAV[NAV.length-1]==='top')draw(true)},550)},true);
+  document.addEventListener('pointermove',e=>{if(st&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>8){clearTimeout(lp);st=null}},true);['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{clearTimeout(lp);st=null},true));
+  document.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault()}},true)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cmp],[data-hu]');if(!b)return;e.stopPropagation();vib(5);if(b.dataset.cmp!=null){cmpOpen(null);return}const h=ST.hist[+b.dataset.hu];if(!h)return;h.ch.forEach(c=>setp(D,c.k,c.f==null?undefined:clone(c.f)));changed();toast('その変更の前に戻しました（下書き）。よければ「適用」')},true);
+Object.assign(window.STUDIO,{get ST(){return ST},cmpOpen,histPage,itemByFid});draw();Object.defineProperty(window.STUDIO,'ST',{get:()=>ST,configurable:true});
+</script></body></html>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ORBIT の印：2つの軌道と中心の核、軌道の上の惑星 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#55F2EFE8" android:strokeWidth="1.6" android:fillColor="#00000000"
+        android:pathData="M54,30 a24,24 0 1,0 0.01,0 z" />
+    <path android:strokeColor="#33F2EFE8" android:strokeWidth="1.2" android:fillColor="#00000000"
+        android:pathData="M54,40 a14,14 0 1,0 0.01,0 z" />
+    <path android:fillColor="#E9A54B" android:pathData="M54,49 a5,5 0 1,0 0.01,0 z" />
+    <path android:fillColor="#F2EFE8" android:pathData="M73.5,40 a3.2,3.2 0 1,0 0.01,0 z" />
+    <path android:fillColor="#99F2EFE8" android:pathData="M41,64 a2.2,2.2 0 1,0 0.01,0 z" />
+</vector>

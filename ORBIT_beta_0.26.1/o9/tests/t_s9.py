@@ -1,0 +1,90 @@
+"""ORBIT 9 総合進化（アプリ管理・星系・壁紙・ドック・配置・ジェスチャー割り当て・検索拡張・ウィジェット作り直し）"""
+from playwright.sync_api import sync_playwright
+U = 'file:///home/claude/o9/dist/orbit9.html'
+R = []
+def ok(name, c, info=''):
+    R.append((name, bool(c))); print(('OK ' if c else 'NG ') + name + ' ' + str(info)[:200])
+GUARD = """(()=>{const P=Storage.prototype,g=P.getItem,s=P.setItem;window.__leg=[];P.getItem=function(k){if(this===localStorage&&!String(k).startsWith('o9:'))window.__leg.push('get:'+k);return g.call(this,k)};P.setItem=function(k,v){if(this===localStorage&&!String(k).startsWith('o9:'))window.__leg.push('set:'+k);return s.call(this,k,v)}})();"""
+ev = lambda pg, js: pg.evaluate("js=>{const r=(0,eval)(js);return typeof r==='function'?null:r}", js)
+with sync_playwright() as p:
+    b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True); ctx.add_init_script(GUARD); pg = ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto(U); pg.wait_for_timeout(1600)
+    ev(pg, "S.motion='off';saveS()")
+    # ---- アプリ管理 ----
+    ev(pg, "openScreen('apps')"); pg.wait_for_timeout(600)
+    ok('アプリ管理：画面が開き全アプリが並ぶ', ev(pg, "SC.cur") == 'apps' and ev(pg, "$$('#scr [data-id]').length") >= 20, ev(pg, "$$('#scr [data-id]').length"))
+    pg.fill('#scr .am-q input', 'camera'); pg.wait_for_timeout(300)
+    ok('アプリ管理：英語名でも探せる（camera → カメラ）', ev(pg, "$$('#scr [data-id]').map(b=>b.dataset.id).includes('カメラ')"))
+    ev(pg, "setAx('カメラ','name','写真機')"); ok('アプリ管理：名前を変えると全体に反映', ev(pg, "appBy('カメラ').name") == '写真機'); ev(pg, "setAx('カメラ','name','')")
+    ev(pg, "appHide('ゲーム',true)"); ok('アプリ管理：隠すとホームと検索から消える', ev(pg, "!homeIds().includes('ゲーム') && matchApp(appBy('ゲーム'),'げーむ')<=0")); ev(pg, "appHide('ゲーム',false)")
+    ev(pg, "closeScreen(true)"); pg.wait_for_timeout(300)
+    # ---- 星系 ----
+    o0 = ev(pg, "S.order.join()")
+    ev(pg, "sysAdd()"); ok('星系：足すと2つになり印が出る', ev(pg, "S.sys.list.length") == 2 and ev(pg, "!!$('#sysdots')"))
+    ev(pg, "sysGo(1)"); pg.wait_for_timeout(300); ev(pg, "setLayout('arc')"); pg.wait_for_timeout(200)
+    ev(pg, "sysGo(0)"); pg.wait_for_timeout(300)
+    ok('星系：それぞれ別の型を覚える（日常=元の型 / 学習=arc）', ev(pg, "S.layout") == 'dial' and ev(pg, "S.sys.list[1].layout") == 'arc', (ev(pg, "S.layout"), ev(pg, "S.sys.list[1].layout")))
+    ev(pg, "openMap()"); pg.wait_for_timeout(300); ok('宇宙マップ：星系が並ぶ（+足す）', ev(pg, "$$('#smap .sm-s').length") == 3)
+    ev(pg, "$('#smap [data-i=\"1\"]').click()"); pg.wait_for_timeout(500); ok('宇宙マップ：押すとその星系へ', ev(pg, "S.sys.cur") == 1 and ev(pg, "!$('#smap')"))
+    ev(pg, "sysGo(0)"); pg.wait_for_timeout(200)
+    # ---- 壁紙 ----
+    ev(pg, "wallSet(0,{t:'neb'})"); ok('壁紙：星系ごと（日常＝星雲、学習＝なし）', ev(pg, "$('#wall').dataset.t") == 'neb' and ev(pg, "(S.sys.list[1].wall||{}).t") == 'none')
+    ev(pg, "sysGo(1)"); pg.wait_for_timeout(300); ok('壁紙：星系を移ると壁紙も替わる', ev(pg, "$('#wall').dataset.t") == 'none'); ev(pg, "sysGo(0)"); pg.wait_for_timeout(300)
+    # ---- ドック ----
+    y0 = ev(pg, "Math.max(...Object.values(HM.pp).map(p=>p.y))")
+    ev(pg, "change('x',()=>{S.dockOn=1},{silent:true})"); pg.wait_for_timeout(900)
+    y1 = ev(pg, "Math.max(...Object.values(HM.pp).map(p=>p.y))"); dt = ev(pg, "parseFloat($('#dock').style.top)")
+    ok('ドック：出すとアプリが並び、惑星は上へ寄って重ならない', ev(pg, "$$('#dock [data-id]').length") == 4 and y1 < y0 and y1 + 20 < dt, (y0, y1, dt))
+    ev(pg, "change('x',()=>{S.dockOn=0},{silent:true})"); pg.wait_for_timeout(300)
+    # ---- 配置 ----
+    ev(pg, "S.lockOrbit=1;enterMove('電話',{x:100,y:600})"); ok('ロック：動かす状態に入らない', not ev(pg, "!!(typeof MV!=='undefined'&&MV)")); ev(pg, "S.lockOrbit=0")
+    ev(pg, "tidy('name')"); pg.wait_for_timeout(300); ids = ev(pg, "homeIds()"); names = ev(pg, "homeIds().map(id=>appBy(id).name)")
+    ok('整える：名前順に並び替わる', names == sorted(names, key=lambda s: s) or ev(pg, "const n=homeIds().map(id=>appBy(id).name);n.every((x,i)=>!i||n[i-1].localeCompare(x,'ja')<=0)"))
+    ev(pg, "H.back(H.st.length)"); pg.wait_for_timeout(200)
+    ev(pg, "S.homeSaves=[{name:'t',t:Date.now(),layout:'arc',order:S.order.slice().reverse(),hidden:[]}]"); ok('配置の控え：保存できる', ev(pg, "S.homeSaves.length") == 1)
+    # ---- ジェスチャー ----
+    ok('ジェスチャー：11か所の割り当て', ev(pg, "GSLOT.length") == 11)
+    ev(pg, "gSet('swUp','search')"); ok('割り当て：下から上へ → 検索 に変えられる', ev(pg, "gAct('swUp')") == 'search')
+    pg.mouse.move(195, 760); pg.mouse.down(); pg.mouse.move(195, 700, steps=4); pg.mouse.move(195, 560, steps=6); pg.mouse.up(); pg.wait_for_timeout(500)
+    ok('割り当て：実際に下から上へ払うと検索が開く（GALAXY ではない）', ev(pg, "!!SR") and ev(pg, "SC.cur") != 'galaxy', (ev(pg, "!!SR"), ev(pg, "SC.cur")))
+    ev(pg, "SR&&SR.close()"); pg.wait_for_timeout(200)
+    ev(pg, "gSet('swUp','none')"); w = ev(pg, "gWarn().filter(x=>x[0]==='warn').map(x=>x[1]).join('|')")
+    ok('注意：GALAXY へ行くジェスチャーが無くなると知らせる', 'GALAXY' in w, w)
+    ev(pg, "gSet('swUp','galaxy')"); ok('注意：アプリ版で端末とぶつかる所も書いてある', ev(pg, "gWarn().filter(x=>x[0]==='os').length") >= 3)
+    ev(pg, "gestTable()"); pg.wait_for_timeout(300); ok('割り当て表：開ける', ev(pg, "$$('.gt-r').length") == 11); ev(pg, "L.closeAll()"); pg.wait_for_timeout(200)
+    # ---- 検索 ----
+    ok('日付：100日後', ev(pg, "dateCalc('100日後',new Date(2026,10,9))[0][0]") == '100日後 は 2027年2月17日（水）', ev(pg, "dateCalc('100日後',new Date(2026,10,9))"))
+    ok('日付：12/25 まで あと何日', ev(pg, "dateCalc('12/25まで',new Date(2026,10,9))[0][1]") == '46')
+    ok('日付：曜日', '金' in ev(pg, "dateCalc('2026/12/25 曜日',new Date(2026,10,9))[0][0]"))
+    ok('時刻：90分後', ev(pg, "dateCalc('90分後',new Date(2026,10,9,10,0))[0][1]") == '11:30')
+    ok('時刻：2時間半後', ev(pg, "dateCalc('2時間半後',new Date(2026,10,9,10,0))[0][1]") == '12:30')
+    ok('通貨：外へ送る前なので使わずに知らせる', 'まだ使っていません' in ev(pg, "searchExtra('100ドル')"))
+    ev(pg, "S.shist=[];shAdd('天気');shAdd('ちず')"); ev(pg, "openSearch()"); pg.wait_for_timeout(400)
+    ok('履歴：空の時に出る', ev(pg, "$$('#search [data-shq]').length") == 2)
+    ev(pg, "$('#search [data-shd=\"0\"]').click()"); pg.wait_for_timeout(200)
+    ok('履歴：1件ずつ消せる', ev(pg, "S.shist.join()") == '天気' and ev(pg, "$$('#search [data-shq]').length") == 1)
+    pg.fill('#search input', 'めも'); pg.wait_for_timeout(200); ok('結果の種類に色の印', ev(pg, "$$('#search .grp[data-c]').length") >= 1)
+    ev(pg, "S.set.eng='ddg'"); pg.fill('#search input', 'あいうえおか'); pg.wait_for_timeout(200)
+    ok('検索エンジン：DuckDuckGo に替えられる', 'DuckDuckGo' in ev(pg, "$('#search .gsr').textContent")); ev(pg, "S.set.eng='google';SR.close()")
+    # ---- ウィジェット ----
+    ok('区別：動く／見本／アプリ版', ev(pg, "[wKind('analog'),wKind('next'),wKind('app:天気')].join()") == 'real,sample,apk')
+    sid = ev(pg, "stkNew(['greet','next','moon'])")
+    ok('スタック：朝は時間の札・夜は飾りの札が前に（時間で）', ev(pg, "const s=S.stacks['%s'];[stkList(s)[stkIdx(s,7)],stkList(s)[stkIdx(s,23)]].join()" % sid) == 'greet,moon', ev(pg, "const s=S.stacks['%s'];[stkIdx(s,7),stkIdx(s,23)]" % sid))
+    ev(pg, "S.stacks['%s'].rules={next:'ngt'}" % sid); ok('スタック：出す時間を決めると優先', ev(pg, "const s=S.stacks['%s'];stkList(s)[stkIdx(s,23)]" % sid) == 'next')
+    ev(pg, "S.hw=[];hwAdd('stk:%s')" % sid); pg.wait_for_timeout(400)
+    ok('ホームに直接：置くと編集の状態になる', ev(pg, "S.hw.length") == 1 and ev(pg, "APP.classList.contains('hw-edit')") and ev(pg, "!!$('#hwbar')"))
+    bx = ev(pg, "const r=$('.hw').getBoundingClientRect();[r.left+r.width/2,r.top+r.height/2]"); x0 = ev(pg, "S.hw[0].x")
+    pg.mouse.move(bx[0], bx[1]); pg.mouse.down(); pg.mouse.move(bx[0] - 30, bx[1] + 40, steps=6); pg.mouse.up(); pg.wait_for_timeout(300)
+    ok('ホームに直接：つかんで動かせる', ev(pg, "S.hw[0].x") != x0 or ev(pg, "S.hw[0].y") != 300, (x0, ev(pg, "[S.hw[0].x,S.hw[0].y]")))
+    rs = ev(pg, "const r=$('.hw-rs').getBoundingClientRect();[r.left+r.width/2,r.top+r.height/2]"); w0 = ev(pg, "S.hw[0].w")
+    pg.mouse.move(rs[0], rs[1]); pg.mouse.down(); pg.mouse.move(rs[0] - 150, rs[1] + 60, steps=6); pg.mouse.up(); pg.wait_for_timeout(300)
+    ok('ホームに直接：右下の角で大きさを変えられる', ev(pg, "S.hw[0].w") < w0, (w0, ev(pg, "S.hw[0].w")))
+    ev(pg, "hwEdit(false)"); ok('完了で編集をやめる', not ev(pg, "APP.classList.contains('hw-edit')"))
+    ev(pg, "tplApply(TPL[2],'face')"); ok('型紙：WIDGETS をまとめて並べ替え', ev(pg, "S.wface.map(x=>x.k).join()") == 'focus,timer,todo,quick,usage')
+    # ---- 欠けない ----
+    ev(pg, "S=S0();emit('state','layout')"); pg.wait_for_timeout(400)
+    ok('全部消した後も新しい項目が揃っている', ev(pg, "!!(S.appx&&S.sys&&S.sys.list.length===1&&Array.isArray(S.hw)&&S.stacks&&S.gmap&&Array.isArray(S.dock))"))
+    ok('ORBIT 7・8 の保存に触れない', not ev(pg, "window.__leg.length"), ev(pg, "window.__leg"))
+    ok('誤り0', not errs, errs[:3])
+    b.close()
+print('RESULT', sum(1 for _, c in R if c), '/', len(R))

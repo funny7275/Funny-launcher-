@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ORBIT</string>
+    <string name="shade_sum">上から引くと ORBIT の幕が開きます</string>
+    <string name="shade_desc">画面の上端から下へ引いた時に、端末の通知の幕の代わりに ORBIT の幕（通知・切り替え・選んだ情報）を出します。「画面を消す」「最近のアプリ」の操作にも使います。画面の中身や入力した文字は読みません。外へ何も送りません。</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ORBIT Studio の印：3本のつまみ（調整）と、ORBIT の核の色 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#40F2EFE8" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M38,40 L70,40 M38,54 L70,54 M38,68 L70,68" />
+    <path android:strokeColor="#F2EFE8" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M38,40 L58,40 M38,68 L48,68" />
+    <path android:strokeColor="#E9A54B" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M38,54 L44,54" />
+    <path android:fillColor="#F2EFE8" android:pathData="M58,35.5 a4.5,4.5 0 1,0 0.01,0 z" />
+    <path android:fillColor="#E9A54B" android:pathData="M44,49.5 a4.5,4.5 0 1,0 0.01,0 z" />
+    <path android:fillColor="#F2EFE8" android:pathData="M48,63.5 a4.5,4.5 0 1,0 0.01,0 z" />
+</vector>

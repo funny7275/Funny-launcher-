@@ -1,0 +1,132 @@
+from playwright.sync_api import sync_playwright
+import json
+O='/home/claude/base/out/'; R=[]
+def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:240])
+with sync_playwright() as p:
+    b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True)
+    ctx.add_init_script("localStorage.setItem('ob:obv','9');window.MOCKSYS={stTotal:256e9,stFree:88e9};window.MOCKALARM=Date.now()+3600e3*5")
+    h=ctx.new_page(); errs=[]; h.on('pageerror',lambda e: errs.append(str(e.stack or e)[:400])); h.goto('http://127.0.0.1:8765/orbit.html'); h.wait_for_timeout(1200); E=h.evaluate
+    E("document.querySelector('#onb')&&(document.querySelector('#onb').style.display='none')")
+    yt="OB.S.pages.flat().find(x=>x&&x.id==='YouTube')"
+    # ---------- ライブアイコン ----------
+    m=E("homeMenu(%s,OB.ELS.get('a:YouTube'))"%yt+".find(r=>/^ライブアイコン/.test(r[0]))[1]()"); h.wait_for_timeout(300)
+    ok('ライブアイコン：選ぶ板（普通＋自動＋アプリに合わせる＋19種）', E("document.querySelectorAll('#ltp [data-lk]').length")==22, E("document.querySelectorAll('#ltp [data-lk]').length"))
+    ok('見本がその場で描かれる（アナログ・ミニカレンダー・空き容量・月）', E("!!document.querySelector('#ltp [data-lk=analog] .lta svg')&&!!document.querySelector('#ltp [data-lk=month] .ltmc')&&!!document.querySelector('#ltp [data-lk=storage] .ltb')&&!!document.querySelector('#ltp [data-lk=moon] .ltmo')"))
+    E("document.querySelector('#ltp [data-lk=analog]').click()"); h.wait_for_timeout(300)
+    ok('アナログ時計にする → ホームのアイコンが時計', E("!!OB.ELS.get('a:YouTube').querySelector('.ic.live .lta svg line')") and E("OB.S.lt['YouTube'].k")=='analog')
+    E("OB.S.lt['YouTube']={k:'alarm'};render()"); ok('次のアラーム', E("!!OB.ELS.get('a:YouTube').querySelector('.ltal')"))
+    E("OB.S.lt['YouTube']={k:'week'};render()"); ok('週（今日の曜日に印）', E("OB.ELS.get('a:YouTube').querySelectorAll('.ltw i.on').length")==1)
+    E("OB.S.lt['YouTube']={k:'year'};render()"); ok('今年の進み', '%' not in E("OB.ELS.get('a:YouTube').textContent") and E("!!OB.ELS.get('a:YouTube').querySelector('.ltb .ltr')"))
+    E("OB.S.lt['YouTube']={k:'usage'};render()"); ok('取れない物は普通のアイコンに戻る（今日使った時間）', not E("OB.ELS.get('a:YouTube').querySelector('.ic').classList.contains('live')"))
+    E("delete OB.S.lt['YouTube'];render()")
+    # ---------- 長押しメニュー ----------
+    h.set_viewport_size({'width':390,'height':480}); h.wait_for_timeout(500)
+    c=E("(()=>{const r=OB.ELS.get('a:YouTube').querySelector('.ic').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+    h.mouse.move(*c); h.mouse.down(); h.wait_for_timeout(500); h.mouse.up(); h.wait_for_timeout(350)
+    r=E("JSON.stringify(document.querySelector('#menu').getBoundingClientRect())"); rr=json.loads(r)
+    ok('画面が低くても、メニューが全部画面の中', rr['top']>=9 and rr['bottom']<=471, r)
+    ok('よく使う物は上の小さいボタンの列に', E("document.querySelectorAll('#menu .mq button').length")>=4)
+    h.screenshot(path=O+'M_small.png')
+    more=E("!!document.querySelector('#menu .mmore')"); scr=E("document.querySelector('#menu').classList.contains('mscr')")
+    ok('入らない分は「その他」にたたむ（か中を送れる）', more or scr, (more,scr))
+    if more:
+        E("document.querySelector('#menu .mmore').click()"); h.wait_for_timeout(200); rr=json.loads(E("JSON.stringify(document.querySelector('#menu').getBoundingClientRect())"))
+        ok('「その他」を押すと広がり、画面からはみ出さない', not E("!!document.querySelector('#menu .mmore')") and rr['bottom']<=471 and E("document.querySelector('#menu').style.display")=='block', rr)
+    E("[...document.querySelectorAll('#menu button')].find(b=>b.textContent.includes('名前')).click()"); h.wait_for_timeout(300)
+    ok('上の列のボタンもちゃんと動く（名前を変える）', E("!!document.querySelector('#ask')"), E("document.querySelector('#ask')&&document.querySelector('#ask').textContent.slice(0,20)")); E("document.querySelector('#ask')&&document.querySelector('#ask').remove()")
+    h.set_viewport_size({'width':390,'height':844}); h.wait_for_timeout(500); E("menuOff()")
+    # ---------- 手ざわりの色 ----------
+    E("OB.S.dyn='pick';OB.S.acc='#ff3b30';dynApply(true)"); h.wait_for_timeout(200)
+    ac0=E("getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()")
+    E("panel('feel')"); h.wait_for_timeout(400)
+    E("(()=>{const r=document.querySelector('#panel input[data-k=\"feel.hue\"]');r.value=120;r.dispatchEvent(new Event('input',{bubbles:true}))})()"); h.wait_for_timeout(500)
+    ac1=E("getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()")
+    ok('手ざわりの「色」を動かすと、さし色が変わる（ほかの色の決め方より優先）', ac0!=ac1 and E("OB.S.dyn")=='off' and E("OB.S.feel.hue")==120, (ac0,ac1))
+    E("closePanel&&closePanel()"); h.wait_for_timeout(300)
+    # ---------- フォルダごと外す ----------
+    E("(()=>{const p=OB.S.pages[0],i=p.findIndex(x=>!x);p[i]={t:'f',fid:880,name:'あそび',apps:['LINE','マップ']};save();render()})()"); f="OB.S.pages.flat().find(x=>x&&x.fid===880)"
+    lab=E("homeMenu(%s,document.body).map(r=>r[0])"%f); ok('フォルダの長押しに「フォルダごとホームから外す」', 'フォルダごとホームから外す' in lab, lab)
+    E("homeMenu(%s,document.body).find(r=>r[0]==='フォルダごとホームから外す')[1]()"%f); h.wait_for_timeout(200); ok('確かめが出る（中のアプリの数も）', '2 個' in E("document.querySelector('.w2ask').textContent"))
+    E("document.querySelector('.w2ask [data-i=\"0\"]').click()"); h.wait_for_timeout(300); ok('フォルダと中身がホームから消える', not E("!!"+f))
+    E("document.querySelector('#hist [data-h=u]')?document.querySelector('#hist [data-h=u]').click():0"); h.wait_for_timeout(300)
+    # ---------- 波紋とレア演出 ----------
+    ey=E("FX.G.top+FX.G.ch*1.4")
+    for i in range(3): h.mouse.click(200,ey); h.wait_for_timeout(120)
+    ck=E("(()=>{const r=document.querySelector('#clock b').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+    for i in range(6): h.mouse.click(*ck); h.wait_for_timeout(100)
+    ok('同じ所を3回・時計を5回押しても、レア演出は起きない', not E("OB.S.found&&(OB.S.found.triple||OB.S.found.shower)"))
+    ok('触れた所の波紋のスイッチも無くなった', 'rip' not in E("JSON.stringify(Object.keys(FX))") and E("!document.querySelector('[data-k=rip]')"))
+    # ---------- アプリ一覧を閉じる ----------
+    cdp=ctx.new_cdp_session(h)
+    def touch(pts,wait=16):
+        cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':pts[0][0],'y':pts[0][1]}]})
+        for x,y in pts[1:]:
+            h.wait_for_timeout(wait); cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':y}]})
+        h.wait_for_timeout(wait); cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]}); h.wait_for_timeout(700)
+    E("drawer(true)"); h.wait_for_timeout(600)
+    touch([(200,400+i*12) for i in range(22)])
+    ok('一覧がいちばん上の時、一覧の中で下へ引くと閉じる', E("OB.DY.t")==1, E("OB.DY.t"))
+    E("(()=>{const g=document.querySelector('#dg');for(let i=0;i<4;i++)g.insertAdjacentHTML('beforeend',g.innerHTML)})()"); E("drawer(true)"); h.wait_for_timeout(600); E("document.querySelector('#dl').scrollTop=600"); h.wait_for_timeout(100)
+    touch([(200,300+i*12) for i in range(16)])
+    ok('下の方を見ている時に下へ払う → 上へスクロールするだけで閉じない', E("OB.DY.t")==0 and E("document.querySelector('#dl').scrollTop")<600, (E("OB.DY.t"),E("document.querySelector('#dl').scrollTop")))
+    E("document.querySelector('#dl').scrollTop=0"); h.wait_for_timeout(100)
+    touch([(200,300+i*3) for i in range(8)])
+    ok('いちばん上でも、少し下げただけでは閉じない', E("OB.DY.t")==0)
+    q=E("(()=>{const r=document.querySelector('#q').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+    h.mouse.move(*q); h.mouse.down(); h.mouse.move(q[0],q[1]+40,steps=4); h.mouse.move(q[0],q[1]+260,steps=10); h.wait_for_timeout(100)
+    mid=E("OB.DY.v"); h.mouse.up(); h.wait_for_timeout(700)
+    ok('検索欄を下へ引くと閉じる（指に付いてくる）', mid>.2 and E("OB.DY.t")==1, mid)
+    E("drawer(true)"); h.wait_for_timeout(600); g=E("(()=>{const r=document.querySelector('#grab').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+    h.mouse.move(*g); h.mouse.down(); h.mouse.move(g[0],g[1]+40,steps=8); h.mouse.up(); h.wait_for_timeout(700); ok('上の帯を少しだけ引いて離すと、開いたまま戻る', E("OB.DY.t")==0)
+    E("drawer(false)"); h.wait_for_timeout(500)
+    # ---------- ウィジェット（ORBIT の部品） ----------
+    E("addPart('batt')"); h.wait_for_timeout(300); bt="OB.S.pages.flat().filter(x=>x&&x.t==='o'&&x.k==='batt')"
+    lab=E("homeMenu(%s.at(-1),document.body).map(r=>r[0])"%bt); ok('部品の長押しに「複製」「置き換える…」「余白と重なり…」', all(k in lab for k in ['複製','置き換える…','余白と重なり…']), lab)
+    n0=E(bt+".length"); E("FX.wDup(%s.at(-1))"%bt); h.wait_for_timeout(300); L=json.loads(E("JSON.stringify(%s)"%bt))
+    ok('複製：同じ物がもう一つ（別の物として）', len(L)==n0+1 and len(set(x['oid'] for x in L))==len(L))
+    E("FX.wLook(%s.at(-1))"%bt); h.wait_for_timeout(200); E("document.querySelector('#wlk [data-k=pad][data-v=\"18\"]').click()"); E("document.querySelector('#wlk [data-k=z][data-v=\"1\"]').click()"); h.wait_for_timeout(200)
+    nd="OB.ELS.get(uid(%s.at(-1)))"%bt; ok('余白「広い」・重なり「前」', E(nd+".style.getPropertyValue('--wpad')")=='18px' and int(E(nd+".style.zIndex") or 0)>5)
+    pl=E("(()=>{const n=%s.querySelector('.plate');return [n.offsetWidth,%s.offsetWidth]})()"%(nd,nd)); ok('余白の分だけ中が小さくなる', pl[1]-pl[0]>=46, pl)
+    E("document.querySelector('#wlk [data-x]').click()")
+    src=E("JSON.stringify((()=>{const it=%s.at(-1);let at;OB.S.pages.forEach((p,i)=>{const k=p.indexOf(it);if(k>=0)at=[i,k,it.w,it.h]});return at})())"%bt); src=json.loads(src)
+    E("FX.wRep(%s.at(-1))"%bt); h.wait_for_timeout(300); ok('置き換える → 置く物の一覧が出る', E("getComputedStyle(document.querySelector('#wpick')).display")!='none')
+    E("document.querySelector('#wpick [data-o=memo]').click()"); h.wait_for_timeout(400)
+    nu=E("JSON.stringify((()=>{const x=OB.S.pages[%d][%d];return x&&{k:x.k,w:x.w,h:x.h,pad:x.pad}})())"%(src[0],src[1]))
+    ok('同じ場所・同じ大きさで入れ替わる（余白もそのまま）', json.loads(nu)=={'k':'memo','w':src[2],'h':src[3],'pad':18}, (nu,src))
+    E("document.querySelector('#hist [data-h=u]').click()"); h.wait_for_timeout(300); ok('置き換えも ↶ で戻せる', E("OB.S.pages[%d][%d]&&OB.S.pages[%d][%d].k"%(src[0],src[1],src[0],src[1]))=='batt')
+    # スタック
+    E("addPart('stack')"); h.wait_for_timeout(300); sk="OB.S.pages.flat().find(x=>x&&x.k==='stack')"
+    E("FX.stkEdit(%s)"%sk); h.wait_for_timeout(200); k0=E(sk+".ks.slice()")
+    E("document.querySelector('#stk [data-dn=\"%s\"]').click()"%k0[0]); ok('スタック：順番を下へ', E(sk+".ks")[:2]==[k0[1],k0[0]], E(sk+".ks"))
+    E("document.querySelector('#stk [data-tg=memo]').click()"); ok('スタック：中身を足す', 'memo' in E(sk+".ks"))
+    E("document.querySelector('#stk [data-ta]').click()"); h.wait_for_timeout(100); ok('時間帯で切り替える → 時間帯を選ぶ欄', E("document.querySelectorAll('#stk select[data-tm]').length")==len(E(sk+".ks")))
+    slot=E("FX.slotNow()"); E("(()=>{const s=document.querySelector('#stk select[data-tm=memo]');s.value=%r;s.dispatchEvent(new Event('change',{bubbles:true}))})()"%slot); h.wait_for_timeout(200)
+    ok('いまの時間帯の物が自動で出る', E("(()=>{const x=%s;return x.ks[x.i]})()"%sk)=='memo', E("(()=>{const x=%s;return [x.ks,x.i,x.tm]})()"%sk))
+    h.screenshot(path=O+'W_stack.png'); E("ORBIT_N.back()")
+    ok('エラーなし（ブラウザ）', not errs, errs[:3])
+    # ---------- Android のウィジェット（アプリ版のつもり） ----------
+    g=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2); errs2=[]
+    apps=[{'id':'0:com.a/.A','pkg':'com.a','name':'アプリA'},{'id':'0:com.b/.B','pkg':'com.b','name':'アプリB'}]
+    g.add_init_script("window.CALLS=[];window.OrbitNative={apps:()=>%r,vibrate(){},battery:()=>'{}',state:()=>'{}',showWallpaper(){},animScale:()=>0,notifGranted:()=>false,widgetLayout(j){window.WL=j},widgetRemove(i){CALLS.push('rm:'+i)},widgetReload(i){CALLS.push('reload:'+i)},widgetProv:(i)=>'0:com.w/.Clock',widgetAdd(p){CALLS.push('add:'+p)},widgetProviders:()=>'[]'};localStorage.setItem('ob:s',JSON.stringify({onb:1,obv:9,permAskV:10}))"%json.dumps(apps))
+    q=g.new_page(); q.on('pageerror',lambda e: errs2.append(str(e.stack or e)[:400])); q.goto('http://127.0.0.1:8765/orbit_apk.html'); q.wait_for_timeout(1500); F=q.evaluate
+    F("document.querySelector('#onb')&&(document.querySelector('#onb').style.display='none')")
+    F("ORBIT_N.on('widget',JSON.stringify({ok:true,awid:41,label:'時計ウィジェット',w:250,h:120}))"); q.wait_for_timeout(400); w="OB.S.pages.flat().find(x=>x&&x.awid===41)"
+    ok('アプリ版：ウィジェットを置ける', F("!!"+w))
+    F("%s.pad=10;save();render()"%w); q.wait_for_timeout(300); L=json.loads(F("window.WL||'[]'")); it=next((x for x in L if x['awid']==41),None)
+    ok('余白の分、Android のウィジェットの枠も小さく', it and abs(it['w']-(F("FX.G.cw*%s.w-10"%w)-20))<=1, (it,F("FX.G.cw*%s.w-10"%w)))
+    F("ORBIT_N.on('widget-gone',JSON.stringify({awid:41}))"); q.wait_for_timeout(300)
+    ok('読めなくなっても消さずに「読み込めませんでした」', F("!!"+w) and F("!!OB.ELS.get(uid(%s)).querySelector('.werr')"%w))
+    ok('読めない物は Android 側に並べない', not any(x['awid']==41 for x in json.loads(F("window.WL||'[]'"))))
+    q.screenshot(path=O+'W_err.png')
+    F("FX.wErrAct(%s,'reload')"%w); q.wait_for_timeout(300); ok('もう一度読む', 'reload:41' in F("CALLS") and not F(w+".err"))
+    F("ORBIT_N.on('widget-gone',JSON.stringify({awid:41}))"); q.wait_for_timeout(300); ok('まだ読めない時はそう知らせる', 'まだ読み込めません' in F("document.querySelector('#toast').textContent"))
+    F("FX.wErrAct(%s,'reload')"%w); q.wait_for_timeout(200)
+    F("FX.wDup(%s)"%w); ok('複製：同じ提供元でもう一つ置く手続き', 'add:0:com.w/.Clock' in F("CALLS"))
+    F("ORBIT_N.on('widget',JSON.stringify({ok:true,awid:42,label:'時計ウィジェット',w:110,h:60}))"); q.wait_for_timeout(400)
+    ok('複製したのは同じ大きさ', F("(()=>{const a=%s,b=OB.S.pages.flat().find(x=>x&&x.awid===42);return !!b&&a.w===b.w&&a.h===b.h&&b.prov==='0:com.w/.Clock'})()"%w))
+    at=F("(()=>{let r;OB.S.pages.forEach((p,i)=>{const k=p.indexOf(%s);if(k>=0)r=[i,k]});return r})()"%w)
+    F("FX.wRep(%s)"%w); F("ORBIT_N.on('widget',JSON.stringify({ok:true,awid:43,label:'天気',w:110,h:60}))"); q.wait_for_timeout(400)
+    ok('置き換え：同じ場所に新しいウィジェット・古い方は Android からも外す', F("OB.S.pages[%d][%d]&&OB.S.pages[%d][%d].awid"%(at[0],at[1],at[0],at[1]))==43 and 'rm:41' in F("CALLS"))
+    ok('エラーなし（アプリ版）', not errs2, errs2[:3])
+    b.close()
+print(sum(R),'/',len(R))

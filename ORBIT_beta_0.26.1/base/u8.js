@@ -1,0 +1,17 @@
+/* ── 0.10.1：実機の結果を受けた直し ──
+   ・権限：必要な時にこちらから頼む（通知へのアクセス・カレンダー）。「制限付き設定」の案内つき
+   ・下へ払う：初期を「検索」に（これまでは Android の通知パネルを呼んでいた） */
+{if(S.downV==null){if(S.down==='shade')S.down='search';S.downV=1;save()}DEFS.down='search'}
+let PERMS=()=>{const st=IS_APK?(NJ('state')||{}):{},L=[['notif','通知へのアクセス','音楽の部品・アイコンの通知の数・札で通知を読む',!!st.notif,()=>NJ('openSettings','notif-access'),1],['cal','カレンダー','予定の部品',!!st.cal,()=>NJ('requestCalendar'),0],['home','標準のホームアプリ','ホームボタンで ORBIT に戻る',st.home==='orbit',()=>NJ('requestHome'),0]];if(S.dtap==='lock'||S.down==='lock')L.push(['a11y','ユーザー補助','「画面を消す」操作',!!st.a11y,()=>NJ('openSettings','accessibility'),1]);return L};
+function permSheet(focus){if(!IS_APK||PREVIEW)return;let o=$('#perm');if(!o){o=el('<div id="perm"><div class="pb2"></div></div>');$('#app').appendChild(o);o.addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(e.target===o||e.target.closest('[data-pmx]')){o.remove();S.permAskV=10;save();wKick();return}if(b){vib(8);const k=b.dataset.pm;if(k==='info'){NJ('openSettings','orbit');return}const p=PERMS().find(x=>x[0]===k);if(p)p[4]()}})}
+  const L=PERMS(),drawP=()=>{const l=PERMS(),need=l.filter(x=>!x[3]).length;$('.pb2',o).innerHTML='<h3>'+(need?'許可をお願いします':'すべて許可されています')+'</h3><p class="pd">使う機能のためだけに頼みます。中身は端末の外へは送りません。</p>'+l.map(([k,n,d,ok,_,rs])=>'<div class="pr2'+(k===focus?' fo':'')+'"><span><b>'+n+'</b><small>'+d+'</small></span>'+(ok?'<i>許可済み</i>':'<button data-pm="'+k+'">許可する</button>')+'</div>').join('')+(l.some(x=>!x[3]&&x[5])?'<p class="pd sm">切り替えが<b>灰色で押せない</b>時は、Android の「制限付き設定」です（ストア以外から入れたアプリに付く決まり）。<b>アプリ情報 → 右上の︙ →「制限付き設定を許可」</b>のあと、もう一度「許可する」を押してください。</p><button class="pl" data-pm="info">ORBIT のアプリ情報を開く</button>':'')+'<button class="pl q" data-pmx>'+(need?'あとで':'とじる')+'</button>'};drawP();o._draw=drawP;wKick()}
+{const o0=ORBIT_N.on;ORBIT_N.on=function(t,j){const r=o0(t,j);if((t==='perm'||t==='resume')&&$('#perm'))setTimeout(()=>{const o=$('#perm');if(o&&o._draw)o._draw()},300);return r}}
+/* 必要になった時に頼む */
+{const a0=addPart;addPart=function(k){a0(k);if(!IS_APK)return;const st=NJ('state')||{};if(k==='music'&&!st.notif)setTimeout(()=>permSheet('notif'),500);if(k==='cal'&&!st.cal)setTimeout(()=>NJ('requestCalendar'),500);if(k==='stack'&&(!st.notif||!st.cal))setTimeout(()=>permSheet(!st.notif?'notif':'cal'),500)}}
+{const t0=owTap;owTap=function(elm,it,e){const k=it.k==='stack'?(it.ks||[])[(it.i||0)%((it.ks||[1]).length)]:it.k;if(IS_APK&&k==='music'&&!NJ('notifGranted')){const t=document.elementFromPoint(e.clientX,e.clientY);if(!t||!t.closest('.sdots')){vib(6);permSheet('notif');return}}return t0(elm,it,e)}}
+/* 通知へのアクセスが無いまま使っている機能があれば、起動した時に一度だけ聞く（「あとで」を押したら、版が変わるまで聞かない） */
+if(IS_APK&&!PREVIEW)setTimeout(()=>{if(S.permAskV===10||$('#onb'))return;const st=NJ('state')||{},usesNotif=S.badge||S.pages.flat().some(x=>x&&x.t==='o'&&(x.k==='music'||(x.ks||[]).includes('music')));if(usesNotif&&!st.notif)permSheet('notif')},1800);
+/* ホームの設定（シート）にも入口 */
+{const s0=settings;settings=function(){s0();const b=$('#sbox');if(IS_APK&&!$('[data-permgo]',b)){const r=el('<button class="row" data-permgo><span>許可の状態<small>通知へのアクセス・カレンダーなど</small></span></button>');const sg=$('[data-studio]',b);b.insertBefore(r,sg?sg.nextSibling:b.children[1]||null)}}}
+$('#sbox').addEventListener('click',e=>{if(e.target.closest('[data-permgo]')){e.stopPropagation();permSheet()}},true);
+Object.assign(window.FX,{permSheet,addPart:k=>addPart(k)});Object.defineProperty(window.FX,'APPS',{get:()=>APPS});

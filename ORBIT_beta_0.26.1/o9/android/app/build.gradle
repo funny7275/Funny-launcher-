@@ -1,0 +1,21 @@
+// ORBIT 9：Android Studio 用の組み立て設定（依存ライブラリなし。Android の標準の部品だけで作っている）
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.fanny.orbit9'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.fanny.orbit9'
+        minSdk 26
+        targetSdk 34
+        versionCode 90
+        versionName '0.9.0'
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug'; resValue 'string', 'app_name', 'ORBIT 検証' }
+        release { minifyEnabled false; signingConfig signingConfigs.debug /* 配布用の鍵は keystore.properties から読む（鍵そのものは置かない） */ }
+    }
+    sourceSets { main { assets.srcDirs = ['src/main/assets'] } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
+// 注意：AndroidManifest.xml の __PKG__ などは build_apk.sh が埋める。Android Studio で使う時は、
+// 先に「python3 tools/prep_manifest.py」で埋めた物を作ること（まだ用意していない。必要になったら作る）

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><title>ORBIT 10</title>
+<!--FONTS-->
+<style>
+/* ORBIT 10「一つの宇宙」— 画面は1つ。上下に払うと「深さ」が変わる。©ORBIT。外のライブラリは使っていない（WebGL・ばね・粒は自前） */
+:root{--ac:#F2B56B;--ink:#F3F0E9;--sub:#9A968E;--line:rgba(243,240,233,.14);--fn:'Jost','Futura','Avenir Next',system-ui,sans-serif;--fj:'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:var(--ink);font-family:var(--fj);overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0}
+#app{position:fixed;inset:0;overflow:hidden;touch-action:none;background:radial-gradient(120% 80% at 50% 63%,#1a1410 0,#050506 55%,#000 100%)}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+.layer{position:absolute;inset:0;will-change:transform,opacity}
+/* 時計 */
+#clock{position:absolute;left:0;right:0;top:0;padding:7.5vh 28px 0;pointer-events:none;transform-origin:50% 0}
+#clock .tm{font-family:var(--fn);font-weight:200;font-size:min(27vw,104px);line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:flex;align-items:baseline}
+#clock .tm i{font-style:normal;opacity:.45;margin:0 .04em;transform:translateY(-.06em)}
+#clock .dt{margin-top:10px;font-size:15px;color:var(--ink);opacity:.86;display:flex;gap:12px;align-items:center}
+#clock .dt small{font-size:12px;color:var(--sub);font-family:var(--fn);letter-spacing:.06em}
+#nt1{pointer-events:auto;margin-top:12px;max-width:100%;display:none;align-items:center;gap:9px;height:34px;padding:0 13px 0 10px;border-radius:17px;background:rgba(20,18,16,.55);box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px;color:var(--ink)}
+#nt1 i{width:6px;height:6px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac);flex:none}
+#nt1 span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#nt1 b{font-weight:500;margin-right:6px}
+/* 星系 */
+#sys{position:absolute;left:0;top:0;width:0;height:0;will-change:transform,opacity}
+#sys svg{position:absolute;overflow:visible;pointer-events:none}
+.orb{fill:none;stroke:rgba(243,240,233,.13);stroke-width:1}.orb.in{stroke:var(--ac);stroke-opacity:.34;stroke-dasharray:2 7}
+.pl{position:absolute;left:0;top:0;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;will-change:transform;display:grid;place-items:center}
+.pl .ic{width:100%;height:100%;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-family:var(--fn);font-weight:400;font-size:21px;color:#0b0b0c;box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.12)}
+.pl .ic img{width:100%;height:100%;object-fit:cover;display:block}
+.pl em{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px;font-style:normal;font-size:10.5px;color:var(--ink);opacity:.8;white-space:nowrap;max-width:84px;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px #000}
+.pl.now{width:40px;height:40px;margin:-20px 0 0 -20px}.pl.now em{display:none}.pl.now .ic{font-size:17px;box-shadow:0 0 0 1.5px var(--ac),0 6px 16px rgba(0,0,0,.6)}
+.pl .mo{position:absolute;inset:-7px;border-radius:50%;animation:spin 5s linear infinite;pointer-events:none}.pl .mo::after{content:'';position:absolute;left:50%;top:-3px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#sun{position:absolute;left:0;top:0;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(255,244,224,.95),var(--ac) 55%,rgba(242,181,107,.0) 72%)}
+#sun svg{width:22px;height:22px;fill:none;stroke:#1a1208;stroke-width:1.8;stroke-linecap:round}
+#bat{position:absolute;pointer-events:none}#bat circle{fill:none;stroke-width:2;stroke-linecap:round}
+#lab-now{position:absolute;font-family:var(--fn);font-size:9.5px;letter-spacing:.22em;color:var(--ac);opacity:.75;transform:translate(-50%,-50%);pointer-events:none}
+/* 目印 */
+#hint{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;pointer-events:none;transition:opacity .4s}
+#hint span{font-size:10.5px;letter-spacing:.06em;color:var(--sub);padding:5px 10px;border-radius:12px;background:rgba(14,13,12,.5);box-shadow:inset 0 0 0 1px rgba(243,240,233,.08);transition:opacity .5s,transform .5s}
+#hint span.gone{opacity:0;transform:scale(.8)}
+/* 銀河（すべてのアプリ） */
+#gal{pointer-events:none;opacity:0}
+#gal .vp{position:absolute;left:0;right:34px;top:21vh;bottom:86px;overflow:hidden;-webkit-mask-image:linear-gradient(#0000,#000 28px,#000 calc(100% - 24px),#0000);mask-image:linear-gradient(#0000,#000 28px,#000 calc(100% - 24px),#0000)}
+#gal .ct{position:absolute;left:0;right:0;top:0;padding:18px 10px 40px 14px;will-change:transform}
+.sec{font-family:var(--fn);font-size:12px;letter-spacing:.2em;color:var(--ac);opacity:.8;margin:14px 8px 6px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:16px}
+.ga{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0}
+.ga .ic{width:54px;height:54px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-family:var(--fn);font-size:21px;color:#0b0b0c;box-shadow:0 4px 14px rgba(0,0,0,.5)}.ga .ic img{width:100%;height:100%;object-fit:cover}
+.ga em{font-style:normal;font-size:11px;color:var(--ink);opacity:.86;max-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ga.pin .ic{box-shadow:0 0 0 1.5px var(--ac),0 4px 14px rgba(0,0,0,.5)}
+#idx{position:absolute;right:2px;top:23vh;bottom:96px;width:32px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;font-size:11px;color:var(--sub);touch-action:none}
+#idx b{font-weight:400;width:32px;text-align:center;transition:transform .12s,color .12s}#idx b.on{color:var(--ac);transform:translateX(-14px) scale(1.9)}
+#gq{position:absolute;left:18px;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));height:52px;border-radius:26px;display:flex;align-items:center;gap:10px;padding:0 18px;font-size:14px;color:var(--sub);background:rgba(20,18,16,.72);box-shadow:inset 0 0 0 1px var(--line)}
+#gq svg,.fq svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+#gtop{position:absolute;left:0;right:0;top:0;height:21vh}
+/* いま（通知・切り替え） */
+#now{pointer-events:none;opacity:0}
+#now .vp{position:absolute;left:0;right:0;top:31vh;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(#0000,#000 22px);mask-image:linear-gradient(#0000,#000 22px)}
+#now .ct{position:absolute;left:0;right:0;top:0;padding:16px 18px 120px}
+.h{display:flex;justify-content:space-between;align-items:center;font-family:var(--fn);font-size:11px;letter-spacing:.2em;color:var(--sub);margin:14px 4px 10px}.h button{font-family:var(--fj);letter-spacing:0;font-size:12px;color:var(--sub);padding:8px 4px}
+.nc{display:flex;gap:12px;align-items:center;padding:12px 12px;border-radius:20px;background:rgba(18,16,15,.62);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:8px;will-change:transform}
+.nc .ic{width:38px;height:38px;border-radius:50%;flex:none;overflow:hidden;display:grid;place-items:center;font-family:var(--fn);color:#0b0b0c}.nc .ic img{width:100%;height:100%}
+.nc .t{flex:1;min-width:0}.nc b{display:block;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nc span{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.nc time{font-family:var(--fn);font-size:11px;color:var(--sub);flex:none}
+.empty{font-size:13px;color:var(--sub);padding:14px 6px}
+.qs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.q{height:74px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:11px;color:var(--sub);background:rgba(18,16,15,.62);box-shadow:inset 0 0 0 1px var(--line);transition:background-color .2s,color .2s,box-shadow .2s}
+.q svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.q.on{color:#1a1208;background:var(--ac);box-shadow:none}.q.ext{box-shadow:inset 0 0 0 1px rgba(243,240,233,.14);border:0;background:rgba(18,16,15,.35)}
+#nback{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:11px;color:var(--sub);letter-spacing:.06em;pointer-events:none}
+/* 引力検索 */
+#find{display:none}#find.on{display:block}
+#find .dim{position:absolute;inset:0}
+.fq{position:absolute;left:18px;right:18px;height:54px;border-radius:27px;display:flex;align-items:center;gap:10px;padding:0 18px;color:var(--sub);background:rgba(20,18,16,.86);box-shadow:inset 0 0 0 1px var(--ac)}
+.fq input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:16px var(--fj);user-select:text;-webkit-user-select:text}
+.fb{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:6px;will-change:transform,opacity}
+.fb .ic{width:58px;height:58px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-family:var(--fn);font-size:22px;color:#0b0b0c;box-shadow:0 6px 18px rgba(0,0,0,.6)}.fb .ic img{width:100%;height:100%}
+.fb em{font-style:normal;font-size:11.5px;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px #000}
+.fb.top .ic{box-shadow:0 0 0 2px var(--ac),0 0 26px rgba(242,181,107,.45)}
+#fnone{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:var(--sub);display:none}
+/* 月（長押し） */
+#moons{display:none}#moons.on{display:block}#moons .dim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.mn{position:absolute;left:0;top:0;height:44px;padding:0 16px;border-radius:22px;display:flex;align-items:center;font-size:13px;white-space:nowrap;background:rgba(28,25,22,.96);box-shadow:inset 0 0 0 1px var(--line),0 8px 22px rgba(0,0,0,.6);will-change:transform}
+.mn.warn{color:#FF8A7A}
+/* 起動 */
+#warp{display:none;pointer-events:none}#warp.on{display:block;pointer-events:auto}
+#warp i{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;will-change:transform}
+#fake{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#0b0b0c;text-align:center;padding:30px}
+#fake b{font-size:26px;font-weight:500}#fake span{font-size:13px;opacity:.7;line-height:1.7}
+/* 板 */
+#sheet{display:none}#sheet.on{display:block}#sheet .dim{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+#sheet .bx{position:absolute;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;background:#131210;box-shadow:inset 0 1px 0 var(--line);padding:22px 20px calc(26px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+#sheet h3{font-size:17px;font-weight:500;margin-bottom:4px}#sheet p{font-size:12.5px;color:var(--sub);line-height:1.7;margin-bottom:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:8px 14px;border-radius:18px;background:rgba(255,255,255,.04);margin-bottom:8px;text-align:left;font-size:14px}.row small{display:block;font-size:11.5px;color:var(--sub);margin-top:2px}.row i{font-style:normal;font-size:12px;color:var(--ac);flex:none}
+.cols{display:flex;gap:12px;margin:4px 0 14px}.cols button{width:38px;height:38px;border-radius:50%}.cols button.on{box-shadow:0 0 0 2px #131210,0 0 0 4px var(--ink)}
+@media (prefers-reduced-motion:reduce){.pl .mo{animation:none}}
+</style></head><body>
+<div id="app">
+ <canvas id="sky"></canvas>
+ <div id="space" class="layer">
+  <div id="sys"><svg id="orbs"></svg><svg id="bat" viewBox="-50 -50 100 100"><circle r="44" stroke="rgba(243,240,233,.12)"/><circle id="batv" r="44" stroke="var(--ac)" transform="rotate(-90)"/></svg><div id="pls"></div>
+   <button id="sun" aria-label="探す"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></div>
+  <div id="clock"><div class="tm"><span id="hh">--</span><i>:</i><span id="mm">--</span></div><div class="dt"><span id="dt"></span><small id="bt"></small></div><button id="nt1"><i></i><span></span></button></div>
+  <div id="hint"></div>
+ </div>
+ <div id="gal" class="layer"><div id="gtop"></div><div class="vp"><div class="ct"></div></div><div id="idx"></div><button id="gq"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>アプリを探す</button></div>
+ <div id="now" class="layer"><div class="vp"><div class="ct"></div></div><div id="nback">上へ払うと戻る</div></div>
+ <div id="find" class="layer"><div class="dim"></div><div id="fnone">見つかりません</div><label class="fq"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="アプリの名前" aria-label="アプリを探す"></label></div>
+ <div id="moons" class="layer"><div class="dim"></div></div>
+ <div id="warp" class="layer"><i></i><div id="fake"><b></b><span>ここで本物のアプリが開きます（アプリ版）。<br>押すと ORBIT に戻ります。</span></div></div>
+ <div id="sheet" class="layer"><div class="dim"></div><div class="bx"></div></div>
+</div>
+<script>
+'use strict';
+/* ───── 土台 ───── */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const NV=window.OrbitNative||null,IS_APK=!!NV;
+const NJ=(f,...a)=>{try{const r=NV[f](...a);return typeof r==='string'&&/^[\[{]/.test(r)?JSON.parse(r):r}catch(e){return null}};
+const vib=ms=>{try{IS_APK?NV.vibrate(ms):navigator.vibrate&&navigator.vibrate(ms)}catch(_){}};
+const STILL=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S;try{S=JSON.parse(localStorage.getItem('o10:s')||'null')}catch(_){}
+S=Object.assign({pins:null,use:[],learn:{},ac:'',rot:-Math.PI/2},S||{});const save=()=>{try{localStorage.setItem('o10:s',JSON.stringify(S))}catch(_){}};
+let W=innerWidth,H=innerHeight,U=1,CX=0,CY=0,KB=0;const RX=158,RY=124;
+const Sp=(v,k=150,c=22)=>({v,t:v,vel:0,k,c});
+function stepSp(s,dt){const a=s.k*(s.t-s.v)-s.c*s.vel;s.vel+=a*dt;s.v+=s.vel*dt;if(Math.abs(s.t-s.v)<.0006&&Math.abs(s.vel)<.002){s.v=s.t;s.vel=0;return false}return true}
+/* ───── アプリ ───── */
+const SAMPLE=['電話','メッセージ','カメラ','Chrome','LINE','YouTube','マップ','Spotify','フォト','時計','カレンダー','設定','Gmail','X','Instagram','メモ','電卓','天気','ファイル','Play ストア','Amazon','PayPay','乗換案内','Discord','Netflix','ウォレット','連絡先','レコーダー','翻訳','ニュース','ドライブ','ヘルスケア'];
+let APPS=[],BY={};
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.codePointAt(0))%360;return h};
+function loadApps(){let l=[];if(IS_APK){const seen={};(NJ('apps')||[]).forEach(o=>{let id=o.name+(o.work?'（仕事用）':'');while(seen[id])id+='·';seen[id]=1;l.push({id,nid:o.id,pkg:o.pkg,name:o.name})})}else l=SAMPLE.map(n=>({id:n,nid:n,pkg:n,name:n}));
+  l.forEach(a=>{a.h=hue(a.name);a.key=kana(a.name)});APPS=l;BY={};l.forEach(a=>BY[a.id]=a);
+  if(!S.pins){const want=[/電話|dialer|phone/i,/メッセージ|messag/i,/カメラ|camera/i,/chrome|ブラウザ/i,/line/i,/youtube/i,/マップ|maps/i,/設定|settings/i];const p=[];want.forEach(re=>{const a=l.find(x=>(re.test(x.name)||re.test(x.pkg))&&!p.includes(x.id));if(a)p.push(a.id)});l.forEach(a=>{if(p.length<8&&!p.includes(a.id))p.push(a.id)});S.pins=p.slice(0,8);save()}
+  S.pins=S.pins.filter(id=>BY[id]);buildSys();buildGal()}
+const icoH=a=>IS_APK?'<span class="ic"><img alt="" src="/icon/?id='+encodeURIComponent(a.nid)+'"></span>':'<span class="ic" style="background:linear-gradient(145deg,hsl('+a.h+' 70% 78%),hsl('+((a.h+40)%360)+' 60% 58%))">'+esc([...a.name][0])+'</span>';
+const colOf=a=>'hsl('+a.h+' 55% 62%)';
+function kana(n){let c=n.codePointAt(0);if(c>=0x30A1&&c<=0x30F6)c-=0x60;if(c>=0x3041&&c<=0x3093){const R=[[0x304A,'あ'],[0x3054,'か'],[0x305E,'さ'],[0x3069,'た'],[0x306E,'な'],[0x307D,'は'],[0x3082,'ま'],[0x3088,'や'],[0x308D,'ら'],[0x3093,'わ']];return R.find(r=>c<=r[0])[1]}if(/[a-z]/i.test(n[0]))return 'A';if(/[0-9]/.test(n[0]))return '#';return '漢'}
+const ROWS=['あ','か','さ','た','な','は','ま','や','ら','わ','A','漢','#'];
+const norm=s=>s.toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/\s+/g,'');
+/* いまの3つ：この時間帯によく開いた物（自分の記録から）。記録が少ない間は、最近開いた物 → 並びの先頭 */
+function nowApps(){const h=new Date().getHours(),sc={};S.use.forEach(([t,id],i)=>{if(!BY[id])return;const d=Math.abs(new Date(t).getHours()-h),dd=Math.min(d,24-d);sc[id]=(sc[id]||0)+(dd<=1?3:dd<=3?1:0)+i/S.use.length});
+  const r=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]);if(!IS_APK&&r.length<3){const seed=[['乗換案内','天気','LINE'],['Chrome','Gmail','カレンダー'],['YouTube','Spotify','LINE'],['時計','メモ','フォト']][h<5?3:h<10?0:h<18?1:h<23?2:3];seed.forEach(n=>{if(BY[n]&&!r.includes(n))r.push(n)})}
+  APPS.forEach(a=>{if(r.length<3&&!S.pins.includes(a.id)&&!r.includes(a.id))r.push(a.id)});return r.slice(0,3)}
+/* ───── 通知 ───── */
+let NT=[];const NTS=[{key:'a',pkg:'LINE',app:'LINE',title:'田中',text:'了解です。明日よろしく',t:Date.now()-18e4},{key:'b',pkg:'Gmail',app:'Gmail',title:'図書館',text:'予約の本が届きました',t:Date.now()-52e5},{key:'c',pkg:'カレンダー',app:'カレンダー',title:'明日 10:00',text:'歯医者',t:Date.now()-9e6}];
+function loadNt(){if(IS_APK)NT=(NJ('notifGranted')?(NJ('notifs')||[]):[]).filter(n=>!n.ongoing&&(n.title||n.text)).sort((a,b)=>b.t-a.t).slice(0,30);else NT=NTS.slice();drawNt()}
+const ntApp=n=>APPS.find(a=>a.pkg===n.pkg);
+/* ───── 空（WebGL）───── */
+const SKY=(()=>{const c=$('#sky');let gl;try{gl=c.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'})}catch(_){}if(!gl)return{draw(){},ok:false,size(){}};
+  const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const fs=`precision highp float;uniform vec2 uR,uSun;uniform float uT,uZ,uRot,uWarp,uGlow,uDen,uNebK,uLens,uMode;uniform vec3 uTint,uSunC,uRip;
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
+float st(vec2 uv,float sc,float sd){vec2 g=uv*sc,id=floor(g),f=fract(g)-.5;float n=h21(id+sd);if(n<1.-.2*uDen)return 0.;vec2 o=vec2(h21(id+sd+1.3),h21(id+sd+2.7))-.5;float d=length(f-o*.7);return smoothstep(.07*(.4+n*.6),0.,d)*(.55+.45*sin(uT*(.5+n*2.)+n*40.))*(n-.78)*4.5;}
+void main(){vec2 p=(gl_FragCoord.xy-uSun*uR)/uR.y;float r=length(p);vec2 d=p/max(r,1e-4);vec2 q=p-d*(.010*uLens/(r+.05));float s=0.;
+for(int i=0;i<3;i++){float fi=float(i),dep=1.+fi*.9;vec2 uv=q*(1.+uZ*.75/dep)+vec2(uRot*.035/dep,0.);float sc=9.+fi*9.;s+=st(uv,sc,fi*17.)*(1.-fi*.22);
+ if(uWarp>.01){for(int k=1;k<4;k++)s+=st(uv-d*float(k)*uWarp*.035,sc,fi*17.)*.45*uWarp;}}
+float n=fbm(q*1.5+vec2(uRot*.02,uT*.006)+uZ*.3);vec3 neb=uTint*pow(n,2.3)*(.25+.75*smoothstep(1.3,0.,r))*uNebK;if(uMode>.5&&uMode<1.5){float au=fbm(vec2(q.x*2.2+uT*.04,q.y*.7-uT*.02));neb+=mix(uTint,uSunC,.5)*pow(au,3.)*smoothstep(-.1,.7,q.y)*1.6;}if(uMode>1.5){float rg=abs(fract(r*7.-uT*.03)-.5);neb+=uSunC*smoothstep(.03,0.,rg)*.10*smoothstep(1.4,.1,r);}vec2 rp=(gl_FragCoord.xy-uRip.xy*uR)/uR.y;float rip=smoothstep(.06,0.,abs(length(rp)-uRip.z*1.5))*exp(-uRip.z*2.2)*step(.001,uRip.z);
+float g=uGlow*(.0055/(r*r+.004))+exp(-r*5.5)*.13*uGlow;vec3 col=vec3(.86,.92,1.)*s+neb+uSunC*g+uSunC*rip*.9;col*=smoothstep(1.7,.25,length((gl_FragCoord.xy/uR-.5)*vec2(1.,1.25)));
+gl_FragColor=vec4(col,1.);}`;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+  let P,u={};try{P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,vs));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(P);gl.useProgram(P);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);['uR','uSun','uT','uZ','uRot','uWarp','uGlow','uTint','uSunC','uDen','uNebK','uLens','uMode','uRip'].forEach(n=>u[n]=gl.getUniformLocation(P,n))}catch(e){console.error(e);return{draw(){},ok:false,size(){}}}
+  return{ok:true,size(){const d=Math.min(devicePixelRatio||1,1.5);c.width=Math.round(W*d);c.height=Math.round(H*d);gl.viewport(0,0,c.width,c.height)},
+   draw(o){gl.uniform2f(u.uR,c.width,c.height);gl.uniform2f(u.uSun,o.sx/W,1-o.sy/H);gl.uniform1f(u.uT,o.t);gl.uniform1f(u.uZ,o.z);gl.uniform1f(u.uRot,o.rot);gl.uniform1f(u.uWarp,o.warp);gl.uniform1f(u.uGlow,o.glow);gl.uniform3fv(u.uTint,o.tint);gl.uniform3fv(u.uSunC,o.sun);gl.uniform1f(u.uDen,o.den==null?1:o.den);gl.uniform1f(u.uNebK,o.neb==null?1:o.neb);gl.uniform1f(u.uLens,o.lens==null?1:o.lens);gl.uniform1f(u.uMode,o.mode||0);gl.uniform3fv(u.uRip,o.rip||[0,0,0]);gl.drawArrays(gl.TRIANGLES,0,3)}}})();
+/* 時間帯で空の色と灯りの色が変わる */
+const SKIES=[[0,[.07,.10,.26],[.72,.80,1.0],'#A9C2FF'],[5,[.30,.13,.16],[1.0,.70,.48],'#FFB37A'],[8,[.06,.17,.24],[1.0,.90,.74],'#F6D9A6'],[16,[.30,.11,.20],[1.0,.62,.42],'#FF9E6B'],[19,[.13,.08,.28],[.92,.74,1.0],'#D7B8FF']];
+let TINT=SKIES[0];function pickSky(){const h=new Date().getHours();TINT=SKIES.filter(s=>s[0]<=h).pop();document.documentElement.style.setProperty('--ac',S.ac||TINT[3])}
+/* ───── 状態（深さ・回転・太陽）───── */
+const Z=Sp(0,130,21),WARP=Sp(0,90,16),SUNX=Sp(0,140,22),SUNY=Sp(0,140,22),FADE=Sp(1,160,24);
+const ROT={v:S.rot,vel:0};let MODE='home',DRAG=null,ACTIVE=true,T0=performance.now(),lastFrame=0,busyUntil=0;
+const wake=(ms=1200)=>{busyUntil=performance.now()+ms};
+function layout(){W=innerWidth;H=innerHeight;U=Math.min(W/390,H/844);CX=W/2;CY=H*.62;SKY.size();SUNX.v=SUNX.t=CX;SUNY.v=SUNY.t=CY;const o=$('#orbs');o.innerHTML='<ellipse class="orb" rx="'+RX*U+'" ry="'+RY*U+'"/><ellipse class="orb in" rx="'+84*U+'" ry="'+60*U+'"/>';const b=$('#bat');b.style.cssText='left:'+(-50*U)+'px;top:'+(-50*U)+'px;width:'+100*U+'px;height:'+100*U+'px';wake()}
+/* ───── 星系を作る ───── */
+let PL=[];
+function buildSys(){const box=$('#pls');box.innerHTML='';PL=[];const now=nowApps();
+  S.pins.forEach((id,i)=>{const a=BY[id],e=el('<div class="pl" data-id="'+esc(id)+'">'+icoH(a)+'<em>'+esc(a.name)+'</em></div>');box.appendChild(e);PL.push({e,a,i,kind:'pin'})});
+  now.forEach((id,i)=>{const a=BY[id],e=el('<div class="pl now" data-id="'+esc(id)+'" aria-label="'+esc(a.name)+'">'+icoH(a)+'</div>');box.appendChild(e);PL.push({e,a,i,kind:'now'})});markNt();wake()}
+function markNt(){const has={};NT.forEach(n=>{const a=ntApp(n);if(a)has[a.id]=1});PL.forEach(p=>{const m=$('.mo',p.e);if(has[p.a.id]&&!m)p.e.appendChild(el('<i class="mo"></i>'));else if(!has[p.a.id]&&m)m.remove()})}
+function plPos(p){if(p.kind==='pin'){const n=S.pins.length,a=ROT.v+p.i*Math.PI*2/n;return{x:Math.cos(a)*RX*U,y:Math.sin(a)*RY*U,s:1+.12*Math.sin(a),z:Math.sin(a)}}const a=[-152,-90,-28][p.i]*Math.PI/180;return{x:Math.cos(a)*84*U,y:Math.sin(a)*60*U,s:1,z:-2}}
+/* ───── 銀河（すべてのアプリ）───── */
+let SECY={},GS=null;
+function buildGal(){const ct=$('#gal .ct'),by={};APPS.forEach(a=>(by[a.key]=by[a.key]||[]).push(a));let h='';const rows=ROWS.filter(r=>by[r]);
+  h='<div class="grid">';rows.forEach(r=>{by[r].sort((a,b)=>a.name.localeCompare(b.name,'ja'));h+=by[r].map((a,i)=>'<div class="ga'+(S.pins.includes(a.id)?' pin':'')+'" data-id="'+esc(a.id)+'"'+(i?'':' data-r="'+r+'"')+'>'+icoH(a)+'<em>'+esc(a.name)+'</em></div>').join('')});ct.innerHTML=h+'</div>';
+  $('#idx').innerHTML=rows.map(r=>'<b data-r="'+r+'">'+r+'</b>').join('');SECY={};requestAnimationFrame(()=>{$$('[data-r]',ct).forEach(s=>SECY[s.dataset.r]=s.offsetTop-18);if(GS)GS.fit()})}
+/* 自前のスクロール：端を越えて引いた分は「深さ」に渡す（スクロールと移動が一本につながる） */
+function scroller(vp,edge,cb){const ct=$('.ct',vp);let y=0,vel=0,max=0,st=null,raf=0;const put=()=>ct.style.transform='translate3d(0,'+(-y)+'px,0)';
+  const fit=()=>{max=Math.max(0,ct.offsetHeight-vp.clientHeight);y=clamp(y,0,max);put()};
+  const run=()=>{raf=0;if(st)return;vel*=.955;y+=vel;if(y<0){y=0;vel=0}if(y>max){y=max;vel=0}put();if(Math.abs(vel)>.15)raf=requestAnimationFrame(run)};
+  vp.addEventListener('pointerdown',e=>{if(st)return;cancelAnimationFrame(raf);raf=0;vel=0;st={id:e.pointerId,y0:e.clientY,x0:e.clientX,ys:y,ly:e.clientY,lt:e.timeStamp,mv:0,over:0,tg:e.target,lp:setTimeout(()=>{if(st&&st.mv<8){st.done=1;cb.long&&cb.long(st.tg,e)}},430)};vp.setPointerCapture(e.pointerId)});
+  vp.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id||st.done)return;const dy=e.clientY-st.y0;st.mv=Math.max(st.mv,Math.abs(dy),Math.abs(e.clientX-st.x0));if(st.mv>8)clearTimeout(st.lp);let ny=st.ys-dy;const dt=Math.max(1,e.timeStamp-st.lt);vel=(st.ly-e.clientY)/dt*16;st.ly=e.clientY;st.lt=e.timeStamp;
+    if(edge==='top'&&ny<0){st.over=-ny;ny=0;cb.over(st.over,false)}else if(edge==='bottom'&&ny>max){st.over=ny-max;ny=max;cb.over(st.over,false)}else if(st.over){st.over=0;cb.over(0,false)}y=clamp(ny,0,max);put()});
+  const up=e=>{if(!st||e.pointerId!==st.id)return;clearTimeout(st.lp);const s=st;st=null;if(s.done)return;if(s.over){cb.over(s.over,true,vel);vel=0;return}if(s.mv<8){cb.tap&&cb.tap(s.tg,e);return}raf=requestAnimationFrame(run)};
+  vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
+  return{fit,to(v){y=clamp(v,0,max);vel=0;put()},get y(){return y}}}
+/* ───── 描く（毎フレーム）───── */
+function frame(t){requestAnimationFrame(frame);if(!ACTIVE)return;const dt=Math.min(.033,(t-lastFrame)/1000||.016);const idle=t>busyUntil&&!DRAG;if(idle&&t-lastFrame<66)return;lastFrame=t;
+  let mov=false;if(!DRAG||DRAG.kind!=='z')mov=stepSp(Z,dt)||mov;mov=stepSp(WARP,dt)||mov;mov=stepSp(SUNX,dt)||mov;mov=stepSp(SUNY,dt)||mov;mov=stepSp(FADE,dt)||mov;
+  if(!DRAG||DRAG.kind!=='rot'){if(Math.abs(ROT.vel)>.0004){ROT.v+=ROT.vel*dt*60;ROT.vel*=Math.pow(.94,dt*60);mov=true}}
+  if(mov)wake(300);const z=Z.v,zo=Math.max(0,z),zi=Math.max(0,-z);
+  /* 星系：遠ざかる（銀河）と小さく上へ。近づく（いま）と惑星が手前へ流れて消える */
+  const sc=lerp(1,.34,sm(0,1,zo))*lerp(1,2.7,zi*zi),sy=lerp(CY,H*.115,sm(0,1,zo))+zi*H*.10,sx=CX;
+  const sys=$('#sys');sys.style.transform='translate3d('+sx+'px,'+sy+'px,0) scale('+sc+')';sys.style.opacity=(1-sm(.25,.95,zi))*FADE.v;
+  if(MODE!=='find'){SUNX.t=sx;SUNY.t=zi>0?lerp(sy,H*.16,sm(0,1,zi)):sy;if(DRAG&&DRAG.kind==='z'){SUNX.v=SUNX.t;SUNY.v=SUNY.t}}
+  PL.forEach(p=>{const o=plPos(p);const pop=p.kind==='now'?1+zi*.6:1;p.e.style.transform='translate3d('+o.x*pop+'px,'+o.y*pop+'px,0) scale('+o.s+')';p.e.style.zIndex=o.z>0?3:1});
+  const ck=$('#clock');ck.style.opacity=(1-sm(.15,.7,zo))*FADE.v;ck.style.transform='translate3d(0,'+(-zo*60)+'px,0) scale('+(1-zi*.12)+')';
+  $('#hint').style.opacity=(1-sm(0,.3,Math.abs(z)))*FADE.v;
+  const g=$('#gal'),go=sm(.35,.95,zo);g.style.opacity=go*FADE.v;if(!DRAG)g.style.pointerEvents=go>.6&&MODE==='home'?'auto':'none';g.style.transform='scale('+lerp(1.5,1,sm(0,1,zo))+')';
+  const n=$('#now'),no=sm(.4,.95,zi);n.style.opacity=no;if(!DRAG)n.style.pointerEvents=no>.6&&MODE==='home'?'auto':'none';n.style.transform='translate3d(0,'+lerp(-40,0,sm(0,1,zi))+'px,0)';
+  if(!DRAG)$('#space').style.pointerEvents=Math.abs(z)<.5&&MODE==='home'?'auto':'none';
+  if(MODE==='find')stepFind(dt);
+  SKY.draw({t:(t-T0)/1000,z,rot:ROT.v,warp:WARP.v,glow:lerp(1,.5,zo)*lerp(1,1.25,zi),sx:SUNX.v,sy:SUNY.v,tint:TINT[1],sun:TINT[2]})}
+/* ───── 深さの移動 ───── */
+function goZ(v){Z.t=v;wake(1500);if(v===1)learn('up');if(v===-1){learn('down');loadNt();drawQs()}}
+function settleZ(vel,from){const z=Z.v;let to=from;if(z-from>.2||vel>1.1)to=from+1;else if(z-from<-.2||vel<-1.1)to=from-1;to=clamp(to,-1,1);Z.vel=clamp(vel,-6,6);goZ(to);if(to!==from)vib(6)}
+/* ホームの指：縦＝深さ／横＝軌道を回す／押す＝開く／長押し＝月 */
+const sp=$('#space');
+sp.addEventListener('pointerdown',e=>{if(DRAG||MODE!=='home')return;const pl=e.target.closest('.pl'),sun=e.target.closest('#sun'),nt=e.target.closest('#nt1');DRAG={id:e.pointerId,x0:e.clientX,y0:e.clientY,lx:e.clientX,ly:e.clientY,lt:e.timeStamp,kind:'',pl,sun,nt,z0:Math.round(Z.t),vz:0,vr:0,a0:Math.atan2((e.clientY-CY)/RY,(e.clientX-CX)/RX),r0:ROT.v};ROT.vel=0;
+  if(pl)DRAG.lp=setTimeout(()=>{if(DRAG&&!DRAG.kind){const d=DRAG;DRAG=null;moons(BY[d.pl.dataset.id],d.pl)}},430);sp.setPointerCapture(e.pointerId);wake()});
+sp.addEventListener('pointermove',e=>{const d=DRAG;if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x0,dy=e.clientY-d.y0,dt=Math.max(1,e.timeStamp-d.lt);
+  if(!d.kind){if(Math.hypot(dx,dy)<10)return;clearTimeout(d.lp);const near=Math.hypot(e.clientX-CX,(e.clientY-CY)*1.4)<210*U;d.kind=Math.abs(dx)>Math.abs(dy)&&near?'rot':'z'}
+  if(d.kind==='z'){const nz=clamp(d.z0-dy/(H*.42),-1.12,1.12);d.vz=(nz-Z.v)/dt*1000;Z.v=Z.t=nz}
+  else{const a=Math.atan2((e.clientY-CY)/RY,(e.clientX-CX)/RX);let da=a-d.a0;if(da>Math.PI)da-=Math.PI*2;if(da<-Math.PI)da+=Math.PI*2;const nv=d.r0+da;d.vr=(nv-ROT.v)/dt*16;ROT.v=nv;const step=Math.PI*2/Math.max(1,S.pins.length);if(Math.floor(nv/step)!==Math.floor((nv-d.vr)/step))vib(3)}
+  d.lt=e.timeStamp;wake()});
+const spUp=e=>{const d=DRAG;if(!d||e.pointerId!==d.id)return;clearTimeout(d.lp);DRAG=null;wake();
+  if(d.kind==='z'){settleZ(d.vz,d.z0);return}if(d.kind==='rot'){ROT.vel=clamp(d.vr,-.35,.35);S.rot=ROT.v;save();learn('rot');return}
+  if(e.type==='pointercancel')return;if(d.sun){openFind();return}if(d.nt){goZ(-1);return}if(d.pl){launch(BY[d.pl.dataset.id],d.pl);return}};
+sp.addEventListener('pointerup',spUp);sp.addEventListener('pointercancel',spUp);sp.addEventListener('lostpointercapture',e=>{if(DRAG&&DRAG.id===e.pointerId)spUp({pointerId:e.pointerId,type:'pointercancel'})});
+/* 銀河・いま の中の指 */
+GS=scroller($('#gal .vp'),'top',{over(d,end,vel){if(!end){Z.v=Z.t=1-d/(H*.42);DRAG=d>0?{kind:'z',z0:1}:null;wake()}else{settleZ(-Math.abs(vel)*.5-(d>90?2:0),1);DRAG=null}},tap(t){const g=t.closest('.ga');if(g)launch(BY[g.dataset.id],$('.ic',g))},long(t){const g=t.closest('.ga');if(g)moons(BY[g.dataset.id],$('.ic',g))}});
+$('#gtop').addEventListener('click',()=>goZ(0));$('#gq').addEventListener('click',()=>openFind());
+const NS=scroller($('#now .vp'),'bottom',{over(d,end,vel){if(!end){Z.v=Z.t=-1+d/(H*.42);DRAG=d>0?{kind:'z',z0:-1}:null;wake()}else{settleZ(Math.abs(vel)*.5+(d>90?2:0),-1);DRAG=null}},tap(t){const x=t.closest('[data-a]');if(x)nowAct(x)}});
+{const ix=$('#idx');let on=false;const pick=e=>{const bs=$$('b',ix);if(!bs.length)return;const r=ix.getBoundingClientRect(),i=clamp(Math.floor((e.clientY-r.top)/r.height*bs.length),0,bs.length-1);bs.forEach((b,j)=>b.classList.toggle('on',j===i));const k=bs[i].dataset.r;if(pick.k!==k){pick.k=k;vib(4);GS.to(SECY[k]||0)}};
+ ix.addEventListener('pointerdown',e=>{on=true;ix.setPointerCapture(e.pointerId);pick(e)});ix.addEventListener('pointermove',e=>on&&pick(e));const off=()=>{on=false;pick.k=null;$$('b',ix).forEach(b=>b.classList.remove('on'))};ix.addEventListener('pointerup',off);ix.addEventListener('pointercancel',off)}
+/* ───── いま：通知と切り替え ───── */
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'今':m<60?m+'分':m<1440?Math.floor(m/60)+'時間':Math.floor(m/1440)+'日'};
+const QS=[['torch','ライト','M9 3h6l-1.5 5v10a1.5 1.5 0 0 1-3 0V8z'],['dnd','おやすみ','M19 14.5A8 8 0 0 1 9.5 5a7 7 0 1 0 9.5 9.5z'],['rotate','回転','M4 12a8 8 0 0 1 13.7-5.7L20 8M20 4v4h-4M20 12a8 8 0 0 1-13.7 5.7L4 16M4 20v-4h4'],['wifi','Wi-Fi','M3 9a14 14 0 0 1 18 0M6 12.5a9.5 9.5 0 0 1 12 0M9 16a5 5 0 0 1 6 0M12 19.5h.01']];
+let QST={torch:false,dnd:false,rotate:false};
+function drawQs(){if(IS_APK){const q=NJ('quick')||{};QST.dnd=!!q.dnd;QST.rotate=!!q.rotate}$$('#now .q').forEach(b=>{const k=b.dataset.q;b.classList.toggle('on',!!QST[k])})}
+function drawNt(){const ct=$('#now .ct'),need=IS_APK&&!NJ('notifGranted');
+  ct.innerHTML='<div class="h"><span>通知　'+NT.length+'</span>'+(NT.length?'<button data-a="clear">すべて消す</button>':'')+'</div>'+(need?'<button class="row" data-a="perm"><span>通知を見るには許可が要ります<small>中身はこの端末の中だけで使い、外へは送りません</small></span><i>許可する</i></button>':NT.length?NT.map(n=>{const a=ntApp(n)||{name:n.app||'',h:hue(n.app||'x'),nid:''};return '<div class="nc" data-a="open" data-k="'+esc(n.key)+'">'+(a.nid!==''?icoH(a):'<span class="ic" style="background:hsl('+a.h+' 50% 65%)">'+esc([...(a.name||'・')][0])+'</span>')+'<span class="t"><b>'+esc(n.title||a.name)+'</b><span>'+esc(n.text||'')+'</span></span><time>'+ago(n.t)+'</time></div>'}).join(''):'<p class="empty">新しい通知はありません</p>')+
+   '<div class="h"><span>切り替え</span><button data-a="set">設定</button></div><div class="qs">'+QS.map(q=>'<button class="q'+(q[0]==='wifi'?' ext':'')+'" data-a="q" data-q="'+q[0]+'"><svg viewBox="0 0 24 24"><path d="'+q[2]+'"/></svg>'+q[1]+'</button>').join('')+'</div>';NS.fit();drawQs();
+  const b=$('#nt1'),n=NT[0];if(n){b.style.display='inline-flex';$('span',b).innerHTML='<b>'+esc((ntApp(n)||{}).name||n.app||'')+'</b>'+esc(n.title||n.text||'')+(NT.length>1?'　ほか'+(NT.length-1):'')}else b.style.display='none';markNt()}
+function nowAct(x){const a=x.dataset.a;vib(6);if(a==='open'){const k=x.dataset.k,n=NT.find(n=>n.key===k);if(IS_APK)NJ('notifOpen',k);else if(n){const ap=ntApp(n);if(ap)launch(ap,$('.ic',x))}}
+  else if(a==='clear'){$$('#now .nc').forEach((c,i)=>c.animate([{transform:'none',opacity:1},{transform:'translateX(60%)',opacity:0}],{duration:260,delay:i*40,fill:'forwards',easing:'cubic-bezier(.4,0,1,1)'}));setTimeout(()=>{if(IS_APK)NT.forEach(n=>n.clear!==false&&NJ('notifDismiss',n.key));else NTS.length=0;loadNt()},300+NT.length*40)}
+  else if(a==='perm')NJ('openSettings','notif-access');else if(a==='set')settings();
+  else if(a==='q'){const k=x.dataset.q;if(k==='wifi'){IS_APK?NJ('openSettings','wifi'):0;return}const v=!QST[k];let ok=true;if(IS_APK)ok=k==='torch'?NJ('torch',v):k==='dnd'?NJ('setDnd',v):NJ('setRotate',v);if(ok===false){IS_APK&&NJ('openSettings',k==='dnd'?'notif-access':'write-settings');return}QST[k]=v;x.classList.toggle('on',v)}}
+/* ───── 引力検索：打つと、合うアプリが落ちてくる ───── */
+let FB={},FTOP=null;
+function openFind(){if(MODE!=='home')return;MODE='find';learn('find');const f=$('#find');f.classList.add('on');FADE.t=0;const i=$('input',f);i.value='';placeFind();i.focus({preventScroll:true});query('');wake(2000)}
+function closeFind(){if(MODE!=='find')return;MODE='home';const f=$('#find');$('input',f).blur();Object.values(FB).forEach(b=>b.e.remove());FB={};f.classList.remove('on');FADE.t=1;wake(1500)}
+function placeFind(){const y=H-KB-74;$('.fq').style.top=y+'px';$('#fnone').style.top=(y-120)+'px';SUNX.t=W/2;SUNY.t=y+27;return y}
+function slots(n){const y=H-KB-74,o=[[W/2,y-108*U,1.12]];[[-112,-92],[112,-92],[-58,-206],[58,-206],[-168,-196],[168,-196]].forEach(p=>o.push([W/2+p[0]*U,y+p[1]*U,.9]));return o.slice(0,n)}
+function query(q){q=norm(q);let r;if(!q){const n=nowApps();r=n.concat(S.use.slice().reverse().map(u=>u[1]).filter((id,i,l)=>BY[id]&&!n.includes(id)&&l.indexOf(id)===i)).slice(0,5).map(id=>BY[id])}
+  else r=APPS.map(a=>{const n=norm(a.name),i=n.indexOf(q);return[a,i<0?-1:(i===0?100:50)-n.length*.1+(S.pins.includes(a.id)?5:0)]}).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).slice(0,7).map(x=>x[0]);
+  const sl=slots(r.length),keep={};r.forEach((a,i)=>{keep[a.id]=1;let b=FB[a.id];if(!b){const ang=Math.random()*Math.PI-Math.PI,d=Math.max(W,H)*.8;b=FB[a.id]={a,e:el('<div class="fb" data-id="'+esc(a.id)+'">'+icoH(a)+'<em>'+esc(a.name)+'</em></div>'),x:Sp(W/2+Math.cos(ang)*d,70+Math.random()*50,13+Math.random()*3),y:Sp(sl[i][1]+Math.sin(ang)*d,70+Math.random()*50,13+Math.random()*3),s:Sp(.4,120,18)};$('#find').appendChild(b.e)}b.x.t=sl[i][0];b.y.t=sl[i][1];b.s.t=sl[i][2];b.out=0;b.e.classList.toggle('top',i===0&&!!q)});
+  Object.values(FB).forEach(b=>{if(!keep[b.a.id]&&!b.out){b.out=performance.now();const dx=b.x.v-W/2,dy=b.y.v-(H-KB-74),l=Math.hypot(dx,dy)||1;b.x.t=b.x.v+dx/l*W;b.y.t=b.y.v+dy/l*W;b.s.t=.3}});
+  FTOP=r[0]||null;$('#fnone').style.display=q&&!r.length?'block':'none';if(q&&r.length)WARP.vel+=.5;wake(2500)}
+function stepFind(dt){const now=performance.now();Object.values(FB).forEach(b=>{stepSp(b.x,dt);stepSp(b.y,dt);stepSp(b.s,dt);b.e.style.transform='translate3d('+b.x.v+'px,'+b.y.v+'px,0) translate(-50%,-29px) scale('+b.s.v+')';if(b.out){b.e.style.opacity=clamp(1-(now-b.out)/300,0,1);if(now-b.out>420){b.e.remove();delete FB[b.a.id]}}});wake(100)}
+{const f=$('#find'),i=$('input',f);i.addEventListener('input',()=>query(i.value));i.addEventListener('keydown',e=>{if(e.key==='Enter'&&FTOP){const b=FB[FTOP.id];launch(FTOP,b&&$('.ic',b.e))}});
+ f.addEventListener('click',e=>{const b=e.target.closest('.fb');if(b){launch(BY[b.dataset.id],$('.ic',b));return}if(e.target.closest('.dim'))closeFind()})}
+/* ───── 起動：星に飛び込む ───── */
+let LAST=null;
+function launch(a,from){if(!a)return;vib(8);const r=(from||$('#sun')).getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;S.use.push([Date.now(),a.id]);S.use=S.use.slice(-600);save();
+  const w=$('#warp'),d=$('i',w),R=Math.hypot(Math.max(x,W-x),Math.max(y,H-y))/30+.4;w.classList.add('on');d.style.background=IS_APK?'#0b0b0c':colOf(a);d.style.transform='translate('+x+'px,'+y+'px) scale(.6)';LAST={x,y,R};WARP.t=1;wake(2500);if(MODE==='find')closeFind();
+  const an=d.animate([{transform:'translate('+x+'px,'+y+'px) scale(.6)',opacity:.4},{transform:'translate('+x+'px,'+y+'px) scale('+R+')',opacity:1}],{duration:STILL()?1:420,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});
+  an.onfinish=()=>{if(IS_APK){const ok=NJ('launch',a.nid,x,y,r.width,r.height);if(ok===false)back();}else{const f=$('#fake');$('b',f).textContent=a.name;f.style.display='flex';f.animate([{opacity:0},{opacity:1}],{duration:200})}}}
+function back(){const w=$('#warp');if(!w.classList.contains('on')||!LAST)return false;const d=$('i',w),{x,y,R}=LAST;LAST=null;$('#fake').style.display='none';WARP.t=0;wake(2500);
+  d.animate([{transform:'translate('+x+'px,'+y+'px) scale('+R+')',opacity:1},{transform:'translate('+x+'px,'+y+'px) scale(.5)',opacity:0}],{duration:STILL()?1:460,easing:'cubic-bezier(.3,0,.1,1)',fill:'forwards'}).onfinish=()=>w.classList.remove('on');buildSys();return true}
+$('#warp').addEventListener('click',()=>!IS_APK&&back());
+/* ───── 月：長押しすると、その星のまわりに出来る事が出る ───── */
+function moons(a,from){if(!a)return;vib(14);const m=$('#moons');$$('.mn',m).forEach(x=>x.remove());m.classList.add('on');const r=from.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,pin=S.pins.includes(a.id);
+  const it=[[pin?'軌道から外す':'軌道に乗せる','pin'],['アプリ情報','info']];if(IS_APK)it.push(['アンインストール','del','warn']);const up=y>H*.3?-1:1;
+  it.forEach(([lab,k,cl],i)=>{const b=el('<button class="mn '+(cl||'')+'" data-k="'+k+'">'+lab+'</button>');m.appendChild(b);const bw=b.offsetWidth,tx=clamp(x-bw/2+(i-(it.length-1)/2)*18,12,W-bw-12),ty=y+up*(54+i*52)-22;b.style.transform='translate('+tx+'px,'+ty+'px)';
+   b.animate([{transform:'translate('+(x-bw/2)+'px,'+(y-22)+'px) scale(.4)',opacity:0},{transform:'translate('+tx+'px,'+ty+'px) scale(1)',opacity:1}],{duration:STILL()?1:340,delay:i*45,easing:'cubic-bezier(.2,1.3,.3,1)',fill:'backwards'})});
+  m.onclick=e=>{const b=e.target.closest('.mn');m.classList.remove('on');if(!b)return;vib(8);const k=b.dataset.k;
+   if(k==='pin'){if(pin)S.pins=S.pins.filter(i=>i!==a.id);else{if(S.pins.length>=10){toastLite('軌道は10個まで。どれかを外してください');return}S.pins.push(a.id)}save();buildSys();buildGal()}
+   else if(k==='info'){IS_APK?NJ('appInfo',a.nid):toastLite('アプリ版で、Android のアプリ情報が開きます')}else if(k==='del')NJ('uninstall',a.nid)}}
+function toastLite(t){const h=$('#hint');h.innerHTML='<span>'+esc(t)+'</span>';h.style.opacity=1;clearTimeout(toastLite.t);toastLite.t=setTimeout(hints,2600)}
+/* ───── 目印（使うと消える）───── */
+const HN=[['up','↑ すべてのアプリ'],['down','↓ 通知・切り替え'],['find','◎ 探す'],['rot','↔ 回す']];
+function hints(){$('#hint').innerHTML=HN.filter(h=>!S.learn[h[0]]).map(h=>'<span data-h="'+h[0]+'">'+h[1]+'</span>').join('')}
+function learn(k){if(S.learn[k])return;S.learn[k]=1;save();const c=$('#hint [data-h="'+k+'"]');if(c){c.classList.add('gone');setTimeout(hints,600)}}
+/* ───── 設定（少しだけ）───── */
+function settings(){const st=IS_APK?(NJ('state')||{}):{},bx=$('#sheet .bx'),cols=['','#F2B56B','#8FC1FF','#B9F2C8','#FF9E8A','#D7B8FF','#F3F0E9'];
+  bx.innerHTML='<h3>ORBIT 10</h3><p>試作 0.1。覚える事は4つ：上へ払う＝すべてのアプリ／下へ払う＝通知・切り替え／太陽を押す＝探す／長押し＝その星の月。</p>'+
+   '<div class="h" style="margin-top:0"><span>灯りの色</span></div><div class="cols">'+cols.map(c=>'<button data-c="'+c+'" class="'+((S.ac||'')===c?'on':'')+'" style="background:'+(c||'conic-gradient(#A9C2FF,#FFB37A,#F6D9A6,#FF9E6B,#D7B8FF,#A9C2FF)')+'" aria-label="'+(c||'時間帯に合わせる')+'"></button>').join('')+'</div>'+
+   (IS_APK?'<button class="row" data-s="home"><span>ホームアプリにする<small>'+(st.home==='orbit'?'いまは ORBIT です':'ホームボタンで ORBIT が開くようになります')+'</small></span><i>'+(st.home==='orbit'?'設定済み':'設定する')+'</i></button><button class="row" data-s="notif-access"><span>通知へのアクセス<small>通知を「いま」に出す</small></span><i>'+(st.notif?'許可済み':'許可する')+'</i></button>':'<p>ブラウザ版はアプリと通知が見本です。アプリ版（APK）では本物になります。</p>')+
+   '<button class="row" data-s="relearn"><span>目印をもう一度出す</span><i></i></button>';$('#sheet').classList.add('on');bx.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:STILL()?1:320,easing:'cubic-bezier(.2,.9,.2,1)'})}
+$('#sheet').addEventListener('click',e=>{const c=e.target.closest('[data-c]'),s=e.target.closest('[data-s]');if(c){S.ac=c.dataset.c;save();pickSky();settings();return}if(s){const k=s.dataset.s;if(k==='home')NJ('requestHome');else if(k==='relearn'){S.learn={};save();hints()}else NJ('openSettings',k)}if(s||e.target.closest('.dim'))$('#sheet').classList.remove('on')});
+/* ───── 時計・電池 ───── */
+function tick(){const d=new Date();$('#hh').textContent=String(d.getHours()).padStart(2,'0');$('#mm').textContent=String(d.getMinutes()).padStart(2,'0');$('#dt').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 '+'日月火水木金土'[d.getDay()]+'曜日';pickSky();
+  let b=null;if(IS_APK)b=NJ('battery');const lv=b&&b.level!=null?b.level:null;$('#bt').textContent=lv!=null?lv+'%'+(b.charging?' ⚡':''):'';const c=2*Math.PI*44;$('#batv').style.strokeDasharray=(c*(lv==null?1:lv/100))+' '+c;wake(200)}
+/* ───── 戻る・Android からの知らせ ───── */
+function goHome(){$('#sheet').classList.remove('on');$('#moons').classList.remove('on');closeFind();back();goZ(0)}
+window.ORBIT_N={back(){if($('#sheet').classList.contains('on')){$('#sheet').classList.remove('on');return true}if($('#moons').classList.contains('on')){$('#moons').classList.remove('on');return true}if(MODE==='find'){closeFind();return true}if(back())return true;if(Z.t!==0)goZ(0);return true},
+ on(type,json){let d=null;try{d=json?JSON.parse(json):null}catch(_){}if(type==='home')goHome();else if(type==='resume'){ACTIVE=true;back();tick();loadNt();buildSys();wake(2000)}else if(type==='pause'){ACTIVE=false}else if(type==='apps')loadApps();else if(type==='notif'||type==='perm')loadNt();else if(type==='ime'){KB=d&&d.h||0;if(MODE==='find'){placeFind();query($('#find input').value)}}}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')ORBIT_N.back()});
+document.addEventListener('visibilitychange',()=>{ACTIVE=!document.hidden;if(ACTIVE)wake(1000)});
+if(!IS_APK&&window.visualViewport)visualViewport.addEventListener('resize',()=>{KB=Math.max(0,innerHeight-visualViewport.height);if(MODE==='find'){placeFind();query($('#find input').value)}});
+addEventListener('resize',()=>{layout();GS.fit();NS.fit()});
+/* ───── 始める ───── */
+pickSky();layout();loadApps();loadNt();hints();tick();setInterval(tick,15000);requestAnimationFrame(frame);
+window.O10={Z,S,goZ,get MODE(){return MODE},get APPS(){return APPS},get PL(){return PL},get FB(){return FB},openFind,closeFind,launch,back,settings,SKY};
+</script>
+<!--STUDIO-->
+</body></html>

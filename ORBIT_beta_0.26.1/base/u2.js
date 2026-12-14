@@ -1,0 +1,42 @@
+/* ── 0.6：仕上げ ── 振動の強さ／操作の割り当て／自分の世界／演出の保存／毎日の控え／ウィジェットの枠／置いた時の世界の反応／装置の連動／相棒の道案内 ── */
+{const D0={hap:2,dtap:'none',myWorlds:[],trSets:[],trGrain:150,trHue:-1,autoBk:1};regDef(D0);Object.keys(D0).forEach(k=>{if(S[k]==null)S[k]=D0[k]})}
+/* 振動の強さ（0＝なし〜3）。Android には長さ（ミリ秒）で渡す */
+{const v0=vib;vib=function(ms){const k=[0,.6,1,1.7][S.hap==null?2:S.hap];if(!k)return;const m=Array.isArray(ms)?ms.reduce((a,b,i)=>a+(i%2?0:b),0):ms;v0(Math.max(1,Math.round(m*k)))}}
+/* 操作の割り当て：下へ払う・空いた所を2回押す。初期は今までどおり */
+const ACTS={none:'なし',shade:'通知パネル',apps:'アプリ一覧',search:'検索',world:'世界の板',scene:'次の場面',torch:'ライト',lock:'画面を消す',edit:'編集',studio:'ORBIT Studio'};let TORCH=false,SCI=-1;
+function doAct(k){if(k==='edit'){setEdit(true);return}if(k==='studio'){openStudio();return}if(k==='apps')drawer(true);else if(k==='search'){drawer(true);setTimeout(()=>$('#q input').focus(),320)}else if(k==='shade'){if(IS_APK)NJ('expandShade');else toast('アプリ版では、ここで通知パネルが開きます')}
+  else if(k==='world')panel('world');else if(k==='scene'){if(!S.scenes.length){toast('場面がまだありません（世界 → 場面 で保存できます）');return}SCI=(SCI+1)%S.scenes.length;sceneApply(SCI);toast(S.scenes[SCI].name)}
+  else if(k==='torch'){if(!IS_APK){toast('ライトはアプリ版で点きます');return}TORCH=!TORCH;if(NJ('torch',TORCH)===false){TORCH=false;toast('ライトを使えませんでした')}}
+  else if(k==='lock'){if(!IS_APK){toast('画面を消すのはアプリ版の機能です');return}if(!NJ('global','lock')){toast('「ユーザー補助」で ORBIT を許可すると使えます');NJ('openSettings','accessibility')}}}
+{const e0=emptyTap;let lt=0,lx=0,ly=0;emptyTap=function(e){if(S.dtap&&S.dtap!=='none'&&e.timeStamp-lt<gv('dbl',320)&&Math.hypot(e.clientX-lx,e.clientY-ly)<40){lt=0;vib(8);doAct(S.dtap);return}lt=e.timeStamp;lx=e.clientX;ly=e.clientY;e0(e)}}
+/* 毎日の控え（端末の中に7日分） */
+const BKK='ob:bk',bkList=()=>{try{return JSON.parse(localStorage.getItem(BKK))||[]}catch(_){return[]}};
+function bkDaily(){if(!S.autoBk)return;const d=new Date().toISOString().slice(0,10),l=bkList();if(l[0]&&l[0].d===d)return;l.unshift({d,p:S.pages,k:S.dock,c:S.cols,r:S.rows,ck:S.clock});try{localStorage.setItem(BKK,JSON.stringify(l.slice(0,7)))}catch(_){}}
+function bkRestore(i){const b=bkList()[i];if(!b)return false;UNDOL=laySig();S.pages=JSON.parse(JSON.stringify(b.p)).map(p=>p.map(x=>x&&(x.t==='w'||x.t==='s'&&String(x.of).startsWith('w:'))?null:x));S.dock=JSON.parse(JSON.stringify(b.k));S.cols=b.c;S.rows=b.r;S.clock=b.ck;geo();prune();save();CUR=0;render(true);goPage(0);wKeep();toast(b.d+' の配置に戻しました');return true}
+setTimeout(bkDaily,4000);
+/* 自分の世界：いまの世界・色・素材・中身の選び方に名前を付けて残す */
+function worldSave(){const w=WD[S.world],n=S.myWorlds.length+1;S.myWorlds.push({name:'わたしの'+w.n+' '+n,base:S.world,look:{bg:S.bg,bgHue:S.bgHue,amb:S.amb,spd:S.spd,season:S.season,wx:S.wx,poster:S.poster,lamps:S.lamps.slice()},feel:Object.assign({},S.feel),wel:Object.fromEntries(Object.entries(S.wel).filter(([k])=>k.startsWith(S.world+'.')))});S.myWorlds=S.myWorlds.slice(-9);save()}
+function worldLoad(i){const m=S.myWorlds[i];if(!m||!WD[m.base])return;UNDO=snap();trans(()=>{S.world=m.base;Object.assign(S,JSON.parse(JSON.stringify(m.look)));S.feel=Object.assign({},FEEL0,m.feel);Object.keys(S.wel).forEach(k=>{if(k.startsWith(m.base+'.'))delete S.wel[k]});Object.assign(S.wel,m.wel);changed('world');if(PANEL)drawPanel()},null,true)}
+/* 演出の保存：種類・速さ・粒の量・光の色の組み合わせに名前を付ける */
+{const t0=trans;trans=function(apply,style,fast){const st=style||S.tr,d=document.documentElement.style;if(S.trHue>=0)d.setProperty('--thue',S.trHue);else d.removeProperty('--thue');return t0(apply,st,fast)}}
+SPECIAL['@myworlds']=()=>'<div class="pi"><label>自分の世界<i>いまの色・素材・中身ごと残す</i></label>'+(S.myWorlds.length?'<div class="seg">'+S.myWorlds.map((m,i)=>'<button data-myw="'+i+'">'+esc(m.name)+'</button>').join('')+'</div>':'')+'<div class="seg" style="margin-top:8px"><button data-mywsave>いまの世界を残す</button>'+(S.myWorlds.length?'<button data-mywdel>最後の1つを消す</button>':'')+'</div></div>';
+SPECIAL['@trsets']=()=>'<div class="pi"><label>自分の演出</label>'+(S.trSets.length?'<div class="seg">'+S.trSets.map((m,i)=>'<button data-trs="'+i+'">'+esc(m.name)+'</button>').join('')+'</div>':'')+'<div class="seg" style="margin-top:8px"><button data-trsave>この組み合わせを残す</button>'+(S.trSets.length?'<button data-trdel>最後の1つを消す</button>':'')+'</div></div>';
+{const d=Object.getOwnPropertyDescriptor(PN.world,1),g0=d.get;Object.defineProperty(PN.world,1,{configurable:true,get(){const a=g0();let i=a.findIndex(r=>r[0]==='@sec'&&r[1]==='light');a.splice(i<0?a.length:i,0,['@myworlds']);if(OPEN.tr){i=a.findIndex(r=>r[0]==='@trtest');a.splice(i,0,['trHue','光の色（−1 で さし色）','rng',-1,359,1],['trGrain','粒の量','rng',40,320,10],['@trsets'])}return a}})}
+PN.feel[1].push(['hap','振動の強さ','seg',[[0,'なし'],[1,'弱'],[2,'ふつう'],[3,'強']]]);
+$('#app').addEventListener('click',e=>{const q=s=>e.target.closest('#panel '+s);let b;if(b=q('[data-mywsave]')){vib(8);worldSave();drawPanel();toast('残しました')}else if(b=q('[data-myw]')){vib(8);worldLoad(+b.dataset.myw)}else if(b=q('[data-mywdel]')){S.myWorlds.pop();save();drawPanel()}
+  else if(b=q('[data-trsave]')){S.trSets.push({name:({light:'光',depth:'奥へ',grain:'粒',curtain:'幕',none:'なし'})[S.tr]+' '+(S.trSets.length+1),tr:S.tr,trSpd:S.trSpd,trHue:S.trHue,trGrain:S.trGrain});S.trSets=S.trSets.slice(-8);save();drawPanel();toast('残しました')}
+  else if(b=q('[data-trs]')){const m=S.trSets[+b.dataset.trs];Object.assign(S,{tr:m.tr,trSpd:m.trSpd,trHue:m.trHue,trGrain:m.trGrain});save();drawPanel();trans(()=>{})}else if(b=q('[data-trdel]')){S.trSets.pop();save();drawPanel()}});
+/* ホームの設定に：操作の割り当て・毎日の控え */
+{const s0=settings;settings=function(){s0();const b=$('#sbox');$$('.u2',b).forEach(n=>n.remove());const seg=(k,ks)=>'<div class="seg">'+ks.map(v=>'<button data-g="'+k+':'+v+'" class="'+(S[k]===v?'on':'')+'">'+ACTS[v]+'</button>').join('')+'</div>',l=bkList();
+  const g=el('<div class="grp u2"><div class="row"><span>下へ払う</span></div>'+seg('down',['notifs','shade','apps','search','none'])+'<div class="row"><span>空いた所を2回押す<small>初期は「なし」</small></span></div>'+seg('dtap',['none','search','world','scene','torch','lock'])+'</div>');
+  const k=el('<div class="grp u2"><div class="row"><span>毎日の控え<small>配置を1日1つ、7日分。端末の中だけ</small></span></div><div class="seg"><button data-g="autoBk:'+(S.autoBk?0:1)+'" class="'+(S.autoBk?'on':'')+'">'+(S.autoBk?'取っている':'取っていない')+'</button>'+l.map((x,i)=>'<button data-bk="'+i+'">'+x.d.slice(5).replace('-','/')+' に戻す</button>').join('')+'</div></div>');
+  const old=[...b.querySelectorAll('.grp')].find(n=>n.textContent.includes('下へスワイプ'));if(old)old.style.display='none';const ref=$('[data-u]',b);const at=ref?ref.closest('.grp'):b.lastElementChild;b.insertBefore(g,at);b.insertBefore(k,at)}}
+$('#sbox').addEventListener('click',e=>{let b=e.target.closest('[data-g]');if(b){e.stopPropagation();const[k,v]=b.dataset.g.split(':');S[k]=k==='autoBk'?+v:v;save();vib(6);settings();return}b=e.target.closest('[data-bk]');if(b){e.stopPropagation();if(bkRestore(+b.dataset.bk)){$('#sheet').style.display='none';settings.open=0;undoOffer()}}},true);
+/* ウィジェットの枠：中身は変えない（変えられない）。後ろに素材の板を敷くだけ */
+{const h0=homeMenu;homeMenu=function(it,t){const a=h0(it,t);if(it.t==='w')a.splice(1,0,[it.fr?'枠を外す':'素材の枠を付ける',()=>{it.fr=it.fr?0:1;save();const n=ELS.get(uid(it));if(n)n._sig='';render()}]);return a}}
+{const w0=wHtml;wHtml=it=>w0(it).replace('class="wf"','class="wf'+(it.fr?' fr':'')+'"')}
+/* 置いた時、世界が小さく応える／歯車を回すとランプが順に点く／検索で見つけたアプリへ相棒が行く */
+{const e0=endDrag;endDrag=function(){const D=DRAG;e0();const n=D&&D.tk!=='rm'&&ELS.get(uid(D.it));if(n&&n.isConnected&&S.dropFx==='ripple'&&S.amb!=='off'){const r=n.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;FXE.E.ripple(x,y);FXE.tap(x,y+r.height*.2)}}}
+{const g=WD.base,t0=g.tap,d0=g.draw;g.tap=function(e,x,y){const av=this.av,r=t0.call(this,e,x,y);if(this.av>av+1)this.chain=1.6;return r};g.draw=function(e,dt){if(this.chain>0){this.chain-=dt;const i=Math.floor((1.6-this.chain)/.3)%5,P=this.P,c=this.LC[S.lamps[i]]||'#ffb24a',gg=e.g,G2=gg.createRadialGradient(P.lamp[0]+i*27,P.lamp[1],1,P.lamp[0]+i*27,P.lamp[1],26);G2.addColorStop(0,c);G2.addColorStop(1,'rgba(0,0,0,0)');gg.globalAlpha=.6;gg.fillStyle=G2;gg.beginPath();gg.arc(P.lamp[0]+i*27,P.lamp[1],26,0,TAU);gg.fill();gg.globalAlpha=1}d0.call(this,e,dt)}}
+$('#q input').addEventListener('keydown',e=>{if(e.key!=='Enter'||!S.pet||!drawDrawer.top)return;const n=ELS.get('a:'+drawDrawer.top.id);if(n){const r=n.getBoundingClientRect();setTimeout(()=>PET.go(r.left+r.width/2,r.top-18),500)}});
+Object.assign(window.FX,{doAct,bkList,bkDaily,bkRestore,worldSave,worldLoad,ACTS});

@@ -33,3 +33,13 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# ORBIT: signing keys (never commit)
+orbit_keys/
+*.pass
+
+# ORBIT: build outputs and caches
+**/base/dist/
+**/base/out/
+__pycache__/
+*.pyc

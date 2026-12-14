@@ -1,0 +1,81 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ORBIT の幕</title>
+<style>
+@font-face{font-family:'Jost';font-weight:200;src:url(/fonts/Jost-200.woff2) format('woff2')}@font-face{font-family:'Jost';font-weight:300;src:url(/fonts/Jost-300.woff2) format('woff2')}@font-face{font-family:'Jost';font-weight:400;src:url(/fonts/Jost-400.woff2) format('woff2')}
+:root{--ac:#E9A54B;--acr:233,165,75;--ink:#f2efe8;--sub:rgba(242,239,232,.6);--faint:rgba(242,239,232,.32);--line:rgba(242,239,232,.09);--fn:'Jost','Futura',sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}html,body{margin:0;height:100%;background:transparent;color:var(--ink);font:400 14px/1.5 'Noto Sans JP','Hiragino Sans',sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#bg{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .28s}
+#p{position:fixed;left:0;right:0;top:0;max-height:100%;display:flex;flex-direction:column;padding:calc(var(--st,28px) + 6px) 14px 0;background:linear-gradient(180deg,rgba(9,10,14,.985),rgba(12,12,16,.97));border-radius:0 0 30px 30px;box-shadow:0 1px 0 rgba(255,255,255,.07),0 30px 60px rgba(0,0,0,.7);transform:translateY(-102%);transition:transform .34s cubic-bezier(.2,.85,.25,1);will-change:transform}
+body.on #bg{opacity:1}body.on #p{transform:none}body.drag #p{transition:none}
+.hd{display:flex;align-items:flex-end;gap:12px;padding:0 6px 10px}.hd b{font:200 46px/1 var(--fn);letter-spacing:.01em}.hd span{flex:1;font-size:12.5px;color:var(--sub);padding-bottom:5px}.hd em{font:300 14px var(--fn);font-style:normal;padding-bottom:4px}
+.info{display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px;scrollbar-width:none}.info::-webkit-scrollbar{display:none}
+.ic{flex:none;min-width:120px;max-width:240px;padding:9px 13px;border-radius:16px;background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px var(--line)}.ic small{display:block;font-size:10.5px;color:var(--sub)}.ic b{display:block;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic.md{display:flex;align-items:center;gap:8px;min-width:220px}.ic.md>span{flex:1;min-width:0}.ic.md button{width:34px;height:34px;display:flex;align-items:center;justify-content:center}.ic.md svg{width:16px;height:16px}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:2px 2px 10px}
+.t{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 0}.t i{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#26262b,#131316 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 6px 14px rgba(0,0,0,.5);transition:box-shadow .2s,background .2s}
+.t svg{width:20px;height:20px}.t small{font-size:10.5px;color:var(--sub);white-space:nowrap}.t.on i{background:radial-gradient(circle at 50% 30%,rgba(var(--acr),.5),rgba(var(--acr),.18) 75%);box-shadow:inset 0 0 0 1.5px var(--ac),0 0 18px rgba(var(--acr),.35)}.t.on small{color:var(--ink)}
+.t.ext i{background:none;box-shadow:none;outline:1px dashed rgba(242,239,232,.28);outline-offset:-1px}.t:active i{transform:scale(.94)}
+body:not(.full) .tl .t:nth-child(n+5){display:none}body:not(.full) .sl{display:none}
+.sl{display:flex;align-items:center;gap:12px;padding:4px 8px 10px}.sl svg{width:18px;height:18px;color:var(--sub);flex:none}.sl input{flex:1;accent-color:var(--ac);height:28px}.sl small{font:300 12px var(--fn);width:2.4em;text-align:right;color:var(--sub)}.sl button{font-size:11.5px;color:var(--ac);min-height:36px;padding:0 6px}
+.nh{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 6px;font-size:11.5px;letter-spacing:.1em;color:var(--sub)}.nh button{font-size:12px;color:var(--ac);min-height:36px;padding:0 6px;letter-spacing:0}
+.ns{flex:1;min-height:0;overflow-y:auto;padding:0 2px 6px;overscroll-behavior:contain}
+.n{display:flex;gap:11px;align-items:flex-start;padding:10px 10px;border-radius:16px;background:rgba(255,255,255,.035);margin-bottom:6px;transition:transform .2s,opacity .2s}
+.n .av{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:#1c1c20;font-size:13px;color:var(--sub);overflow:hidden}.n .av img{width:100%;height:100%;object-fit:contain}
+.n .x{flex:1;min-width:0}.n .x small{display:flex;justify-content:space-between;font-size:10.5px;color:var(--sub)}.n .x b{display:block;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.n .x p{margin:1px 0 0;font-size:12.5px;color:rgba(242,239,232,.78);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.e{text-align:center;color:var(--faint);font-size:12.5px;padding:18px 0}.e button{display:block;margin:10px auto 0;color:var(--ac);min-height:40px}
+.ft{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 0}.ft button{font-size:11.5px;color:var(--sub);min-height:40px;padding:0 6px}
+.grab{height:26px;display:flex;align-items:center;justify-content:center;touch-action:none}.grab::after{content:'';width:44px;height:4px;border-radius:2px;background:rgba(242,239,232,.28)}
+body.land #p{left:auto;width:min(440px,60%);border-radius:0 0 0 30px}
+</style></head><body><div id="bg"></div><div id="p"><div class="hd"><b id="tm"></b><span id="dt"></span><em id="bt"></em></div><div class="info" id="info"></div><div class="tl" id="tl"></div>
+<div class="sl" id="slb"></div><div class="sl" id="slv"></div><div class="nh"><span id="nc">通知</span><button id="clr">全部消す</button></div><div class="ns" id="ns"></div><div class="ft"><button id="sys">端末の幕を開く</button><button id="more">切り替えを全部見る</button></div><div class="grab" id="grab"></div></div>
+<script>
+const N = window.ShadeNative, $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const J = (f, ...a) => { try { const r = N[f](...a); return typeof r === 'string' && /^[\[{]/.test(r) ? JSON.parse(r) : r } catch (e) { return null } };
+const IC = { torch: 'M9 3h6v4l-2 3v10a1 1 0 0 1-2 0V10L9 7z', dnd: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', ringer: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M4 4l16 16', rotate: 'M4 12a8 8 0 0 1 14-5l2 2M20 5v4h-4M20 12a8 8 0 0 1-14 5l-2-2M4 19v-4h4', wifi: 'M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01', bt: 'M7 7l10 10-5 4V3l5 4L7 17', data: 'M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4', airplane: 'M12 3c1 0 1.5 1 1.5 2v5l7 4v2l-7-2v4l2 1.5V21l-3.5-1L8.5 21v-1.5l2-1.5v-4l-7 2v-2l7-4V5c0-1 .5-2 1.5-2z', lock: 'M12 3v9M6.5 7a8 8 0 1 0 11 0', shot: 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', orbit: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M3 12c0-2 4-4 9-4s9 2 9 4-4 4-9 4-9-2-9-4z', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5', vol: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11', prev: 'M7 5v14M19 5l-9 7 9 7z', next: 'M17 5v14M5 5l9 7-9 7z', play: 'M8 5l11 7-11 7z', pause: 'M8 5v14M16 5v14' };
+const svg = k => '<svg viewBox="0 0 24 24"><path d="' + IC[k] + '"/></svg>';
+const NAME = { torch: 'ライト', dnd: 'おやすみ', ringer: 'マナー', rotate: '回転', wifi: 'Wi-Fi', bt: 'Bluetooth', data: 'データ', airplane: '機内', lock: '画面を消す', shot: 'スクショ', orbit: 'ORBIT 設定' };
+const EXT = { wifi: 'wifi', bt: 'bt', data: 'internet', airplane: 'airplane' };
+let CFG = { info: ['date', 'battery', 'alarm', 'event'], tiles: ['torch', 'dnd', 'ringer', 'rotate', 'wifi', 'bt', 'lock', 'orbit'] }, ST = {}, NS = [], IDS = {};
+function cfg() { try { const s = JSON.parse(localStorage.getItem('o9:s') || 'null'); if (s) { if (s.shade) CFG = { info: s.shade.info || CFG.info, tiles: (s.shade.tiles && s.shade.tiles.length ? s.shade.tiles : CFG.tiles) }; if (/^#[0-9a-f]{6}$/i.test(s.accent || '')) { const h = s.accent; document.documentElement.style.setProperty('--ac', h); document.documentElement.style.setProperty('--acr', [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',')) } IDS = s.idmap || {} } } catch (e) { } }
+const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') };
+const WD = ['日', '月', '火', '水', '木', '金', '土'];
+function draw() { ST = J('state') || {}; NS = (J('notifs') || []).sort((a, b) => b.t - a.t); const d = new Date(), b = ST.battery || {};
+ document.body.classList.toggle('land', !!ST.land);
+ $('#tm').textContent = hm(d); $('#dt').textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WD[d.getDay()] + '）'; $('#bt').textContent = b.level >= 0 ? b.level + '%' + (b.charging ? ' ⚡' : '') : '';
+ let h = ''; CFG.info.forEach(k => {
+  if (k === 'alarm' && ST.alarm) { const a = new Date(ST.alarm), today = a.toDateString() === d.toDateString(); h += '<div class="ic"><small>次のアラーム</small><b>' + (today ? '' : WD[a.getDay()] + ' ') + hm(a) + '</b></div>' }
+  if (k === 'event' && ST.events && ST.events[0]) { const e = ST.events[0], a = new Date(e.t); h += '<div class="ic"><small>次の予定 ' + (a.toDateString() === d.toDateString() ? '' : '明日 ') + hm(a) + '</small><b>' + esc(e.title || '予定') + '</b></div>' }
+  if (k === 'media' && ST.media && ST.media.on) h += '<div class="ic md"><span><small>' + esc(ST.media.artist || '再生中') + '</small><b>' + esc(ST.media.title || '') + '</b></span><button data-m="prev">' + svg('prev') + '</button><button data-m="toggle">' + svg(ST.media.playing ? 'pause' : 'play') + '</button><button data-m="next">' + svg('next') + '</button></div>';
+  if (k === 'battery' && b.level >= 0) h += '<div class="ic"><small>電池' + (b.charging ? ' ・ 充電中' : '') + '</small><b>' + b.level + '% ・ ' + (b.temp || 0).toFixed(0) + '℃</b></div>' });
+ $('#info').innerHTML = h; $('#info').style.display = h ? '' : 'none';
+ const on = { torch: ST.torch, dnd: ST.dnd, ringer: ST.ringer > 0, rotate: ST.rotate };
+ $('#tl').innerHTML = CFG.tiles.filter(k => NAME[k]).map(k => '<button class="t' + (on[k] ? ' on' : '') + (EXT[k] ? ' ext' : '') + '" data-t="' + k + '"><i>' + svg(k) + '</i><small>' + (k === 'ringer' ? ['音あり', 'バイブ', '消音'][ST.ringer || 0] : NAME[k]) + '</small></button>').join('');
+ $('#slb').innerHTML = svg('sun') + (ST.canWrite ? '<input type="range" min="1" max="100" value="' + Math.max(1, ST.bright || 50) + '" id="br" aria-label="明るさ"><small id="brv">' + (ST.bright || 0) + '</small>' : '<span style="flex:1;font-size:12px;color:var(--sub)">明るさ：許可すると、ここで変えられます</span><button id="brg">許可</button>');
+ $('#slv').innerHTML = svg('vol') + '<input type="range" min="0" max="100" value="' + (ST.volume || 0) + '" id="vl" aria-label="音量"><small id="vlv">' + (ST.volume || 0) + '</small>';
+ $('#nc').textContent = ST.notif ? '通知 ' + NS.length : '通知'; $('#clr').style.display = NS.some(n => n.clear) ? '' : 'none';
+ $('#ns').innerHTML = !ST.notif ? '<div class="e">通知へのアクセスを許可すると、ここに通知が並びます<button data-s="notif-access">許可する画面を開く</button></div>' : NS.length ? NS.map(n => '<div class="n" data-k="' + esc(n.key) + '" data-c="' + (n.clear ? 1 : 0) + '"><span class="av">' + esc((n.app || '?')[0]) + '</span><span class="x"><small><span>' + esc(n.app) + '</span><span>' + hm(n.t) + '</span></small><b>' + esc(n.title) + '</b><p>' + esc(n.text) + '</p></span></div>').join('') : '<div class="e">通知はありません</div>';
+ $('#more').textContent = document.body.classList.contains('full') ? '切り替えをたたむ' : '切り替えを全部見る' }
+let openT = 0;
+window.SHADE = { open(side, st) { if (st) document.documentElement.style.setProperty('--st', st + 'px'); cfg(); document.body.classList.toggle('full', side === 'right'); draw(); requestAnimationFrame(() => document.body.classList.add('on')); clearInterval(openT); openT = setInterval(draw, 5000) }, closed() { document.body.classList.remove('on'); clearInterval(openT) }, refresh() { draw() } };
+const close = () => { document.body.classList.remove('on'); clearInterval(openT); setTimeout(() => N.close(), 200) };
+$('#bg').onclick = close;
+document.addEventListener('click', e => { const t = e.target.closest('[data-t],[data-m],[data-s],.n,#clr,#sys,#more,#brg'); if (!t) return;
+ if (t.id === 'clr') { N.notifClear(); setTimeout(draw, 300); return } if (t.id === 'sys') { N.global('notifications'); return } if (t.id === 'more') { document.body.classList.toggle('full'); draw(); return } if (t.id === 'brg') { N.settings('write-settings'); return }
+ if (t.dataset.s) { N.settings(t.dataset.s); return } if (t.dataset.m) { N.media(t.dataset.m); setTimeout(draw, 400); return }
+ if (t.classList.contains('n')) { N.notifOpen(t.dataset.k); return }
+ const k = t.dataset.t; N.vibrate(8);
+ if (EXT[k]) { N.settings(EXT[k]); return } if (k === 'torch') N.torch(!ST.torch); else if (k === 'dnd') { if (!N.dnd(!ST.dnd)) { N.settings('dnd'); return } } else if (k === 'ringer') N.ringer(((ST.ringer || 0) + 1) % 3); else if (k === 'rotate') { if (!N.rotate(!ST.rotate)) { N.settings('write-settings'); return } } else if (k === 'lock') { N.global('lock'); return } else if (k === 'shot') { N.global('shot'); return } else if (k === 'orbit') { N.orbit('settings'); return }
+ setTimeout(draw, 120) });
+document.addEventListener('input', e => { if (e.target.id === 'br') { N.bright(+e.target.value); $('#brv').textContent = e.target.value } if (e.target.id === 'vl') { N.volume(+e.target.value); $('#vlv').textContent = e.target.value } });
+/* 通知を横へ払うと消す。取っ手・幕を上へ払うと閉じる。下へ引くと切り替えを全部出す */
+let g = null; const P = $('#p');
+document.addEventListener('pointerdown', e => { if (e.target.closest('input')) return; const n = e.target.closest('.n'); g = { x: e.clientX, y: e.clientY, n, grab: !!e.target.closest('#grab,.hd,.nh,.ft'), mode: null } }, true);
+document.addEventListener('pointermove', e => { if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y;
+ if (!g.mode) { if (g.n && g.n.dataset.c === '1' && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) g.mode = 'sw'; else if (dy < -14 && Math.abs(dy) > Math.abs(dx) && (g.grab || $('#ns').scrollTop <= 0 && !e.target.closest('.ns') || g.grab)) { g.mode = 'up'; document.body.classList.add('drag') } else if (dy > 30 && g.grab && !document.body.classList.contains('full')) { g.mode = 'x'; document.body.classList.add('full'); draw() } }
+ if (g.mode === 'sw') { g.n.style.transition = 'none'; g.n.style.transform = 'translateX(' + dx + 'px)'; g.n.style.opacity = Math.max(.2, 1 - Math.abs(dx) / 260) }
+ if (g.mode === 'up') P.style.transform = 'translateY(' + Math.min(0, dy) + 'px)' }, true);
+document.addEventListener('pointerup', e => { if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y, G = g; g = null; document.body.classList.remove('drag');
+ if (G.mode === 'sw') { G.n.style.transition = ''; if (Math.abs(dx) > 110) { G.n.style.transform = 'translateX(' + (dx > 0 ? 500 : -500) + 'px)'; G.n.style.opacity = 0; N.notifDismiss(G.n.dataset.k); setTimeout(draw, 260) } else { G.n.style.transform = ''; G.n.style.opacity = '' } e.stopPropagation() }
+ if (G.mode === 'up') { P.style.transform = ''; if (dy < -70) close() } }, true);
+if (!N) { window.ShadeNative = { state: () => '{}', notifs: () => '[]', close() { } }; }
+</script></body></html>

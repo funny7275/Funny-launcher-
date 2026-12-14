@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ORBIT 9：ホームアプリ（ランチャー）。__PKG__ と __LABEL__ はビルドの時に埋める（検証用と配布用で別の名前） -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="__PKG__" android:versionCode="__VCODE__" android:versionName="__VNAME__">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+
+    <!-- アンインストールの確認画面を出す（Android 9 以降は宣言が要る） -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- 押した時の手ごたえ -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 上から引いた時に端末の通知の幕を開く（任意の動作） -->
+    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+    <!-- 使用状況（使っていた時間）。ユーザーが設定画面で許可した時だけ働く -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <!-- ほかのアプリを一覧にする（ランチャーとして必須） -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- 時計の「次の予定」に本物の予定を出す（ユーザーが許可した時だけ） -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- Wi‑Fi につながっているかだけを見る（名前は読まない）。自動切り替えの合図 -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 本人が選んだ時だけ、ORBIT の背景を Android の壁紙にも使う（最近のアプリの画面で背景がそろう） -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- 連絡先を検索に出す時だけ使う（使う時に ORBIT から頼む） -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- 明るさ・画面の回転を ORBIT の操作盤から変える（ユーザーが設定画面で許可した時だけ） -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!-- おやすみ・マナーの切り替え -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <queries>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
+    </queries>
+
+    <application
+        android:label="__LABEL__"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:hardwareAccelerated="true"
+        android:largeHeap="true"
+        android:supportsRtl="false"
+        android:theme="@style/OrbitTheme"
+        android:debuggable="__DEBUGGABLE__">
+
+        <!-- ホーム：ACTION_MAIN + CATEGORY_HOME + CATEGORY_DEFAULT。ホームボタンで開く・端末の「ホームアプリ」に出る -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:clearTaskOnLaunch="true"
+            android:stateNotNeeded="true"
+            android:resumeWhilePausing="true"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:screenOrientation="unspecified"
+            android:windowSoftInputMode="adjustNothing"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|fontScale|mcc|mnc">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- ORBIT Studio：すべての設定を扱う別の入口（アプリ一覧に出る）。ホームとは別の作業として開く -->
+        <activity
+            android:name=".StudioActivity"
+            android:exported="true"
+            android:label="ORBIT Studio"
+            android:icon="@mipmap/ic_studio"
+            android:roundIcon="@mipmap/ic_studio"
+            android:launchMode="singleTask"
+            android:taskAffinity="orbit.studio"
+            android:windowSoftInputMode="adjustNothing"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|fontScale">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 通知へのアクセス：ユーザーが設定で許可した時だけ働く -->
+        <service
+            android:name=".NotifService"
+            android:exported="true"
+            android:label="__LABEL__ の SIGNAL"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- ORBIT の幕：画面の上端から引いた時に、端末の通知の幕の代わりに ORBIT の幕を出す。画面を消す・最近のアプリも。
+             ユーザーが Android の「ユーザー補助」で入れた時だけ働く。画面の中身は読まない（canRetrieveWindowContent=false） -->
+        <service
+            android:name=".ShadeService"
+            android:exported="true"
+            android:label="__LABEL__ の幕"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/shade" />
+        </service>
+    </application>
+</manifest>
