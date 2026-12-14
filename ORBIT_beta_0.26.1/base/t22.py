@@ -61,7 +61,8 @@ with sync_playwright() as p:
     g.add_init_script("window.OrbitNative={apps:()=>%r,vibrate(){},battery:()=>'{}',state:()=>'{}',showWallpaper(){},animScale:()=>0,notifGranted:()=>false,iconPacks:()=>JSON.stringify([{pkg:'pk.a',label:'パックA'},{pkg:'pk.b',label:'パックB'}]),packDrawables:(pk)=>JSON.stringify(['camera','clock','music_alt','weather','youtube','youtube_red']),packMissing:(pk,ids)=>JSON.stringify(JSON.parse(ids).filter(i=>/music|line/.test(i)))};localStorage.setItem('ob:s',JSON.stringify({onb:1,obv:9,permAskV:10,ipack:'pk.a'}))"%json.dumps(apps))
     q=g.new_page(); q.on('pageerror',lambda e: errs2.append(str(e.stack or e)[:400])); q.goto('http://127.0.0.1:8765/orbit_apk.html'); q.wait_for_timeout(1500); F=q.evaluate
     F("document.querySelector('#onb')&&(document.querySelector('#onb').style.display='none')")
-    yt="BY['YouTube']"; url=lambda: F("(()=>{drawDrawer();const n=document.querySelector('#dg .da[data-id=\"YouTube\"] img');return n?n.getAttribute('src'):''})()")
+    # 0.27：閉じた一覧の作り直しは u31 で後回し（手が空いた時）。読む前に ddFlush() で済ませる（以前は手が空くのを待てた時だけ通っていた）
+    yt="BY['YouTube']"; url=lambda: F("(()=>{drawDrawer();ddFlush();const n=document.querySelector('#dg .da[data-id=\"YouTube\"] img');return n?n.getAttribute('src'):''})()")
     ok('アプリ版：いつもは全体のパック', 'pk=pk.a' in url(), url())
     F("FX.icxEdit(%s)"%yt); q.wait_for_timeout(300); F("document.querySelector('#icx [data-f=src][data-v=orig]').click()"); q.wait_for_timeout(100)
     ok('元の絵：このアプリだけパックを使わない', 'pk=' not in url() and 'id=' in url(), url())
@@ -74,7 +75,7 @@ with sync_playwright() as p:
     ok('選ぶ → その絵になる', url()=='/icon/?pk=pk.b&dr=youtube_red', url())
     q.fill('#icx .icq','cam'); q.wait_for_timeout(450); ok('名前で探す', F("[...document.querySelectorAll('#icx .icg [data-dr]')].map(b=>b.dataset.dr)")==['camera'])
     q.screenshot(path=O+'I_pack.png'); F("document.querySelector('#icx [data-x=close]').click()")
-    F("OB.S.ipack='pk.b';save();FX.icxRefresh()"); ok('全体のパックを変えても、個別に選んだ絵はそのまま', url()=='/icon/?pk=pk.b&dr=youtube_red' and 'pk=pk.b' in F("document.querySelector('#dg .da[data-id=\"カメラ\"] img').getAttribute('src')"))
+    F("OB.S.ipack='pk.b';save();FX.icxRefresh();ddFlush()"); ok('全体のパックを変えても、個別に選んだ絵はそのまま', url()=='/icon/?pk=pk.b&dr=youtube_red' and 'pk=pk.b' in F("document.querySelector('#dg .da[data-id=\"カメラ\"] img').getAttribute('src')"))
     F("(()=>{const p=OB.S.pages[0],i=p.findIndex(x=>!x);p[i]={t:'f',fid:778,name:'F',apps:['YouTube','LINE']};save();render()})()"); q.wait_for_timeout(200)
     ok('フォルダの小さい絵も同じ', 'dr=youtube_red' in F("[...OB.ELS.values()].find(n=>n._it.fid===778).querySelector('.ic i').getAttribute('style')"))
     miss=F("FX.icxMissing().map(a=>a.name)"); ok('パックに絵が無いアプリを確かめる', sorted(miss)==sorted(['LINE','ミュージック']), miss)
