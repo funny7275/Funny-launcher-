@@ -11,7 +11,7 @@ open(H+'/dist/orbit_apk.html','w',encoding='utf-8').write(s.replace('<!--FONTS--
 print('built',len(s))
 
 # ORBIT Studio（別の入口）。時計の字の見本のため clockfonts を同梱。プレビューはホームを ?preview=1 で埋め込む
-st=open(H+'/studio.html',encoding='utf-8').read().replace('/*CKF*/',open(H+'/clockfonts.js',encoding='utf-8').read()).replace('</style></head>','</style><link rel="stylesheet" href="ckf/all.css" media="print" onload="this.media=\'all\'"></head>')
+st=open(H+'/studio.html',encoding='utf-8').read().replace('/*DS*/',open(H+'/ds.css',encoding='utf-8').read()).replace('/*SCSS*/',open(H+'/studio.css',encoding='utf-8').read()).replace('/*ST2*/',open(H+'/studio2.js',encoding='utf-8').read()).replace('/*CKF*/',open(H+'/clockfonts.js',encoding='utf-8').read()).replace('</style></head>','</style><link rel="stylesheet" href="ckf/all.css" media="print" onload="this.media=\'all\'"></head>')
 # 0.26：Studio も時計の字（約0.4MB）を中に入れず、画面が出た後に読む（字の見本は読み終わった時に揃う）
 CSP2=CSP.replace("frame-src 'none'","frame-src 'self'")
 open(H+'/dist/studio.html','w',encoding='utf-8').write(st.replace('/*PVURL*/','orbit.html?preview=1').replace('<!--FONTS-->',FL))
