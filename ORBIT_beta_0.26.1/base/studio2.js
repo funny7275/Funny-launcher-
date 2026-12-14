@@ -139,5 +139,21 @@ function stGo(){let g=null;try{g=localStorage.getItem('ob:stgo');if(g)localStora
 {const o0=window.ORBIT_N.on;window.ORBIT_N.on=function(t,j){o0.call(this,t,j);if(t==='resume')stGo()}}
 addEventListener('storage',e=>{if(e.key==='ob:stgo'&&e.newValue)stGo()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)stGo()});
+/* ── 0.28 の新しい機能：この時間によく使うアプリ（初期は切）── */
+KEYX.add('useH');FTDEF.sugg=FTDEF.sugg==null?0:FTDEF.sugg;
+{const c=catOf('drawer'),i=c.items.findIndex(it=>it.k==='ft.recent');const it={k:'ft.sugg',t:'sw',l:'この時間によく使うアプリを上に',d:'平日と休日、3時間ごとに、よく開くアプリを覚えて「いま よく使う」に並べます。記録は端末の中だけ。2回以上開いたアプリが2つ以上ある時だけ出ます',kw:'おすすめ 予測 提案 時間帯 サジェスト'};c.items.splice(i+1,0,it);
+ /* 後ろの項目の番号がずれるので、ITK と IDX を作り直す */
+ ITK.clear();CATS.forEach(cc=>cc.items.forEach((x,j)=>{if(x.k&&x.t!=='note'&&!ITK.has(x.k))ITK.set(x.k,{c:cc,i:j,it:x})}));
+ IDX.length=0;CATS.forEach(cc=>cc.items.forEach((x,j)=>{if(x.t==='note'||(x.apk&&!IS_APK))return;IDX.push({c:cc,i:j,l:x.l,s:(x.l+' '+(typeof x.d==='string'?x.d:'')+' '+(x.kw||'')+' '+cc.n).toLowerCase()})}));FEATS.forEach(([g,l])=>l.forEach(([p,n])=>IDX.push({p,l:n,s:(n+' '+g+' 機能').toLowerCase()})))}
+{const g=FEATS.find(x=>x[1].some(y=>y[0]==='ft.recent'))||FEATS[0];if(!g[1].some(x=>x[0]==='ft.sugg'))g[1].push(['ft.sugg','この時間によく使うアプリ'])}
+{const c0=RUN.clearUse;RUN.clearUse=()=>ask('使った記録を消しますか？','よく使う順・最近使った・この時間によく使うアプリが最初からになります。',[['消す','w',()=>commitNow(o=>{o.use={};o.useH={}})&&toast('消しました')],['やめる','q']])}
+/* ── 前と後を比べる：プレビューを押している間だけ「適用前」を映す ── */
+{let t=0,on=false,eat=false;const ph=$('#phone');
+ const show=s=>{if(PVREADY)try{$('#pv').contentWindow.postMessage({t:'draft',s},'*')}catch(_){}};
+ ph.addEventListener('pointerdown',e=>{if($('#app').classList.contains('big')&&false)return;clearTimeout(t);t=setTimeout(()=>{if(!diff(BASE,D).length)return;on=true;eat=true;vib(10);show(BASE);$('#app').classList.add('cmp');$('#stinfo').dataset.cmp='1'},260)});
+ const up=()=>{clearTimeout(t);if(!on)return;on=false;show(D);$('#app').classList.remove('cmp');delete $('#stinfo').dataset.cmp};
+ ['pointerup','pointercancel','pointerleave'].forEach(k=>ph.addEventListener(k,up));
+ document.addEventListener('click',e=>{if(eat&&e.target.closest('#phone')){eat=false;e.stopPropagation();e.preventDefault()}},true)}
+{const b0=bar;bar=function(){b0();const n=diff(BASE,D).length;if(n)$('#stinfo').insertAdjacentHTML('beforeend','<br><span class="cmph">押し続けると 適用前</span>')}}
 Object.assign(window.STUDIO,{undo,get UNDO(){return UNDO},stGo,NGRP,get FX(){return FX}});
 if(!stGo())draw();

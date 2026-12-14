@@ -125,3 +125,7 @@ table.pt2{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}tabl
 #tst.mk{padding:9px;border-radius:50%;line-height:0}#tst.mk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;animation:mkDraw .32s var(--e-out)}@keyframes mkDraw{from{stroke-dashoffset:24}}
 /* 動きを減らす */
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* 前と後を比べる */
+#app.cmp #phone{box-shadow:0 0 0 2px var(--ac),0 24px 50px -16px rgba(0,0,0,.8)}
+#app.cmp #stinfo::before{content:'適用前';display:block;width:max-content;margin-bottom:6px;padding:3px 10px;border-radius:var(--r-pill);background:var(--ac);color:var(--aci);font-size:11.5px;font-weight:600}
+.cmph{color:var(--dim);font-size:11px}
