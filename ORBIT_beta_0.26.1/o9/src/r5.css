@@ -1,0 +1,26 @@
+/* 総合進化 2：星系・宇宙マップ・壁紙・ドック */
+#wall{position:absolute;inset:0;pointer-events:none;z-index:0}#wall i{position:absolute;inset:-30px;background-size:cover;background-position:center}#wall .dim{inset:0;background:#000;opacity:0;transition:opacity .3s}
+#app.has-wall{background:#000}#app.has-wall>#stage{z-index:1}
+#app.has-wall .names .pl .nm,#app.has-wall #face{text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.pl{opacity:var(--pop,1)}.pl .nm{font-size:calc(10px * var(--pnz,1))}
+#sysdots{position:absolute;left:50%;transform:translateX(-50%);top:778px;height:28px;padding:0 10px;display:flex;align-items:center;gap:7px;z-index:6;border-radius:14px}
+#sysdots i{width:6px;height:6px;border-radius:3px;background:rgba(242,239,232,.28);transition:width .3s,background .3s}#sysdots i.on{width:18px;background:var(--ac)}
+.has-dock #sysdots{top:auto;bottom:calc(30px + var(--dkh,68px) + 6px)}
+#smap{position:absolute;inset:0;z-index:60;background:radial-gradient(120% 70% at 50% 40%,rgba(14,16,28,.92),rgba(0,0,0,.97));display:flex;flex-direction:column;padding:max(48px,env(safe-area-inset-top)) 18px 24px}
+.sm-hd b{display:block;font-size:24px;font-weight:500}.sm-hd small{display:block;margin-top:4px;font-size:12px;color:var(--sub)}
+.sm-g{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start;margin:20px 0 14px}
+.sm-s{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border-radius:22px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px var(--line);min-width:0}
+.sm-s svg{width:100%;max-width:130px;aspect-ratio:1}.sm-s b{font-size:14px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sm-s small{font-size:11px;color:var(--sub)}
+.sm-s.on{box-shadow:inset 0 0 0 1.5px var(--ac),0 0 30px rgba(var(--acr),.15)}
+.sm-s.add span{width:100%;max-width:130px;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line2);display:flex;align-items:center;justify-content:center}.sm-s.add svg{width:28px;height:28px;fill:none;stroke:var(--sub);stroke-width:1.6}
+.sm-x{align-self:center;min-width:160px}
+.wp-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.wp{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--sub);cursor:pointer}.wp i{width:100%;aspect-ratio:3/4;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line2);display:flex;align-items:center;justify-content:center}
+.wp i svg{width:22px;height:22px;fill:none;stroke:var(--sub);stroke-width:1.6}.wp.on{color:var(--ink)}.wp.on i{box-shadow:inset 0 0 0 2px var(--ac)}
+.wp-r{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13px}.wp-r span{width:4em;color:var(--sub)}.wp-r input{flex:1;accent-color:var(--ac)}
+.wp-n{font-size:12px;color:var(--sub);margin:12px 0 0}
+#dock{position:absolute;left:14px;right:14px;z-index:5;border-radius:26px;display:flex;align-items:center;justify-content:space-evenly;padding:0 8px;background:rgba(18,18,21,var(--dbg));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.08)}
+#dock .stone{position:relative;width:var(--dsz);height:var(--dsz)}#dock .udot{position:absolute;right:2px;top:2px;width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 2px #000}
+.dk-e{font-size:12px;color:var(--sub);padding:0 10px;text-align:center}
+.dk-sel{display:flex;flex-wrap:wrap;gap:8px}.dk-sel .lb.on{box-shadow:inset 0 0 0 1.5px var(--ac)}
+.hs-list{margin-top:12px}.row4{display:flex;align-items:center;gap:8px;min-height:58px;border-bottom:1px solid var(--line)}.row4>span{flex:1;min-width:0}.row4 b{display:block;font-size:14px;font-weight:500}.row4 small{display:block;font-size:11px;color:var(--sub)}

@@ -1,0 +1,70 @@
+/* 総合進化 9：研究室の推し */
+/* 質感 */
+.mat-obs .stone{background:radial-gradient(120% 80% at 50% -10%,#1d1d22 0%,#0b0b0d 55%,#050506 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.8),0 8px 16px rgba(0,0,0,.6)}
+.mat-mill .stone{background:radial-gradient(circle,transparent 0 28%,rgba(0,0,0,.35) 75%),repeating-conic-gradient(from 0deg,#1d1d21 0deg .6deg,#26262b .6deg 1.1deg,#1a1a1e 1.1deg 1.7deg),#1c1c20;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 16px rgba(0,0,0,.6)}
+.mat-pipe .stone{background:#08080a;box-shadow:inset 0 0 0 1px rgba(var(--acr),.18)}
+.mat-pipe #core::before{content:'';position:absolute;inset:-1px;border-radius:50%;background:conic-gradient(transparent 0 70%,rgba(var(--acr),.85) 82%,rgba(255,240,215,.95) 84%,transparent 86%);-webkit-mask:radial-gradient(circle,transparent calc(50% - 2px),#000 calc(50% - 1.5px));mask:radial-gradient(circle,transparent calc(50% - 2px),#000 calc(50% - 1.5px));animation:pipe 2.6s cubic-bezier(.45,.05,.3,1) infinite;pointer-events:none}
+@keyframes pipe{to{transform:rotate(360deg)}}
+[data-motion="off"].mat-pipe #core::before{animation:none}
+/* 時計の飾り */
+#face .ck .ck-sp{position:absolute;left:0;width:100%;top:86%;height:.32em;overflow:visible;pointer-events:none}
+.ck-sp .arc{fill:none;stroke:rgba(242,239,232,.14);stroke-width:1;vector-effect:non-scaling-stroke}.ck-sp .sec{fill:var(--ac);filter:drop-shadow(0 0 4px var(--ac))}
+#face .ck .ck-ec{display:inline-block;position:relative;width:.42em;height:.42em;margin-left:.12em;vertical-align:.08em;border-radius:50%;overflow:hidden}
+.ck-ec .lt{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f6ead4,#d9c4a0 70%,#a88c62)}.ck-ec .mn{position:absolute;inset:0;border-radius:50%;background:#050506;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+#face .ck .ck-au{position:absolute;left:-12%;right:-12%;top:-10%;bottom:-25%;z-index:-1;border-radius:50%;background:radial-gradient(40% 50% at 30% 60%,var(--a1),transparent 70%),radial-gradient(40% 50% at 70% 40%,var(--a2),transparent 70%);filter:blur(28px);opacity:.55;animation:au 14s ease-in-out infinite alternate;pointer-events:none}
+@keyframes au{0%{transform:translateX(-4%) skewX(-6deg)}100%{transform:translateX(4%) skewX(6deg)}}
+#face.tk-warp .dg{overflow:visible}
+/* CONTROL：星座 */
+.cs-ln{position:absolute;left:0;top:0;width:390px;height:844px;pointer-events:none}.cs-ln line{stroke:rgba(var(--acr),.45);stroke-width:1}
+.cs-st{position:absolute!important;width:60px;height:56px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cs-st i{width:10px;height:10px;border-radius:50%;background:#3a3a40;box-shadow:0 0 0 4px rgba(242,239,232,.04);transition:all .3s}.cs-st i.dash{background:none;border:1px dashed rgba(242,239,232,.35)}
+.cs-st.on i{width:16px;height:16px;background:#fff6e8;box-shadow:0 0 14px 4px rgba(var(--acr),.7),0 0 0 6px rgba(var(--acr),.12)}
+.cs-st small{font-size:10.5px;color:var(--sub);white-space:nowrap}.cs-st.on small{color:var(--ink)}
+.cs-br{position:absolute!important;left:30px;width:330px;top:680px;height:70px}.cs-br svg{position:absolute;left:0;top:0;width:330px;height:60px;overflow:visible}
+.cs-br .trk{fill:none;stroke:rgba(242,239,232,.12);stroke-width:2}.cs-br .fil{fill:none;stroke:var(--ac);stroke-width:2;stroke-linecap:round}
+.cs-br .kn{position:absolute;width:28px;height:28px;box-shadow:0 0 0 1.5px var(--ac),0 4px 10px rgba(0,0,0,.6)}.cs-br b{position:absolute;left:0;right:0;top:44px;text-align:center;font:300 12px var(--fn);color:var(--sub)}
+/* CONTROL：炉心 */
+.rc-rg{position:absolute;left:0;top:0;width:390px;height:844px;pointer-events:none}.rc-rg circle{fill:none;stroke:rgba(242,239,232,.1)}.rc-rg .in{stroke-dasharray:2 6}
+.rc-core{position:absolute!important;left:120px;top:255px;width:150px;height:150px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(var(--acr),calc(.12 + var(--q) * .3)),#0b0b0d 70%);box-shadow:inset 0 0 0 1px rgba(var(--acr),.35),0 0 calc(10px + var(--q) * 40px) rgba(var(--acr),calc(var(--q) * .35));touch-action:none}
+.rc-core b{font:200 46px/1 var(--fn)}.rc-core small{font-size:11px;color:var(--sub);margin-top:4px}.rc-core i{position:absolute;inset:-6px;border-radius:50%;box-shadow:0 0 0 1px rgba(var(--acr),.4);opacity:0}
+.rc-core.hot i{animation:rcp 2.2s ease-out infinite}@keyframes rcp{0%{transform:scale(.95);opacity:.8}100%{transform:scale(1.35);opacity:0}}
+[data-motion="off"] .rc-core.hot i{animation:none}
+.rc-t{position:absolute!important;width:56px;height:76px;display:flex;flex-direction:column;align-items:center;gap:4px}.rc-t .stone{position:relative;width:48px;height:48px}.rc-t .stone svg{width:18px;height:18px}.rc-t .stone.dash{background:none;box-shadow:none;outline:1px dashed rgba(242,239,232,.3)}
+.rc-t.on .stone{box-shadow:0 0 0 1.5px var(--ac),0 0 16px rgba(var(--acr),.35)}.rc-t small{font-size:10px;color:var(--sub);white-space:nowrap}
+/* SIGNAL：満ち欠け */
+.ph-g{position:absolute!important;left:16px;right:16px;top:110px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px}
+.ph-a{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}.ph-a small{font-size:10.5px;color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ph-a em{position:absolute;right:8px;top:-2px;font:500 11px var(--fn);font-style:normal;color:var(--ac)}
+.ph-m{position:relative;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#121215;box-shadow:inset 0 0 0 1px var(--line2);overflow:hidden}
+.ph-m::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3dc,var(--ac) 60%,#8a5a1e);clip-path:inset(0 0 0 calc((1 - var(--f)) * 100%));opacity:calc(.25 + var(--f) * .6)}
+.ph-m svg{position:relative;width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.6;mix-blend-mode:difference}
+.ph-a.on .ph-m{box-shadow:inset 0 0 0 1.5px var(--ac),0 0 16px rgba(var(--acr),.3)}
+.ph-l{left:12px;right:12px;top:380px;bottom:96px}
+/* SIGNAL：便 */
+.po-hd{position:absolute!important;left:24px;right:24px;top:104px}.po-hd small{display:block;font-size:11px;letter-spacing:.14em;color:var(--sub)}.po-hd b{display:block;font:200 64px/1.05 var(--fn);color:var(--ac)}.po-hd span{display:block;font-size:12.5px;color:var(--sub);margin-top:4px}
+.po-tl{position:absolute!important;left:28px;right:28px;top:230px;height:34px;border-top:1px solid var(--line2)}.po-tl small{position:absolute;top:8px;transform:translateX(-50%);font:400 10px var(--fn);color:var(--faint)}
+.po-tl i{position:absolute;top:-6px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#000;box-shadow:inset 0 0 0 1.5px var(--sub)}.po-tl i.nx{box-shadow:inset 0 0 0 1.5px var(--ac);background:rgba(var(--acr),.3)}.po-tl b{position:absolute;top:-10px;width:1px;height:20px;background:var(--ink)}
+.po-ac{position:absolute!important;left:16px;right:16px;top:276px;display:flex;gap:8px}.po-ac .lb{flex:1;min-height:46px;font-size:13px}.po-ac .lb.on{box-shadow:inset 0 0 0 1.5px var(--ac)}
+.po-l{left:12px;right:12px;top:340px;bottom:96px}.po-held{opacity:.55}.po-held .stone{position:relative;width:40px;height:40px;flex:none;border:1px dashed var(--line2);background:none}
+.dg-h{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.dg-h button{min-height:44px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line2);font:400 14px var(--fn)}.dg-h button.on{background:rgba(var(--acr),.2);box-shadow:inset 0 0 0 1.5px var(--ac)}
+/* SIGNAL：流星 */
+.mt-sky{position:absolute!important;left:0;right:0;top:96px;height:250px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#0b0e1c,#000 70%)}
+.mt{position:absolute;left:0;top:0;width:90px;height:1.5px;border-radius:1px;background:linear-gradient(90deg,transparent,rgba(255,246,228,.9));transform-origin:100% 50%;animation:mtf 3.2s cubic-bezier(.4,0,.8,.6) var(--d) infinite;opacity:0}
+@keyframes mtf{0%{transform:translate(var(--sx),-30px) rotate(-35deg) scaleX(.4);opacity:0}15%{opacity:1}70%{transform:translate(calc(var(--x) + 22px),196px) rotate(-35deg) scaleX(1);opacity:1}80%,100%{transform:translate(calc(var(--x) + 22px),200px) rotate(-35deg) scaleX(0);opacity:0}}
+[data-motion="off"] .mt{animation:none;opacity:0}
+.mt-p{position:absolute;top:190px;width:44px;height:44px}.mt-p svg{width:18px;height:18px}.mt-p .bd{position:absolute;right:-4px;top:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--ac);color:#140d03;font:600 11px/18px var(--fn);text-align:center}
+.mt-l{left:12px;right:12px;top:360px;bottom:96px}
+/* ウィジェットの地：浮遊体・窓 */
+[data-wdbg="float"] .wg:not(.apk){background:transparent;box-shadow:none}
+[data-wdbg="float"] .wg:not(.apk)::before{content:'';position:absolute;left:-10%;right:-10%;top:58%;height:60%;border-radius:50%;border-top:1px solid rgba(242,239,232,.1);pointer-events:none}
+[data-wdbg="window"] .wg:not(.apk){background:#060607;box-shadow:inset 0 3px 8px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(0,0,0,.6)}
+/* 切り替えの形：軌道の惑星 */
+.sw-orbit .ap-sw{background:#101012;box-shadow:inset 0 0 0 1px rgba(242,239,232,.1)}
+.sw-orbit .ap-sw::before{content:'';position:absolute;left:14px;right:14px;top:50%;height:0;border-top:1px dashed rgba(242,239,232,.18)}
+.sw-orbit .ap-sw i{background:radial-gradient(circle at 40% 30%,#3a3a40,#1a1a1d);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 8px rgba(0,0,0,.6)}
+.sw-orbit .ap-sw.on{background:#101012;box-shadow:inset 0 0 0 1px rgba(var(--acr),.5)}.sw-orbit .ap-sw.on i{background:radial-gradient(circle at 40% 30%,#ffcf8f,var(--ac) 60%,#a06a22);box-shadow:0 0 10px rgba(var(--acr),.6)}
+/* B6 衝撃波・B8 点火 */
+.b6{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);pointer-events:none}
+.lb.dan.b8{background:linear-gradient(90deg,rgba(255,120,90,.45) calc(var(--hd,0) * 100%),rgba(242,241,236,.06) calc(var(--hd,0) * 100%))}.lb.dan.b8.lit{box-shadow:inset 0 0 0 1.5px #ff7a59,0 0 18px rgba(255,122,89,.5)}
+/* E1 起動・E6 時間帯の空 */
+.e1{position:absolute;z-index:96;pointer-events:none}.e1 i{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:1px solid rgba(var(--acr),.8);opacity:0}
+#todsky{position:absolute;inset:0;pointer-events:none;z-index:0}

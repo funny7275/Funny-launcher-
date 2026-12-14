@@ -1,0 +1,106 @@
+from playwright.sync_api import sync_playwright
+import json
+O='/home/claude/base/out/'; R=[]
+def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:240])
+with sync_playwright() as p:
+    b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2)
+    ctx.add_init_script("localStorage.setItem('ob:obv','9')")
+    import base64
+    PNGB=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+    ctx.route('**/mart/**',lambda r: r.fulfill(body=PNGB,content_type='image/png'))
+    h=ctx.new_page(); errs=[]; h.on('pageerror',lambda e: errs.append(str(e.stack or e)[:400])); h.goto('http://127.0.0.1:8765/orbit.html'); h.wait_for_timeout(1200); E=h.evaluate
+    E("document.querySelector('#onb')&&(document.querySelector('#onb').style.display='none')")
+    F="OB.S.pages.flat().find(x=>x&&x.fid===901)"
+    def da(i): return E("(()=>{const r=document.querySelectorAll('#fg .da')[%d].getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"%i)
+    def mk(apps,extra=''):
+        E("(()=>{OB.S.pages.forEach(p=>p.forEach((x,i)=>{if(x&&x.fid===901)p[i]=null}));const p=OB.S.pages[0],i=p.findIndex(x=>!x);p[i]=Object.assign({t:'f',fid:901,name:'ゲーム',apps:%s}%s);save();render()})()"%(json.dumps(apps),extra))
+    homeIds=lambda: E("OB.S.pages.flat().filter(x=>x&&x.t==='a').map(x=>x.id)")
+    # ---------- フォルダの中で選ぶ ----------
+    E("OB.S.pages=OB.S.pages.map(p=>p.map(x=>x&&x.t==='a'&&['LINE','マップ','YouTube'].includes(x.id)?null:x));save();render()")
+    mk(['LINE','マップ','YouTube','設定','時計']); E("openFolder(%s)"%F); h.wait_for_timeout(600)
+    ok('フォルダの右上に「選ぶ」', E("!!document.querySelector('#fselb')"))
+    E("document.querySelector('#fselb').click()"); h.wait_for_timeout(150)
+    for i in [0,2]: h.mouse.click(*da(i)); h.wait_for_timeout(120)
+    ok('押して選ぶ（開かない・閉じない）', E("FX.FSEL")==['LINE','YouTube'] and E("!!FO"))
+    E("document.querySelector('#fsb [data-fb=home]').click()"); h.wait_for_timeout(400)
+    ok('ホームに出す → フォルダから抜けてホームに並ぶ', E(F+".apps")==['マップ','設定','時計'] and 'LINE' in homeIds() and 'YouTube' in homeIds(), E(F+".apps"))
+    E("document.querySelector('#fselb').click()"); h.mouse.click(*da(0)); h.wait_for_timeout(100); E("document.querySelector('#fsb [data-fb=out]').click()"); h.wait_for_timeout(300)
+    ok('フォルダから外す → ホームにも置かない', E(F+".apps")==['設定','時計'] and 'マップ' not in homeIds())
+    E("document.querySelector('#hist [data-h=u]')&&document.querySelector('#hist [data-h=u]').click()"); h.wait_for_timeout(300); ok('↶ で戻せる', 'マップ' in E(F+".apps"))
+    E("closeFolder()"); h.wait_for_timeout(400)
+    # 別のフォルダへ
+    E("(()=>{const p=OB.S.pages[0],i=p.findIndex(x=>!x);p[i]={t:'f',fid:902,name:'べつ',apps:['設定','LINE']};save();render()})()")
+    E("openFolder(%s)"%F); h.wait_for_timeout(500); E("FX.fsSet(true)"); h.mouse.click(*da(0)); h.wait_for_timeout(100)
+    E("document.querySelector('#fsb [data-fb=move]').click()"); h.wait_for_timeout(200); E("[...document.querySelectorAll('#menu button')].find(b=>b.textContent.includes('べつ')).click()"); h.wait_for_timeout(300)
+    ok('別のフォルダへ移す', 'マップ' in E("OB.S.pages.flat().find(x=>x&&x.fid===902).apps") and 'マップ' not in E(F+".apps"))
+    E("FX.fsSet(true)"); E("ORBIT_N.back()"); ok('戻る → 選ぶのをやめる（フォルダは開いたまま）', not E("FX.FSM") and E("!!FO"))
+    # 並べ替え
+    mk(['LINE','マップ','YouTube','設定']); E("closeFolder()"); h.wait_for_timeout(400); E("openFolder(%s)"%F); h.wait_for_timeout(600)
+    a,c=da(0),da(2); h.mouse.move(*a); h.mouse.down(); h.wait_for_timeout(560); h.mouse.move(a[0]+15,a[1]+5,steps=3); h.mouse.move(c[0]+25,c[1],steps=12); h.wait_for_timeout(300); h.mouse.up(); h.wait_for_timeout(400)
+    ok('フォルダの中で長押しして動かす → 並べ替え', E(F+".apps")==['マップ','YouTube','LINE','設定'], E(F+".apps"))
+    ok('並べ替えた後もフォルダは開いたまま・メニューは消える', E("!!FO") and E("document.querySelector('#menu').style.display")!='block')
+    E("closeFolder()"); h.wait_for_timeout(400)
+    # スマートフォルダ：外したら戻らない
+    E("['LINE','マップ','YouTube','設定','時計'].forEach((n,i)=>{OB.S.use[n]=[9-i,Date.now()]})")
+    mk([],",{auto:{r:'freq',n:8},pin:[]}"); E("render()"); h.wait_for_timeout(200)
+    ok('スマートフォルダ（よく使う）に入っている', 'YouTube' in E(F+".apps"), E(F+".apps"))
+    E("openFolder(%s)"%F); h.wait_for_timeout(500); E("FX.fsSet(true)"); i=E("[...document.querySelectorAll('#fg .da')].findIndex(d=>d.dataset.id==='YouTube')"); h.mouse.click(*da(i)); E("document.querySelector('#fsb [data-fb=out]').click()"); h.wait_for_timeout(300); E("closeFolder()"); h.wait_for_timeout(300)
+    E("OB.S.use['YouTube']=[99,Date.now()];render();render()"); ok('外したアプリは、また条件に合っても戻らない', 'YouTube' not in E(F+".apps"), E(F+".apps"))
+    E("(()=>{const a={id:'YouTube（新）',nid:'YouTube（新）',pkg:'YouTube',name:'YouTube（新）',h:10};APPS.push(a);BY[a.id]=a;OB.S.use[a.id]=[50,Date.now()];render();render()})()")
+    ok('アプリを更新して名前が変わっても戻らない', 'YouTube（新）' not in E(F+".apps"), E(F+".apps"))
+    lab=E("homeMenu(%s,document.body).map(r=>r[0])"%F); ok('長押しに「外したアプリ…を見る」', any('外したアプリ' in x for x in lab), lab)
+    E("FX.fsExSheet(%s)"%F); h.wait_for_timeout(200); E("document.querySelector('#fex [data-id=\"YouTube\"]').click()"); h.wait_for_timeout(200); E("document.querySelector('#fex').remove();render()")
+    ok('戻すとまた入る', 'YouTube' in E(F+".apps"), E(F+".apps"))
+    # ---------- 壁紙 ----------
+    def wp(w,hh):
+        E("""(async()=>{const c=document.createElement('canvas');c.width=%d;c.height=%d;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,c.width,0);g.addColorStop(0,'#f00');g.addColorStop(1,'#00f');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));await wpFromBlob(new File([bl],'w.jpg',{type:'image/jpeg'}))})()"""%(w,hh)); h.wait_for_timeout(1500)
+    E("while(OB.S.pages.length<4)OB.S.pages.push(cells(OB.S.pages.length));OB.S.pages[3][0]={t:'a',id:'LINE',iid:77};save();render()")
+    wp(2400,800); E("FX.goPage(0)"); h.wait_for_timeout(700)
+    T=E("FX.WPL&&FX.WPL.T"); tr=lambda: float((E("document.querySelector('#wp>div').style.translate")or'0px').split('px')[0])
+    ok('横長の壁紙（3:1）→ ページと連動', T and T>500 and abs(E("parseFloat(document.querySelector('#wp>div').style.width)")-844*3)<3, T)
+    x0=tr(); E("FX.goPage(3)"); h.wait_for_timeout(900); x3=tr(); E("FX.goPage(1)"); h.wait_for_timeout(900); x1=tr()
+    ok('1ページ目は左の端・最後のページは右の端まで（欠けない）', abs(x0-T/2)<2 and abs(x3+T/2)<2, (x0,x3,T))
+    ok('ページの数で割って少しずつ動く', abs((x0-x1)-T/3)<3, (x0,x1,T/3))
+    E("OB.S.pages=OB.S.pages.slice(0,2);save();render();FX.goPage(0)"); h.wait_for_timeout(800); y0=tr(); E("FX.goPage(1)"); h.wait_for_timeout(900); y1=tr()
+    ok('ページが少ないと1回で大きく動く', abs((y0-y1)-T)<3, (y0,y1,T))
+    ok('壁紙の端が見えない（画面を全部おおう）', E("(()=>{const r=document.querySelector('#wp>div').getBoundingClientRect();return r.left<=0.5&&r.right>=innerWidth-0.5})()"))
+    h.screenshot(path=O+'P_wide.png')
+    E("OB.S.wpMove='fixed'"); h.wait_for_timeout(1300); ok('「動かさない」にすると固定', not E("FX.WPL") and E("document.querySelector('#wp>div').style.translate")=='')
+    E("OB.S.wpMove='auto'"); wp(800,1600); h.wait_for_timeout(400); ok('縦長の壁紙は自動で固定', not E("FX.WPL"))
+    wp(1000,1000); h.wait_for_timeout(400); ok('正方形は自動では固定', not E("FX.WPL"))
+    E("OB.S.wpMove='link'"); h.wait_for_timeout(1300); Ts=E("FX.WPL&&FX.WPL.T"); ok('正方形でも「いつも連動」なら少しだけ動く', Ts and 0<Ts<(844-390)*0.6, Ts)
+    E("OB.S.wp=null;OB.S.wpMove='auto';save();applyFeel()"); h.wait_for_timeout(300)
+    # ---------- スタック ----------
+    ok('置ける部品が増えた（時計・アラーム・端末・通知・よく使うアプリ・進み具合・月）', all(k in E("Object.keys(OWK)") for k in ['clock','alarm','sys','ntl','fapps','prog','moon']))
+    E("addPart('prog')"); h.wait_for_timeout(300); ok('進み具合の部品', E("[...OB.ELS.values()].some(n=>n._it&&n._it.k==='prog'&&n.querySelectorAll('.o2r').length===4)"))
+    E("cwSave(FX.w2tpl('clock',4,2),4,2,'私の時計')"); E("addPart('stack')"); h.wait_for_timeout(300); sk="OB.S.pages.flat().filter(x=>x&&x.k==='stack').at(-1)"
+    E("FX.stkEdit(%s)"%sk); h.wait_for_timeout(200); ok('スタックに自作ウィジェットも入れられる', E("[...document.querySelectorAll('#stk .str b')].some(b=>b.textContent.includes('自作：私の時計'))"))
+    E("(()=>{const x=%s;x.ks=['lib:'+OB.S.cwLib[0].id,'moon'];x.i=0;save();render()})()"%sk); E("document.querySelector('#stk').remove()"); h.wait_for_timeout(300)
+    ok('スタックの中で自作ウィジェットが出る', E("(()=>{const n=OB.ELS.get(uid(%s));return !!n.querySelector('.w2')})()"%sk))
+    # ---------- ライブアイコン（アプリごと） ----------
+    E("window.MOCKMU={on:true,pkg:'YouTube',title:'動画',artist:'チャンネル',playing:true,art:'a1',dur:200000,pos:1000,at:1,now:1};window.MOCKNT=[{key:'t1',pkg:'時計',title:'タイマー',text:'残り 04:32',ongoing:true,t:Date.now()},{key:'w1',pkg:'jp.wx',title:'18° 晴れ',text:'降水確率 30%',ongoing:true,t:Date.now()}]")
+    E("(()=>{const a={id:'天気',nid:'天気',pkg:'jp.wx',name:'天気',h:200};APPS.push(a);BY[a.id]=a;const p=OB.S.pages[0],i=p.findIndex(x=>!x);p[i]={t:'a',id:'天気'};if(!OB.S.pages.flat().some(x=>x&&x.id==='時計'))p[p.findIndex(x=>!x)]={t:'a',id:'時計'};OB.S.ltAll=1;OB.S.lt={};save();render()})()"); h.wait_for_timeout(400)
+    ic=lambda id: "(()=>{const it=OB.S.pages.flat().find(x=>x&&x.id===%r);const n=it&&OB.ELS.get(uid(it));return n?n.querySelector('.ic'):null})()"%id
+    ok('アプリに合わせる：再生中のアプリはジャケット（YouTube）', E(ic('YouTube')+".classList.contains('live')") and E("!!"+ic('YouTube')+".querySelector('.ltm')"))
+    ok('時計アプリはタイマーの残り', '04:32' in E(ic('時計')+".textContent"), E(ic('時計')+".textContent"))
+    ok('天気アプリは気温と降水確率', '18°' in E(ic('天気')+".textContent") and '30%' in E(ic('天気')+".textContent"), E(ic('天気')+".textContent"))
+    ok('情報の無いアプリは普通のまま', not E("(()=>{const n=OB.ELS.get('a:設定');return n?n.querySelector('.ic').classList.contains('live'):false})()"))
+    h.screenshot(path=O+'L_smart.png')
+    # ---------- チカチカ ----------
+    E("OB.S.ltAll=0;OB.S.lt={};addPart('music')"); h.wait_for_timeout(400); mw="[...OB.ELS.values()].find(n=>n._it&&n._it.k==='music'&&n.isConnected)"
+    E("window.IMG0="+mw+".querySelector('img.bga')"); E("ORBIT_N.on('media')"); h.wait_for_timeout(200); E("window.MOCKMU=Object.assign({},window.MOCKMU,{pos:5000});ORBIT_N.on('media')"); h.wait_for_timeout(200)
+    ok('曲の情報が変わっても、ジャケットの画像を作り直さない（チカチカしない）', E("window.IMG0&&window.IMG0===%s.querySelector('img.bga')&&window.IMG0.isConnected"%mw))
+    E("NJ('mediaCmd','toggle')"); h.wait_for_timeout(150)
+    ok('再生ボタンを押すと、すぐ一時停止の形になる（アプリの返事を待たずに）', E(mw+".querySelector('[data-mc=toggle]').getAttribute('aria-label')")=='再生', E(mw+".querySelector('[data-mc=toggle]').getAttribute('aria-label')"))
+    E("ORBIT_N.on('media')"); h.wait_for_timeout(150); ok('古い状態の知らせが来ても元に戻らない', E(mw+".querySelector('[data-mc=toggle]').getAttribute('aria-label')")=='再生')
+    E("window.MOCKMU=Object.assign({},window.MOCKMU,{playing:false});ORBIT_N.on('media')"); h.wait_for_timeout(150); ok('本当に止まったらそのまま', E(mw+".querySelector('[data-mc=toggle]').getAttribute('aria-label')")=='再生' and not E("FX.muFix(window.MOCKMU)&&false"))
+    E("window.MOCKMU=Object.assign({},window.MOCKMU,{playing:true,pos:1000,now:Date.now(),at:Date.now()});ORBIT_N.on('media')"); h.wait_for_timeout(300)
+    g=lambda: E(mw+".querySelector('.pg i')?getComputedStyle("+mw+".querySelector('.pg i')).transform:''")
+    a1=g(); h.wait_for_timeout(120); a2=g(); h.wait_for_timeout(120); a3=g()
+    ok('再生バーが小刻みになめらかに進む', a1!=a2!=a3 and ('scaleX' in a2 or 'matrix' in a2), (a1,a2,a3))
+    E("OB.S.lt={'YouTube':{k:'music'}};render()"); h.wait_for_timeout(300); E("window.LI=%s.querySelector('img')"%ic('YouTube'))
+    E("window.MOCKMU=Object.assign({},window.MOCKMU,{playing:false});ORBIT_N.on('media')"); h.wait_for_timeout(100)
+    ok('ライブアイコン（音楽）：再生・停止でくるっと回らない・画像も作り直さない', E("window.LI&&window.LI.isConnected&&window.LI===%s.querySelector('img')"%ic('YouTube')) and E(ic('YouTube')+".getAnimations().length")==0)
+    ok('エラーなし', not errs, errs[:3])
+    b.close()
+print(sum(R),'/',len(R))

@@ -1,0 +1,42 @@
+from playwright.sync_api import sync_playwright
+O='/home/claude/base/out/'; R=[]
+def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:240])
+with sync_playwright() as p:
+    b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,device_scale_factor=2)
+    h=ctx.new_page(); errs=[]; h.on('pageerror',lambda e: errs.append(str(e.stack or e)[:400])); h.goto('http://127.0.0.1:8765/orbit.html'); h.wait_for_timeout(1000); E=h.evaluate
+    E("(()=>{const p=OB.S.pages[0],i=p.findIndex(x=>!x);p[i]={t:'f',fid:701,name:'連絡',apps:['カメラ','LINE','Gmail','時計']}})();ORBIT_N.on('notif')"); h.wait_for_timeout(300)
+    E("openFolder(OB.S.pages[0].find(x=>x&&x.fid===701))"); h.wait_for_timeout(500)
+    ok('フォルダの中：アプリごとに通知の数', E("document.querySelector('#fg .da[data-id=LINE] .bd').textContent")=='2' and E("document.querySelector('#fg .da[data-id=Gmail] .bd').textContent")=='1' and not E("!!document.querySelector('#fg .da[data-id=カメラ] .bd')"))
+    ok('上に「通知のあるアプリ」（多い順）', E("[...document.querySelectorAll('#fnb button')].map(b=>b.dataset.id).join()")=='LINE,Gmail')
+    ok('板は初期で「濃い」（明るい壁紙でも見える）', E("document.querySelector('#fbox').classList.contains('fd-dark')") and 'rgba(22, 24, 30, 0.88)' in E("getComputedStyle(document.querySelector('#fbox')).backgroundColor"), E("getComputedStyle(document.querySelector('#fbox')).backgroundColor"))
+    h.screenshot(path=O+'F_badge.png')
+    u0=E("(OB.S.use['LINE']||[0])[0]"); E("document.querySelector('#fnb button').click()"); h.wait_for_timeout(300); ok('札を押す → そのアプリを開く', E("(OB.S.use['LINE']||[0])[0]")==u0+1); E("ORBIT_N.on('home')"); E("document.querySelector('#fake')&&document.querySelector('#fake').click()"); E("closeFolder()"); h.wait_for_timeout(400)
+    E("(()=>{const p=OB.S.pages[0],i=p.findIndex(x=>!x);p[i]={t:'f',fid:702,name:'たくさん',apps:FX.APPS.slice(0,24).map(a=>a.id)}})();ORBIT_N.on('notif')"); h.wait_for_timeout(300); E("openFolder(OB.S.pages[0].find(x=>x&&x.fid===702))"); h.wait_for_timeout(500)
+    ok('多い時：探す欄と、下にまだある印', E("!!document.querySelector('#fq')") and E("document.querySelector('#fbox').classList.contains('more')"))
+    E("(()=>{const i=document.querySelector('#fq');i.value='カ';i.dispatchEvent(new Event('input',{bubbles:true}))})()"); h.wait_for_timeout(200); v=E("[...document.querySelectorAll('#fg .da')].filter(n=>n.style.display!=='none').length"); ok('フォルダの中を探す', 0<v<24, v)
+    E("closeFolder()"); h.wait_for_timeout(300); E("openFolder(OB.S.pages[0].find(x=>x&&x.fid===701))"); h.wait_for_timeout(300)
+    E("FX.fdEdit()"); h.wait_for_timeout(300); E("document.querySelector('#ladd [data-fk=bg][data-v=light]').click();document.querySelector('#ladd [data-fk=cols][data-v=\"4\"]').click()"); h.wait_for_timeout(200)
+    ok('見た目：明るい板・4列（すぐ反映）', E("document.querySelector('#fbox').classList.contains('fd-light')") and len(E("getComputedStyle(document.querySelector('#fg')).gridTemplateColumns").split())==4); h.screenshot(path=O+'F_light.png')
+    E("document.querySelector('#ladd [data-rs]').click();document.querySelector('#ladd [data-ok]').click()"); E("closeFolder()"); h.wait_for_timeout(300)
+    E("OB.drawer(true)"); h.wait_for_timeout(600); ok('アプリ一覧にも通知の数', E("document.querySelector('#dl .da[data-id=LINE] .bd')&&document.querySelector('#dl .da[data-id=LINE] .bd').textContent")=='2'); E("OB.drawer(false)"); h.wait_for_timeout(500)
+    # 案内
+    E("FX.onboard(true)"); h.wait_for_timeout(400); ok('新しい案内：8枚', E("document.querySelectorAll('#onb .dots i').length")==8); h.screenshot(path=O+'G_1.png')
+    E("document.querySelector('#onb [data-ob=next]').click()"); h.wait_for_timeout(300); ok('2枚目：基本の3つと試すボタン', '一覧を開いてみる' in E("document.querySelector('#onb').textContent")); h.screenshot(path=O+'G_2.png')
+    E("document.querySelector('#onb [data-ob=\"try:apps\"]').click()"); h.wait_for_timeout(700); ok('「一覧を開いてみる」→ 案内を隠して一覧', E("OB.DY.t")==0 and E("document.querySelector('#onb').style.display")=='none')
+    E("OB.drawer(false)"); h.wait_for_timeout(1500); ok('閉じると案内に戻る（同じ枚）', E("document.querySelector('#onb').style.display")=='' and E("[...document.querySelectorAll('#onb .dots i')].findIndex(i=>i.classList.contains('on'))")==1)
+    r=E("(()=>{const r=document.querySelector('#onb .obx').getBoundingClientRect();return [r.left+r.width/2,r.top+120]})()"); h.mouse.move(r[0]+80,r[1]); h.mouse.down(); h.mouse.move(r[0]-60,r[1]); h.mouse.up(); h.wait_for_timeout(300); ok('横に払っても次へ', E("[...document.querySelectorAll('#onb .dots i')].findIndex(i=>i.classList.contains('on'))")==2); h.screenshot(path=O+'G_3.png')
+    E("document.querySelector('#onb [data-ob=next]').click()"); h.wait_for_timeout(300); E("document.querySelector('#onb [data-ob=\"lay:info\"]').click()"); h.wait_for_timeout(300); ok('作りを押す → その場で切り替わる', E("OB.S.layout")=='info'); h.screenshot(path=O+'G_4.png'); E("document.querySelector('#onb [data-ob=\"lay:classic\"]').click()"); h.wait_for_timeout(200)
+    for i in range(4): E("document.querySelector('#onb [data-ob=next]').click()"); h.wait_for_timeout(250)
+    ok('最後：許可と Studio の案内', '許可と設定' in E("document.querySelector('#onb').textContent") and 'Studio' in E("document.querySelector('#onb').textContent")); h.screenshot(path=O+'G_8.png')
+    E("document.querySelector('#onb [data-ob=next]').click()"); h.wait_for_timeout(400); ok('はじめる → 閉じて、新しい案内を見た印', not E("!!document.querySelector('#onb')") and E("OB.S.onbV")==2)
+    ok('エラーなし', not errs, errs); b.close()
+print('RESULT',sum(R),'/',len(R))
+with sync_playwright() as p:
+    b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,device_scale_factor=2); h=c.new_page(); h.goto('http://127.0.0.1:8765/orbit.html'); h.wait_for_timeout(1200); E=h.evaluate
+    E("(()=>{const p=OB.S.pages[0],i=p.findIndex(x=>!x);p[i]={t:'f',fid:801,name:'t',apps:['カメラ','LINE','Gmail']}})();ORBIT_N.on('notif')"); h.wait_for_timeout(400)
+    r=E("(()=>{const r=[...OB.ELS.values()].find(n=>n._it&&n._it.fid===801).querySelector('.ic').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+    h.touchscreen.tap(*r); h.wait_for_timeout(1000); ok('指で押す → 開いたまま（指を離した時の続きで中の近道が動いて閉じない）', E("!!FO&&document.querySelector('#fold').style.display==='block'"))
+    h.wait_for_timeout(200); x=E("(()=>{const n=document.querySelector('#fsc [data-fsid]');if(!n)return null;const r=n.getBoundingClientRect();return [r.left+20,r.top+r.height/2]})()")
+    if x: h.touchscreen.tap(*x); h.wait_for_timeout(500); ok('そのあと近道を押すと、ちゃんと動いて閉じる', not E("!!FO"))
+    b.close()
+print('RESULT',sum(R),'/',len(R))

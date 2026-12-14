@@ -1,0 +1,18 @@
+/* 0.3：世界・生きた背景・相棒・場面 */
+#amb{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#tod{position:absolute;inset:0;pointer-events:none;transition:background 2s}
+.wg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wg button{height:70px;border-radius:calc(32px*var(--r));padding:8px 10px;display:flex;align-items:flex-end;font-size:12.5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}.wg button.on{box-shadow:inset 0 0 0 2.5px var(--ac)}
+.sc{display:flex;align-items:center;gap:8px;min-height:46px;font-size:13.5px}.sc span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc button{height:34px;padding:0 13px;border-radius:17px;background:rgba(127,127,127,.25);font-size:12.5px;color:inherit}.sc button.go{background:var(--ac);color:#0d1420}
+.note{font-size:12px;opacity:.7;line-height:1.7;margin:2px 2px 8px}
+
+#trans{position:absolute;inset:0;z-index:30;pointer-events:none;display:none}
+#trans.light{background:radial-gradient(circle,hsla(var(--hue),90%,90%,.96) 0,hsla(var(--hue),90%,80%,.6) 30%,hsla(var(--hue),90%,80%,0) 62%)}
+#trans.curtain{background:var(--m-bg);box-shadow:0 0 60px rgba(0,0,0,.5)}
+.sec{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:50px;margin-top:6px;padding:0 4px;border-top:1px solid rgba(127,127,127,.22);font-size:13.5px;color:inherit;text-align:left}
+.sec i{width:8px;height:8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg);opacity:.6;transition:transform var(--spd,.3s) var(--sp,ease)}.sec.on i{transform:rotate(225deg)}
+.sc .nm{flex:1;min-width:0;background:none;text-align:left;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+.sc.sub{padding:0 0 8px}.sc.sub input{flex:1;min-width:0;height:34px;border-radius:10px;border:0;padding:0 10px;background:rgba(127,127,127,.2);color:inherit;font:inherit;font-size:13px}
+.seg.cat{margin-bottom:10px}.seg.cat button{height:32px;padding:0 11px;font-size:12px}
+.fg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fg button{height:72px;border-radius:calc(28px*var(--r) + 6px);background:rgba(127,127,127,.16);color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;overflow:hidden;padding:0 4px}
+.fg button b{font-size:25px;line-height:1;font-weight:400;white-space:nowrap}.fg button span{font-size:9.5px;opacity:.62;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.fg button.on{box-shadow:inset 0 0 0 2px var(--ac)}
+.dl>div{display:grid;grid-template-columns:1fr auto;gap:1px 10px;padding:9px 2px;border-bottom:1px solid rgba(127,127,127,.16);font-size:13px}.dl b{font-weight:500}.dl span{grid-column:1;font-size:11.5px;opacity:.65}.dl i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:11px;opacity:.55}

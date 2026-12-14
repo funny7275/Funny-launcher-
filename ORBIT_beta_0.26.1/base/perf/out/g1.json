@@ -1,0 +1,690 @@
+{
+ "label": "g1",
+ "env": {
+  "kind": "ブラウザでのシミュレーション（実機ではない）",
+  "browser": "Chromium (Playwright) headless",
+  "viewport": "390x844 @2x",
+  "cpu": "4倍遅延（boot は 1倍も）",
+  "runs": 5
+ },
+ "boot_x1": {
+  "first": {
+   "fcp": {
+    "avg": 549.6,
+    "max": 1800,
+    "n": 5
+   },
+   "dcl": {
+    "avg": 516.3,
+    "max": 1755.2,
+    "n": 5
+   },
+   "tti": {
+    "avg": 534.3,
+    "max": 1845,
+    "n": 5
+   },
+   "clock": {
+    "avg": 474.7,
+    "max": 1630.1,
+    "n": 5
+   },
+   "icons": {
+    "avg": 474.9,
+    "max": 1630.2,
+    "n": 5
+   },
+   "longest": {
+    "avg": 364.6,
+    "max": 1303,
+    "n": 5
+   },
+   "cpu5s": {
+    "avg": 1286.5,
+    "max": 2158.5,
+    "n": 5
+   },
+   "heapMB": {
+    "avg": 2.9,
+    "max": 3.1,
+    "n": 5
+   }
+  },
+  "second": {
+   "fcp": {
+    "avg": 154.4,
+    "max": 168,
+    "n": 5
+   },
+   "dcl": {
+    "avg": 134.3,
+    "max": 154.1,
+    "n": 5
+   },
+   "tti": {
+    "avg": 134.3,
+    "max": 154.1,
+    "n": 5
+   },
+   "clock": {
+    "avg": 99.7,
+    "max": 105.1,
+    "n": 5
+   },
+   "icons": {
+    "avg": 99.9,
+    "max": 105.2,
+    "n": 5
+   },
+   "longest": {
+    "avg": 43.4,
+    "max": 56,
+    "n": 5
+   },
+   "cpu5s": {
+    "avg": 932.4,
+    "max": 947.4,
+    "n": 5
+   },
+   "heapMB": {
+    "avg": 3.8,
+    "max": 3.9,
+    "n": 5
+   }
+  }
+ },
+ "boot_x1_errs": [],
+ "boot_x4": {
+  "first": {
+   "fcp": {
+    "avg": 813.6,
+    "max": 896,
+    "n": 5
+   },
+   "dcl": {
+    "avg": 942.2,
+    "max": 1147.4,
+    "n": 5
+   },
+   "tti": {
+    "avg": 1175,
+    "max": 1340,
+    "n": 5
+   },
+   "clock": {
+    "avg": 713.3,
+    "max": 784.2,
+    "n": 5
+   },
+   "icons": {
+    "avg": 714.5,
+    "max": 784.3,
+    "n": 5
+   },
+   "longest": {
+    "avg": 494.2,
+    "max": 550,
+    "n": 5
+   },
+   "cpu5s": {
+    "avg": 3356.0,
+    "max": 3433.4,
+    "n": 5
+   },
+   "heapMB": {
+    "avg": 3.1,
+    "max": 3.2,
+    "n": 5
+   }
+  },
+  "second": {
+   "fcp": {
+    "avg": 308,
+    "max": 516,
+    "n": 5
+   },
+   "dcl": {
+    "avg": 569.4,
+    "max": 947.9,
+    "n": 5
+   },
+   "tti": {
+    "avg": 1512.8,
+    "max": 3737,
+    "n": 5
+   },
+   "clock": {
+    "avg": 375.8,
+    "max": 413.8,
+    "n": 5
+   },
+   "icons": {
+    "avg": 376.1,
+    "max": 414,
+    "n": 5
+   },
+   "longest": {
+    "avg": 187.2,
+    "max": 209,
+    "n": 5
+   },
+   "cpu5s": {
+    "avg": 3098.8,
+    "max": 3223.2,
+    "n": 5
+   },
+   "heapMB": {
+    "avg": 4.4,
+    "max": 5.0,
+    "n": 5
+   }
+  }
+ },
+ "boot_x4_errs": [
+  "Cannot read properties of null (reading 'app')",
+  "Cannot read properties of null (reading 'app')"
+ ],
+ "idle_plain": {
+  "rafPerSec": {
+   "avg": 30.7,
+   "max": 30.8,
+   "n": 3
+  },
+  "rafBy": {
+   "W.requestAnimationFrame": 30
+  },
+  "intervals": [
+   1000
+  ],
+  "intervalFiresPerMin": {
+   "avg": 60.0,
+   "max": 60.0,
+   "n": 3
+  },
+  "timeoutFiresPerMin": {
+   "avg": 892.0,
+   "max": 902.0,
+   "n": 3
+  },
+  "cpuMsPerSec": {
+   "avg": 245.3,
+   "max": 247.1,
+   "n": 3
+  },
+  "scriptMsPerSec": {
+   "avg": 15.1,
+   "max": 15.2,
+   "n": 3
+  },
+  "layoutsPerMin": {
+   "avg": 4.0,
+   "max": 4.0,
+   "n": 3
+  },
+  "styleRecalcsPerMin": {
+   "avg": 4.0,
+   "max": 4.0,
+   "n": 3
+  },
+  "domMutPerMin": {
+   "avg": 8.0,
+   "max": 8.0,
+   "n": 3
+  },
+  "bridgePerMin": {
+   "perfInfo": 1
+  },
+  "heapDeltaMB": {
+   "avg": 0.0,
+   "max": 0.5,
+   "n": 3
+  },
+  "hbTasks": {
+   "avg": 15,
+   "max": 15,
+   "n": 3
+  },
+  "longtasks": {
+   "avg": 0,
+   "max": 0,
+   "n": 3
+  }
+ },
+ "idle_full": {
+  "rafPerSec": {
+   "avg": 30.4,
+   "max": 30.4,
+   "n": 3
+  },
+  "rafBy": {
+   "W.requestAnimationFrame": 30
+  },
+  "intervals": [
+   1000
+  ],
+  "intervalFiresPerMin": {
+   "avg": 60.3,
+   "max": 61.0,
+   "n": 3
+  },
+  "timeoutFiresPerMin": {
+   "avg": 873.0,
+   "max": 873.0,
+   "n": 3
+  },
+  "cpuMsPerSec": {
+   "avg": 263.2,
+   "max": 268.2,
+   "n": 3
+  },
+  "scriptMsPerSec": {
+   "avg": 15.8,
+   "max": 16.1,
+   "n": 3
+  },
+  "layoutsPerMin": {
+   "avg": 7.0,
+   "max": 7.0,
+   "n": 3
+  },
+  "styleRecalcsPerMin": {
+   "avg": 1822.3,
+   "max": 1824.0,
+   "n": 3
+  },
+  "domMutPerMin": {
+   "avg": 17.0,
+   "max": 17.0,
+   "n": 3
+  },
+  "bridgePerMin": {
+   "perfInfo": 1,
+   "media": 3
+  },
+  "heapDeltaMB": {
+   "avg": 0.5,
+   "max": 0.7,
+   "n": 3
+  },
+  "hbTasks": {
+   "avg": 15,
+   "max": 15,
+   "n": 3
+  },
+  "longtasks": {
+   "avg": 0.3,
+   "max": 1,
+   "n": 3
+  }
+ },
+ "ops": {
+  "page_switch": {
+   "frames": {
+    "avg": 131.4,
+    "max": 133,
+    "n": 5
+   },
+   "drops": {
+    "avg": 0.2,
+    "max": 1,
+    "n": 5
+   },
+   "maxFrame": {
+    "avg": 20.2,
+    "max": 33,
+    "n": 5
+   },
+   "ltMs": {
+    "avg": 0,
+    "max": 0,
+    "n": 5
+   }
+  },
+  "drawer_open": {
+   "frames": {
+    "avg": 83.2,
+    "max": 86,
+    "n": 5
+   },
+   "drops": {
+    "avg": 0,
+    "max": 0,
+    "n": 5
+   },
+   "maxFrame": {
+    "avg": 17,
+    "max": 17,
+    "n": 5
+   },
+   "ltMs": {
+    "avg": 0,
+    "max": 0,
+    "n": 5
+   }
+  },
+  "search_type": {
+   "frames": {
+    "avg": 130.8,
+    "max": 132,
+    "n": 5
+   },
+   "drops": {
+    "avg": 3.2,
+    "max": 4,
+    "n": 5
+   },
+   "maxFrame": {
+    "avg": 53.4,
+    "max": 67,
+    "n": 5
+   },
+   "ltMs": {
+    "avg": 0,
+    "max": 0,
+    "n": 5
+   },
+   "respMs": {
+    "avg": 30.3,
+    "max": 35.5,
+    "n": 5
+   }
+  },
+  "filter_tab": {
+   "frames": {
+    "avg": 50.8,
+    "max": 68,
+    "n": 5
+   },
+   "drops": {
+    "avg": 3.4,
+    "max": 7,
+    "n": 5
+   },
+   "maxFrame": {
+    "avg": 210.2,
+    "max": 400,
+    "n": 5
+   },
+   "ltMs": {
+    "avg": 75,
+    "max": 122,
+    "n": 5
+   },
+   "respMs": {
+    "avg": 129.8,
+    "max": 271.6,
+    "n": 5
+   }
+  },
+  "filter_back": {
+   "frames": {
+    "avg": 85.6,
+    "max": 106,
+    "n": 5
+   },
+   "drops": {
+    "avg": 9.2,
+    "max": 16,
+    "n": 5
+   },
+   "maxFrame": {
+    "avg": 290,
+    "max": 517,
+    "n": 5
+   },
+   "ltMs": {
+    "avg": 148.4,
+    "max": 168,
+    "n": 5
+   },
+   "respMs": {
+    "avg": 275.0,
+    "max": 558.7,
+    "n": 5
+   }
+  },
+  "drawer_fast_scroll": {
+   "frames": {
+    "avg": 571.8,
+    "max": 579,
+    "n": 5
+   },
+   "drops": {
+    "avg": 1.2,
+    "max": 3,
+    "n": 5
+   },
+   "maxFrame": {
+    "avg": 23.4,
+    "max": 33,
+    "n": 5
+   },
+   "ltMs": {
+    "avg": 0,
+    "max": 0,
+    "n": 5
+   }
+  },
+  "back_home": {
+   "frames": {
+    "avg": 196,
+    "max": 204,
+    "n": 5
+   },
+   "drops": {
+    "avg": 4,
+    "max": 16,
+    "n": 5
+   },
+   "maxFrame": {
+    "avg": 26.8,
+    "max": 50,
+    "n": 5
+   },
+   "ltMs": {
+    "avg": 0,
+    "max": 0,
+    "n": 5
+   },
+   "respMs": {
+    "avg": 22.0,
+    "max": 26.9,
+    "n": 5
+   }
+  },
+  "folder_open": {
+   "frames": {
+    "avg": 151.4,
+    "max": 195,
+    "n": 5
+   },
+   "drops": {
+    "avg": 32.6,
+    "max": 55,
+    "n": 5
+   },
+   "maxFrame": {
+    "avg": 90,
+    "max": 117,
+    "n": 5
+   },
+   "ltMs": {
+    "avg": 28.2,
+    "max": 83,
+    "n": 5
+   },
+   "respMs": {
+    "avg": 129.8,
+    "max": 161.7,
+    "n": 5
+   }
+  },
+  "folder_scroll": {
+   "frames": {
+    "avg": 250.6,
+    "max": 750,
+    "n": 5
+   },
+   "drops": {
+    "avg": 1.4,
+    "max": 6,
+    "n": 5
+   },
+   "maxFrame": {
+    "avg": 23.4,
+    "max": 33,
+    "n": 5
+   },
+   "ltMs": {
+    "avg": 0,
+    "max": 0,
+    "n": 5
+   }
+  },
+  "widget_show": {
+   "frames": {
+    "avg": 44.4,
+    "max": 45,
+    "n": 5
+   },
+   "drops": {
+    "avg": 1.4,
+    "max": 2,
+    "n": 5
+   },
+   "maxFrame": {
+    "avg": 39.8,
+    "max": 50,
+    "n": 5
+   },
+   "ltMs": {
+    "avg": 0,
+    "max": 0,
+    "n": 5
+   },
+   "respMs": {
+    "avg": 50.7,
+    "max": 60.7,
+    "n": 5
+   }
+  },
+  "settings_open": {
+   "frames": {
+    "avg": 52.8,
+    "max": 86,
+    "n": 5
+   },
+   "drops": {
+    "avg": 1.6,
+    "max": 4,
+    "n": 5
+   },
+   "maxFrame": {
+    "avg": 96.8,
+    "max": 117,
+    "n": 5
+   },
+   "ltMs": {
+    "avg": 89.8,
+    "max": 113,
+    "n": 5
+   },
+   "respMs": {
+    "avg": 110.7,
+    "max": 127.4,
+    "n": 5
+   }
+  },
+  "app_launch_return": {
+   "frames": {
+    "avg": 56.2,
+    "max": 57,
+    "n": 5
+   },
+   "drops": {
+    "avg": 0.6,
+    "max": 1,
+    "n": 5
+   },
+   "maxFrame": {
+    "avg": 26.6,
+    "max": 33,
+    "n": 5
+   },
+   "ltMs": {
+    "avg": 0,
+    "max": 0,
+    "n": 5
+   },
+   "respMs": {
+    "avg": 40.0,
+    "max": 42.6,
+    "n": 5
+   }
+  }
+ },
+ "ops_errs": [
+  "Cannot read properties of null (reading 'app')"
+ ],
+ "studio": {
+  "fcp": {
+   "avg": 568,
+   "max": 1152,
+   "n": 5
+  },
+  "load": {
+   "avg": 1730.1,
+   "max": 1872.1,
+   "n": 5
+  },
+  "cpu5s": {
+   "avg": 1820.5,
+   "max": 1976.9,
+   "n": 5
+  },
+  "heapMB": {
+   "avg": 3.9,
+   "max": 4.0,
+   "n": 5
+  },
+  "frames": {
+   "avg": 2,
+   "max": 2,
+   "n": 5
+  }
+ },
+ "churn": [
+  {
+   "heapMB": 2.16,
+   "nodes": 4096,
+   "listeners": 151,
+   "intervals": 1,
+   "dom": 1678
+  },
+  {
+   "heapMB": 2.32,
+   "nodes": 4096,
+   "listeners": 151,
+   "intervals": 1,
+   "dom": 1678
+  },
+  {
+   "heapMB": 2.29,
+   "nodes": 4096,
+   "listeners": 151,
+   "intervals": 1,
+   "dom": 1678
+  },
+  {
+   "heapMB": 2.35,
+   "nodes": 4096,
+   "listeners": 151,
+   "intervals": 1,
+   "dom": 1678
+  }
+ ],
+ "churn_errs": [
+  "Cannot read properties of null (reading 'app')"
+ ],
+ "secs": 901
+}
