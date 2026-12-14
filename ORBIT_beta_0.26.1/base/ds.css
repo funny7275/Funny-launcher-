@@ -1,0 +1,17 @@
+/* ═══ 0.28：ORBIT デザインの決まり（ホームと Studio で共通）═══
+   ・値はここだけで決める。新しい画面は、直書きの数字ではなく、この名前を使う
+   ・角丸 5 段／文字 6 段／余白 4 の倍数／動きのカーブ 3 つ（出る・押す・戻る）と時間 3 段／ガラス 3 段 */
+:root{
+ --r-xs:10px;--r-s:14px;--r-m:20px;--r-l:28px;--r-pill:999px;
+ --t-cap:11px;--t-sm:12.5px;--t-body:14.5px;--t-ttl:17px;--t-h:24px;--t-disp:34px;
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+ --e-out:cubic-bezier(.22,1,.36,1);--e-press:cubic-bezier(.2,.8,.2,1);--e-rel:cubic-bezier(.2,.9,.34,1.16);--e-io:cubic-bezier(.65,0,.35,1);
+ --d1:120ms;--d2:220ms;--d3:380ms;
+ /* ガラス：L1=薄い（札・小さな部品）、L2=ふつう（ドック・メニュー・検索欄・帯）、L3=厚い（板・フォルダの箱） */
+ --lgC:.5;--lgL:1;--lgB:22px;--lgT:22,24,31;--lgW:255,255,255;--lgInk:#f4f5f7;--lgSub:rgba(244,245,247,.62);
+ --lg1:calc(.10 + .14*(1 - var(--lgC)));--lg2:calc(.30 + .32*(1 - var(--lgC)));--lg3:calc(.52 + .30*(1 - var(--lgC)));
+ --lgRim:inset 0 1px 0 rgba(255,255,255,calc(.42*var(--lgL))),inset 0 -1px 0 rgba(255,255,255,calc(.08*var(--lgL))),inset 0 0 0 .5px rgba(255,255,255,calc(.14 + .06*var(--lgL)));
+ --lgSh:0 18px 44px -14px rgba(0,0,0,.55),0 2px 6px -2px rgba(0,0,0,.25);
+ --lgSheen:radial-gradient(130% 90% at var(--lx,28%) var(--ly,-10%),rgba(255,255,255,calc(.16*var(--lgL))),rgba(255,255,255,0) 58%)
+}
+@media (prefers-reduced-motion:reduce){:root{--d1:0ms;--d2:90ms;--d3:120ms}}

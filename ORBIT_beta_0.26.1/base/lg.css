@@ -1,0 +1,92 @@
+
+/* ═══ 0.28：Liquid Glass（ホーム）═══
+   #app.lg の時だけ効く（Studio →「見た目」→「Liquid Glass」で前の見た目に戻せる）
+   ・ガラスは主役ではなく、情報と操作を見せるための素材。使うのはドック・フォルダ・メニュー・検索欄・板・帯だけ
+   ・3 段：L1 薄い（ドック・フォルダの絵）／L2 ふつう（メニュー・検索欄・帯）／L3 厚い（板・フォルダの箱）
+   ・ぼかしが切ってある時（.nb・アプリ版の初期）は、色の濃さで読みやすさを保つ（重い背景のぼかしは使わない）
+   ・光：縁の上側に細いハイライト、面に柔らかいつや。触った所につやが寄る（--lx/--ly）
+   ・屈折：ぼかしが入っている時だけ、縁で背景が少し曲がる（.lgr、SVG の displacement） */
+@property --lx{syntax:'<percentage>';inherits:false;initial-value:28%}
+@property --ly{syntax:'<percentage>';inherits:false;initial-value:-10%}
+#app.lg{--lgInk:#f4f5f7}
+/* 光の式を面ごとに置き直す（触った面だけ --lgL を上げられるように） */
+#app.lg #dockbg,#app.lg #menu,#app.lg #q,#app.lg .plate,#app.lg #fbox,#app.lg .fo .ic,#app.lg #toast,#app.lg #undo,#app.lg #rm{--lgRim:inset 0 1px 0 rgba(255,255,255,calc(.42*var(--lgL))),inset 0 -1px 0 rgba(255,255,255,calc(.08*var(--lgL))),inset 0 0 0 .5px rgba(255,255,255,calc(.14 + .06*var(--lgL)));--lgSheen:radial-gradient(130% 90% at var(--lx) var(--ly),rgba(255,255,255,calc(.16*var(--lgL))),rgba(255,255,255,0) 58%)}
+#app.lg.nb{--lg1:calc(.16 + .16*(1 - var(--lgC)));--lg2:calc(.62 + .24*(1 - var(--lgC)));--lg3:calc(.80 + .14*(1 - var(--lgC)))}
+/* L1：ドック */
+#app.lg.m-glass #dockbg{background:var(--lgSheen),linear-gradient(180deg,rgba(var(--lgW),calc(var(--lg1) + .04)),rgba(var(--lgW),calc(var(--lg1)*.55)))!important;box-shadow:var(--lgRim),0 10px 30px -12px rgba(0,0,0,.5)!important;border-radius:calc(var(--isz)*.5 + 10px)}
+#app.lg.m-glass:not(.nb) #dockbg{-webkit-backdrop-filter:blur(var(--lgB)) saturate(1.8) brightness(1.04);backdrop-filter:blur(var(--lgB)) saturate(1.8) brightness(1.04)}
+#app.lg.lgr.m-glass:not(.nb) #dockbg{-webkit-backdrop-filter:url(#lgR) blur(calc(var(--lgB)*.8)) saturate(1.8) brightness(1.04);backdrop-filter:url(#lgR) blur(calc(var(--lgB)*.8)) saturate(1.8) brightness(1.04)}
+#app.lg.lgdk.m-glass #dockbg{background:var(--lgSheen),linear-gradient(180deg,rgba(var(--lgT),calc(var(--lg1) + .14)),rgba(var(--lgT),calc(var(--lg1) + .06)))!important}
+/* フォルダの絵 */
+#app.lg.m-glass .fo .ic{background:var(--lgSheen),rgba(var(--lgW),calc(var(--lg1) + .06))!important;box-shadow:var(--lgRim),0 4px 12px -4px rgba(0,0,0,.4)!important}
+/* L2：メニュー・検索欄 */
+#app.lg.m-glass #menu,#app.lg.m-glass #q{background:var(--lgSheen),rgba(var(--lgT),var(--lg2))!important;box-shadow:var(--lgRim),var(--lgSh)!important;color:var(--lgInk)}
+#app.lg.m-glass:not(.nb) #menu,#app.lg.m-glass:not(.nb) #q{-webkit-backdrop-filter:blur(var(--lgB)) saturate(1.7);backdrop-filter:blur(var(--lgB)) saturate(1.7)}
+#app.lg.m-glass #menu{border-radius:var(--r-l);padding:6px}
+#app.lg #menu button{border-radius:calc(var(--r-l) - 8px);transition:background-color var(--d1) var(--e-press),transform var(--d1) var(--e-press)}
+#app.lg #menu>button{height:44px;font-size:14px;letter-spacing:.01em;padding:0 14px}
+#app.lg #menu .mq{border-bottom:.5px solid rgba(255,255,255,.12);padding-bottom:6px;margin-bottom:4px}
+#app.lg #menu .mq button{font-size:10.5px;opacity:.92}#app.lg #menu .mq button:active{transform:scale(.94)}
+#app.lg #menu .mq svg{stroke-width:1.6}
+#app.lg #menu button:active{background:rgba(255,255,255,.12)}
+#app.lg.m-glass #q{border-radius:var(--r-pill)}
+/* L1〜2：伸びる札 */
+#app.lg.m-glass .plate{background:var(--lgSheen),rgba(var(--lgT),calc(var(--lg2)*.8))!important;box-shadow:var(--lgRim),0 8px 22px -10px rgba(0,0,0,.5)!important}
+/* L3：フォルダの箱（「素材」の見た目の時だけ。濃い・明るい・色は今まで通り） */
+#app.lg.m-glass #fbox:not(.fd-dark):not(.fd-light):not(.fd-tint){background:var(--lgSheen),rgba(var(--lgT),var(--lg3))!important;box-shadow:var(--lgRim),0 30px 70px -20px rgba(0,0,0,.6)!important}
+#app.lg.m-glass:not(.nb) #fbox:not(.fd-dark):not(.fd-light):not(.fd-tint){-webkit-backdrop-filter:blur(calc(var(--lgB)*1.3)) saturate(1.6);backdrop-filter:blur(calc(var(--lgB)*1.3)) saturate(1.6)}
+/* L3：下から出る板・ホームの設定・その場編集の板（素材に関係なく同じガラス。中は白い字のまま） */
+#app.lg .lsb,#app.lg #sbox{background:linear-gradient(180deg,rgba(255,255,255,calc(.07*var(--lgL))),rgba(255,255,255,0) 90px),rgba(var(--lgT),max(var(--lg3),.86))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,calc(.22*var(--lgL))),inset 0 0 0 .5px rgba(255,255,255,.1),0 -18px 50px -10px rgba(0,0,0,.55)!important;border-radius:var(--r-l) var(--r-l) 0 0}
+#app.lg:not(.nb) .lsb,#app.lg:not(.nb) #sbox{-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);background:linear-gradient(180deg,rgba(255,255,255,calc(.07*var(--lgL))),rgba(255,255,255,0) 90px),rgba(var(--lgT),max(var(--lg3),.7))!important}
+#app.lg.m-glass #panel{background:linear-gradient(180deg,rgba(255,255,255,calc(.07*var(--lgL))),rgba(255,255,255,0) 90px),rgba(var(--lgT),max(var(--lg3),.84))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,calc(.22*var(--lgL))),0 -18px 50px -10px rgba(0,0,0,.55)!important}
+#app.lg .lsb h3,#app.lg #sbox h3{font-size:var(--t-ttl);font-weight:600;letter-spacing:.01em}
+#app.lg .lsb .pl{border-radius:var(--r-s);background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08);transition:transform var(--d1) var(--e-press),background-color var(--d1)}
+#app.lg .lsb .pl:active{transform:scale(.97);background:rgba(255,255,255,.14)}
+#app.lg #sbox .grp,#app.lg .lsb .grp{background:rgba(255,255,255,.055);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.06);border-radius:var(--r-m)}
+/* 知らせ・取り消し・置き場所の帯：L2 の小さな島 */
+#app.lg #toast,#app.lg #undo,#app.lg.m-glass #rm{background:var(--lgSheen),rgba(var(--lgT),max(var(--lg2),.78))!important;box-shadow:var(--lgRim),var(--lgSh)!important;color:var(--lgInk);border-radius:var(--r-pill)}
+#app.lg:not(.nb) #toast,#app.lg:not(.nb) #undo{-webkit-backdrop-filter:blur(var(--lgB)) saturate(1.6);backdrop-filter:blur(var(--lgB)) saturate(1.6)}
+/* つまみ・選ぶ：Studio と同じ形 */
+#app.lg .tg{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12);transition:background-color var(--d2) var(--e-out)}
+#app.lg .tg.on{background:var(--ac)}
+#app.lg .tg::after{background:#fff!important;box-shadow:0 2px 6px rgba(0,0,0,.3),inset 0 -1px 1px rgba(0,0,0,.08)!important;transition:transform var(--d3) var(--e-rel),width var(--d1) var(--e-press)!important}
+#app.lg .seg button{transition:background-color var(--d2) var(--e-out),color var(--d2),transform var(--d1) var(--e-press)}
+#app.lg .seg button:active{transform:scale(.96)}
+/* 触った所につやが寄る（光の位置は u35 が入れる） */
+#app.lg .lgt{transition:--lx var(--d3) var(--e-out),--ly var(--d3) var(--e-out)}
+#app.lg #dockbg.lit,#app.lg #menu.lit,#app.lg .plate.lit,#app.lg .fo .ic.lit{--lgL:calc(var(--lgL0,1)*1.45)}
+/* 動きを減らす：つやの移動もしない */
+.rms #app.lg .lgt{transition:none}
+/* ── 編集：下の道具は1本のガラスの帯。押すと沈む。少しずつ遅れて上がる ── */
+#app.lg #edit{left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));padding:6px;gap:2px;border-radius:var(--r-pill);background:var(--lgSheen),rgba(var(--lgT),max(var(--lg2),.72));box-shadow:var(--lgRim),var(--lgSh);transform:translateY(160%);transition:transform var(--d3) var(--e-rel)}
+#app.lg:not(.nb) #edit{-webkit-backdrop-filter:blur(var(--lgB)) saturate(1.7);backdrop-filter:blur(var(--lgB)) saturate(1.7)}
+#app.lg #edit.on{transform:none}
+#app.lg #edit button{flex:1;max-width:none;height:60px;border-radius:calc(var(--r-pill));gap:3px;justify-content:center;font-size:10.5px;letter-spacing:.02em;color:var(--lgInk);opacity:0;transform:translateY(10px);transition:opacity var(--d2) var(--e-out),transform var(--d3) var(--e-rel),background-color var(--d1)}
+#app.lg #edit.on button{opacity:1;transform:none}
+#app.lg #edit.on button:nth-child(2){transition-delay:25ms}#app.lg #edit.on button:nth-child(3){transition-delay:50ms}#app.lg #edit.on button:nth-child(4){transition-delay:75ms}#app.lg #edit.on button:nth-child(5){transition-delay:100ms}#app.lg #edit.on button:nth-child(n+6){transition-delay:125ms}
+#app.lg #edit button:active{background:rgba(255,255,255,.12);transform:scale(.94);transition-delay:0ms}
+#app.lg #edit button i{width:28px!important;height:28px!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+#app.lg #edit svg{width:22px;height:22px;stroke-width:1.6}
+#app.lg #edit [data-e=done]{background:var(--ac);color:#0b1220;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+#app.lg #edit [data-e=done] svg{stroke:#0b1220}
+#app.lg #edit .tip{position:absolute;top:auto;bottom:calc(100% + 10px);left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:80%;padding:7px 14px;border-radius:var(--r-pill);background:rgba(var(--lgT),.6);box-shadow:var(--lgRim);font-size:12px;color:var(--lgInk);opacity:1;transition:opacity var(--d3) var(--e-out),transform var(--d3) var(--e-out)}
+#app.lg #edit .tip.gone{opacity:0;transform:translate(-50%,-6px)}
+#app.lg #edtop{top:calc(8px + env(safe-area-inset-top));padding:0 12px}
+#app.lg #edtop button{height:36px;padding:0 16px;border-radius:var(--r-pill);background:var(--lgSheen),rgba(var(--lgT),max(var(--lg2),.7));box-shadow:var(--lgRim),0 6px 16px -6px rgba(0,0,0,.5);color:var(--lgInk);font-size:13px;transition:transform var(--d1) var(--e-press)}
+#app.lg #edtop button:active{transform:scale(.94)}
+#app.lg.selm #edtop [data-et=sel]{background:var(--ac);color:#0d1420}
+#app.lg #selbar{background:var(--lgSheen),rgba(var(--lgT),max(var(--lg3),.9));box-shadow:var(--lgRim),var(--lgSh);border-radius:var(--r-l)}
+/* ホームの設定の板：上の札はすべる印 */
+#app.lg .stab{position:sticky;top:-2px;gap:0;padding:4px;margin:0 0 14px;border-radius:var(--r-pill);background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.06),inset 0 1px 2px rgba(0,0,0,.2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+#app.lg .stab button{position:relative;z-index:1;height:36px;background:none!important;color:rgba(255,255,255,.62);font-size:12.5px;white-space:nowrap;transition:color var(--d2)}
+#app.lg .stab button.on{color:#fff;font-weight:500}
+#app.lg .stab .ind{position:absolute;top:4px;bottom:4px;left:0;border-radius:var(--r-pill);background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.13));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 12px -4px rgba(0,0,0,.5);transition:transform var(--d3) var(--e-rel),width var(--d3) var(--e-rel)}
+#app.lg #sbox h3{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#app.lg .stgo{height:32px;padding:0 14px;border-radius:var(--r-pill);background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1);font-size:12px;font-weight:500;color:var(--ac);transition:transform var(--d1) var(--e-press)}
+#app.lg .stgo:active{transform:scale(.94)}
+#app.lg #sbox .row{font-size:14.5px}
+.rms #app.lg #edit button,.rms #app.lg #edit{transition-duration:0ms!important;transition-delay:0ms!important}
+#app.lg #sbox .qt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+#app.lg #sbox .qt .row{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:76px;padding:12px 14px;border:0;border-radius:var(--r-m);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.06);font-size:14px;transition:transform var(--d1) var(--e-press),background-color var(--d1)}
+#app.lg #sbox .qt .row:active{transform:scale(.96);background:rgba(255,255,255,.1)}
+#app.lg #sbox .qt .row small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px}
