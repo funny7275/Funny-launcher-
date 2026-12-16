@@ -33,7 +33,7 @@ with sync_playwright() as p:
     # 探す
     E("STUDIO.nav('top')"); E("history.length"); E("while(document.querySelector('#bk')&&window.STUDIO&&document.querySelector('#app').classList.contains('sub'))STUDIO.back()"); st.wait_for_timeout(300)
     st.fill('#q','ぼかし'); st.wait_for_timeout(300); t=E("document.querySelector('#sres').textContent"); ok('設定を探す：「ぼかし」', '板のぼかし' in t, t[:80])
-    click('#sres [data-goto]'); st.wait_for_timeout(600); ok('結果を押す → その分類へ飛び、項目が光る', E("document.querySelector('#tt').textContent") in ('パフォーマンス','すべての機能','壁紙・テーマ','アニメーション') and E("!!document.querySelector('.hl')"), E("document.querySelector('#tt').textContent")); st.screenshot(path=O+'s_search.png')
+    click('#sres [data-goto]'); st.wait_for_timeout(600); ok('結果を押す → その分類へ飛び、項目が光る', E("document.querySelector('#tt').textContent") in ('パフォーマンス','すべての機能','壁紙・テーマ','アニメーション','Liquid Glass') and E("!!document.querySelector('.hl')"), E("document.querySelector('#tt').textContent")); st.screenshot(path=O+'s_search.png')
     E("STUDIO.back()"); st.wait_for_timeout(200); E("document.querySelector('#q').value='';document.querySelector('#q').dispatchEvent(new Event('input',{bubbles:true}))"); st.wait_for_timeout(200)
     # プリセット
     click('[data-pre=scifi]'); st.wait_for_timeout(400); ok('プリセット Sci-Fi → 下書き（世界・字・素材）', E("STUDIO.D.world")=='city' and E("STUDIO.D.ckFont")=='orbitron' and E("STUDIO.D.feel.mat")=='metal' and pv("OB.S.world")=='city')
@@ -43,9 +43,11 @@ with sync_playwright() as p:
     click('[data-pre=\"+\"]'); st.wait_for_timeout(300); E("document.querySelector('#dli').value='わたしのSF'"); E("document.querySelector('#dlg [data-dl=\"0\"]').click()"); st.wait_for_timeout(400)
     ok('いまの設定を自作プリセットに保存', LS('presets') and LS('presets')[0]['name']=='わたしのSF' and 'pages' not in LS('presets')[0]['v'], LS('presets') and LS('presets')[0]['name'])
     # 性能
+    E("STUDIO.nav('perf',{instant:true})"); st.wait_for_timeout(300)  # 0.29：モードは「パフォーマンス」の画面（はじめの画面は「いまの見た目」の札から）
     click('[data-perf=bat]'); st.wait_for_timeout(300); ok('省電力 → 背景なし・止める', E("STUDIO.D.amb")=='off' and E("STUDIO.D.motion")==0 and E("STUDIO.perfOf()")=='bat')
     E("document.querySelector('#ap').click()"); st.wait_for_timeout(700); ok('ホームの背景が止まる', H("FX.FXE.kind")=='')
     click('[data-perf=bal]'); E("document.querySelector('#ap').click()"); st.wait_for_timeout(600)
+    E("STUDIO.back()"); st.wait_for_timeout(300)  # 0.29：パフォーマンスの画面から、はじめの画面へ
     # 機能の ON/OFF
     E("STUDIO.nav('features')"); st.wait_for_timeout(400); click('[data-sw=\"ft.anim\"]'); click('[data-sw=\"ft.secrets\"]'); E("document.querySelector('#ap').click()"); st.wait_for_timeout(700)
     print('DBG anim',E("STUDIO.D.ft"),LS('ft'),H("OB.S.ft"),H("FX.RM")); ok('機能：アニメーションを切る → ホームで動きが0に', H("FX.RM")==True and H("document.querySelector('#app').classList.contains('rm')"))
@@ -80,6 +82,7 @@ with sync_playwright() as p:
     print('DBG bk',json.dumps(LS('pages'))==keep,H("OB.S.pages[0].some(Boolean)"),E("JSON.parse(localStorage.getItem('ob:bk2')).map(x=>x.n)"),E("document.querySelector('#dlg').className")); ok('控えから戻す（戻す前も自動で控える）→ ホームに戻る', json.dumps(LS('pages'))==keep and H("OB.S.pages[0].some(Boolean)") and E("JSON.parse(localStorage.getItem('ob:bk2'))[0].n")=='戻す前のホーム')
     E("STUDIO.back()"); st.wait_for_timeout(200)
     # 戻る
+    E("document.querySelector('[data-int=look]').classList.contains('on')||STUDIO.intToggle('look')"); st.wait_for_timeout(700)  # 0.29：分類は「やりたいこと」の中
     click('[data-nav=icon]'); click('[data-sw=badge]'); E("STUDIO.back()"); st.wait_for_timeout(200); E("STUDIO.back()"); st.wait_for_timeout(400)
     ok('変更があるまま閉じようとすると聞く', E("document.querySelector('#dlg').classList.contains('on')") and '適用' in E("document.querySelector('#dlg').textContent")); st.screenshot(path=O+'s_ask.png'); E("document.querySelector('#dlg .q').click()"); E("document.querySelector('#rv').click()")
     # 見本の動き

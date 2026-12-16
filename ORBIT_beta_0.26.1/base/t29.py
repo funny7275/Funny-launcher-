@@ -8,7 +8,9 @@ with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844})
     s=ctx.new_page(); errs=[]; s.on('pageerror',lambda e: errs.append(str(e.stack or e)[:400])); s.goto('http://127.0.0.1:8765/studio.html'); s.wait_for_timeout(1500); E=s.evaluate
     # はじめの画面
-    ok('はじめの画面：よく変える物の札が4つ', E("document.querySelectorAll('#pg .qk button').length")==4)
+    s.wait_for_timeout(800)
+    ok('はじめの画面：ホームの絵に部品の名前の札（4つ以上）と「いまの見た目」', E("document.querySelectorAll('#callo .co').length")>=4 and E("document.querySelectorAll('#pg .now .tk').length")>=5, E("[...document.querySelectorAll('#callo .co')].map(b=>b.textContent)"))
+    E("STUDIO.intToggle('look')"); s.wait_for_timeout(700)  # 0.29：分類は「やりたいこと」の中。開いてから押す
     ok('すべての分類が5つの分け方のどこかにある', E("STUDIO.CATS.every(c=>STUDIO.NGRP.some(g=>g[1].includes(c.id)))"), E("STUDIO.CATS.filter(c=>!STUDIO.NGRP.some(g=>g[1].includes(c.id))).map(c=>c.id)"))
     ok('分類の行が全部ある（21）', E("document.querySelectorAll('#pg .grp [data-nav]').length")>=21, E("document.querySelectorAll('#pg .grp [data-nav]').length"))
     ok('お気に入り・変更の履歴・プリセットが残っている', all(E("[!!document.querySelector('[data-nav=hist]'),document.querySelector('#pg').textContent.includes('お気に入り'),!!document.querySelector('[data-pre=default]')]")))
