@@ -90,3 +90,16 @@
 #app.lg #sbox .qt .row{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:76px;padding:12px 14px;border:0;border-radius:var(--r-m);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.06);font-size:14px;transition:transform var(--d1) var(--e-press),background-color var(--d1)}
 #app.lg #sbox .qt .row:active{transform:scale(.96);background:rgba(255,255,255,.1)}
 #app.lg #sbox .qt .row small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px}
+/* ── 0.29：触って選ぶ（編集中に、指の下の部品に輪と名前）── */
+#ptRing{position:fixed;z-index:58;pointer-events:none;border-radius:var(--rr,22px);box-shadow:0 0 0 1.5px hsla(var(--hue),90%,78%,.95),0 0 0 6px hsla(var(--hue),90%,70%,.16),0 10px 30px -8px rgba(0,0,0,.5);opacity:0;transform:scale(1.06);transition:opacity var(--d2) var(--e-out),transform var(--d3) var(--e-rel),left var(--d3) var(--e-out),top var(--d3) var(--e-out),width var(--d3) var(--e-out),height var(--d3) var(--e-out)}
+#ptRing.on{opacity:1;transform:none}
+#ptRing b{position:absolute;left:50%;top:-30px;transform:translateX(-50%);white-space:nowrap;font:600 11.5px/24px var(--fn,system-ui);letter-spacing:.04em;padding:0 11px;border-radius:999px;color:#fff;background:rgba(18,20,27,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 .5px rgba(255,255,255,.14),0 6px 18px -6px rgba(0,0,0,.6)}
+#ptRing.up b{top:auto;bottom:-30px}
+#panel .ph{gap:10px}#panel .pti{width:30px;height:30px;flex:none;border-radius:10px;display:grid;place-items:center;background:hsla(var(--hue),70%,60%,.16);box-shadow:inset 0 0 0 .5px hsla(var(--hue),80%,80%,.3)}#panel .pti svg{width:17px;height:17px;fill:none;stroke:hsl(var(--hue) 85% 80%);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#panel .ph b{flex:1}#panel .ptgo{font-size:12px;padding:0 12px;height:30px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14);color:inherit;margin-right:6px}#panel .ptgo:active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){#ptRing{transition:opacity 0s}}
+/* ホームの設定の板：その場で変える部品の入口 */
+.hprt{margin:4px 0 14px}.hprt p{font-size:12px;font-weight:600;letter-spacing:.04em;opacity:.7;margin:0 4px 8px;display:flex;gap:8px;align-items:baseline}.hprt p small{font-weight:400;opacity:.7}
+.hprt>div{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:2px 4px 4px}.hprt>div::-webkit-scrollbar{display:none}
+.hprt button{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:68px;padding:10px 0 8px;border-radius:18px;font-size:11px;color:inherit;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1);transition:transform var(--d1) var(--e-press)}.hprt button:active{transform:scale(.94)}
+.hprt i{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:hsla(var(--hue),70%,60%,.16);box-shadow:inset 0 0 0 .5px hsla(var(--hue),80%,80%,.3)}.hprt svg{width:18px;height:18px;fill:none;stroke:hsl(var(--hue) 85% 82%);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

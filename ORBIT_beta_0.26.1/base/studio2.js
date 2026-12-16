@@ -141,7 +141,7 @@ document.addEventListener('pointerdown',e=>{const r=e.target.closest&&e.target.c
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{$$('.blk.drag').forEach(b=>setTimeout(()=>b.classList.remove('drag'),220))},true));
 document.addEventListener('input',e=>{const r=e.target;if(!(r.dataset&&r.dataset.rng))return;bubSet(r);if(/^lg|^feel\.hue|blurFx/.test(r.dataset.rng)){const g=$('#gpv');if(g)g.innerHTML=gpvInner()}});
 /* ── ホームから「この設定」へ（ob:stgo＝"分類" か "分類:設定の名前"） ── */
-function stGo(){let g=null;try{g=localStorage.getItem('ob:stgo');if(g)localStorage.removeItem('ob:stgo')}catch(_){}if(!g)return false;const[cid,k]=g.split(':');if(!catOf(cid)&&PGN[cid]==null)return false;
+function stGo(){let g=null;try{g=localStorage.getItem('ob:stgo');if(g&&/^part:/.test(g))return false;if(g)localStorage.removeItem('ob:stgo')}catch(_){}if(!g)return false;const[cid,k]=g.split(':');if(!catOf(cid)&&PGN[cid]==null)return false;
  closeDlg();QRY='';fxEnd();NAV=['top'];nav(cid,{instant:true});const c=catOf(cid);if(c&&k){const i=c.items.findIndex(it=>it.k===k);if(i>=0){if(c.items[i].adv&&!OPENADV[cid]){OPENADV[cid]=1;draw(true)}setTimeout(()=>{const n=$('#i'+cid+'-'+i);if(n){n.scrollIntoView({block:'center'});(n.firstElementChild&&n.firstElementChild.classList.contains('grp')?n.firstElementChild:n).classList.add('hl')}},80)}}return true}
 {const o0=window.ORBIT_N.on;window.ORBIT_N.on=function(t,j){o0.call(this,t,j);if(t==='resume')stGo()}}
 addEventListener('storage',e=>{if(e.key==='ob:stgo'&&e.newValue)stGo()});

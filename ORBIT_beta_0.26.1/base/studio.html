@@ -26,10 +26,10 @@ const read=()=>{try{return JSON.parse(localStorage.getItem('ob:s')||'{}')||{}}ca
 const sp=p=>{const i=p.indexOf('.');return i<0?[p]:[p.slice(0,i),p.slice(i+1)]};
 const getp=(o,p)=>{const[a,b]=sp(p);if(b==null)return o[a];return o[a]==null?undefined:o[a][b]};
 const setp=(o,p,v)=>{const[a,b]=sp(p);if(b==null){if(v===undefined)delete o[a];else o[a]=clone(v);return}if(o[a]==null||typeof o[a]!=='object')o[a]={};if(v===undefined)delete o[a][b];else o[a][b]=clone(v)};
-const defOf=p=>{const[a,b]=sp(p);if(b==null)return DEFS[a];if(a==='feel')return FEEL0[b];if(a==='ft')return FTDEF[b];if(a==='auto')return(DEFS.auto||{})[b];if(a==='mo')return(DEFS.mo||{})[b];return undefined};
+const defOf=p=>{const[a,b]=sp(p);if(b==null)return DEFS[a];if(a==='feel')return FEEL0[b];if(a==='ft')return FTDEF[b];if(a==='auto')return(DEFS.auto||{})[b];if(a==='mo')return(DEFS.mo||{})[b];if(a==='fd')return(DEFS.fd||{})[b];return undefined};
 const val=p=>{const v=getp(D,p);return v==null?defOf(p):v};
 let BASE=read(),D=clone(BASE);
-function diff(a,b){const out=[],ks=new Set([...Object.keys(a),...Object.keys(b)]);ks.forEach(k=>{if(KEYX.has(k))return;const x=a[k],y=b[k];if(['feel','ft','auto','wel'].includes(k)&&((x&&typeof x==='object')||(y&&typeof y==='object'))){new Set([...Object.keys(x||{}),...Object.keys(y||{})]).forEach(s=>{if(JSON.stringify((x||{})[s])!==JSON.stringify((y||{})[s]))out.push(k+'.'+s)})}else if(JSON.stringify(x)!==JSON.stringify(y))out.push(k)});return out}
+function diff(a,b){const out=[],ks=new Set([...Object.keys(a),...Object.keys(b)]);ks.forEach(k=>{if(KEYX.has(k))return;const x=a[k],y=b[k];if(['feel','ft','auto','wel','fd'].includes(k)&&((x&&typeof x==='object')||(y&&typeof y==='object'))){new Set([...Object.keys(x||{}),...Object.keys(y||{})]).forEach(s=>{if(JSON.stringify((x||{})[s])!==JSON.stringify((y||{})[s]))out.push(k+'.'+s)})}else if(JSON.stringify(x)!==JSON.stringify(y))out.push(k)});return out}
 /* ── 項目の定義 ── t: sw（つまみ）seg（選ぶ）rng（すべらせる）act（押す）note（説明）x（専用の画面）。adv=くわしい設定、apk=アプリ版だけ */
 const G={home:'M4 11l8-7 8 7v9H4zM10 20v-5h4v5',icon:'M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z',folder:'M3 7h6.5l2 2H21v10H3z',drawer:'M5 5h4v4H5zM15 5h4v4h-4zM5 15h4v4H5zM15 15h4v4h-4z',widget:'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z',search:'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.5 15.5L20 20',gesture:'M4 12h13M13 8l4 4-4 4M4 7v10',anim:'M3 13c3-7 6-7 9 0s6 7 9 0',haptic:'M9 4h6v16H9zM5 8v8M19 8v8',theme:'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4',notif:'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',auto:'M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4M12 8v4l3 2',system:'M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1',privacy:'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z',backup:'M12 4v10M8 10l4 4 4-4M5 19h14',perf:'M5 17a7 7 0 1 1 14 0M12 17l4-5',adv:'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',feat:'M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7zM16 12h.01',layout:'M4 4h16v16H4zM4 10h16M10 10v10',apppop:'M5 13h6v7H5zM9 13V9a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4',live:'M4 4h16v16H4zM7 13h2.5l1.5-3 2 6 1.5-3H17'};/* 0.27：3つの分類の絵が無く空になっていたのを足した */
 const svg=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
@@ -438,5 +438,5 @@ function cmpOpen(pk){const L=PRESETS.map(([k,n,v])=>[k,n,v]).concat((D.presets||
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cmp],[data-hu]');if(!b)return;e.stopPropagation();vib(5);if(b.dataset.cmp!=null){cmpOpen(null);return}const h=ST.hist[+b.dataset.hu];if(!h)return;h.ch.forEach(c=>setp(D,c.k,c.f==null?undefined:clone(c.f)));changed();toast('その変更の前に戻しました（下書き）。よければ「適用」')},true);
 Object.assign(window.STUDIO,{get ST(){return ST},cmpOpen,histPage,itemByFid});draw();Object.defineProperty(window.STUDIO,'ST',{get:()=>ST,configurable:true});
 
-/*ST2*/
+/*ST2*//*ST3*/
 </script></body></html>
