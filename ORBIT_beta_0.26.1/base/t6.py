@@ -29,7 +29,7 @@ with sync_playwright() as p:
     E("OB.S.pages[%d][0]={t:'a',id:'YouTube2'};OB.S.pages[%d][0]=null"%(n,n)); E("OB.S.pages[%d][3]=OB.S.pages[0].find(Boolean)"%(n+1)); E("FX.pageMove(%d,-1)"%(n+1)); ok('ページを入れ替える', E("OB.S.pages[%d].some(Boolean)"%n) and not E("OB.S.pages[%d].some(Boolean)"%(n+1)))
     ok('1ページ目は動かせない・消せない', E("FX.pageMove(0,1)")==False and E("FX.pageDel(0)")==False and E("FX.pageMove(1,-1)")==False)
     E("FX.pageDel(%d)"%(n+1)); ok('ページを消す → 元に戻せる', E("OB.S.pages.length")==n+1 and E("document.querySelector('#hist').classList.contains('on')"))
-    E("document.querySelector('#edit [data-e=done]')&&document.querySelector('#edit [data-e=done]').click()"); pg.wait_for_timeout(300)
+    E("document.querySelector('#cxtop [data-cxt=done]')&&document.querySelector('#cxtop [data-cxt=done]').click()"); pg.wait_for_timeout(300)
     # 案内
     E("FX.onboard(true)"); pg.wait_for_timeout(400); ok('案内：1枚目', 'ようこそ' in E("document.querySelector('#onb').textContent")); pg.screenshot(path=O+'g_onb1.png')
     [E("document.querySelector('#onb [data-ob=next]').click()") for _ in range(5)]; pg.wait_for_timeout(300); E("document.querySelector('#onb [data-ob=\"w:deep\"]').click()"); pg.wait_for_timeout(1500); ok('案内：世界を選ぶと その場で変わる', E("OB.S.world")=='deep'); pg.screenshot(path=O+'g_onb2.png')

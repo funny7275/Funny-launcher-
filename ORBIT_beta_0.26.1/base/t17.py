@@ -1,5 +1,6 @@
 import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
+import sys as _s;_s.path.insert(0,_B);import tcx as X
 O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:240])
 with sync_playwright() as p:
@@ -35,6 +36,6 @@ with sync_playwright() as p:
     g.add_init_script("window.OrbitNative={apps:()=>'[]',vibrate(){},battery:()=>'{}',state:()=>'{}',showWallpaper(){},animScale:()=>0,notifGranted:()=>false};localStorage.setItem('ob:s',JSON.stringify({onb:1,permAskV:10}))"); g.goto('http://127.0.0.1:8765/orbit_apk.html'); g.wait_for_timeout(1200)
     ok('Android のアニメーション速度がオフ → 動きを止める', g.evaluate("document.documentElement.classList.contains('rm')") and g.evaluate("FX.ASC")==0); ok('端末：エラーなし', not e2, e2); b.close()
     b=p.chromium.launch(); s=b.new_page(viewport={'width':390,'height':844}); e3=[]; s.on('pageerror',lambda e: e3.append(str(e)[:300])); s.goto('http://127.0.0.1:8765/studio.html'); s.wait_for_timeout(1500)
-    t=s.evaluate("JSON.stringify(CATS.map(c=>c.items.map(i=>i.l||'')))"); ok('Studio：速さ・弾み・モーションエディター・さし色', all(x in t for x in ['モーションエディター','速さ（大きいほどゆっくり）','弾み','さし色']))
-    s.evaluate("STUDIO.nav('anim')"); s.wait_for_timeout(300); ok('Studio：エラーなし', not e3, e3); b.close()
+    ok('Studio：速さ・弾み・モーションエディター・さし色', X.keys_in(s.evaluate,'motion',['mo.spd','mo.bounce']) and X.labels_in(s.evaluate,'motion',['モーションエディター','速さ（大きいほどゆっくり）','弾み']) and X.keys_in(s.evaluate,'wall',['dyn']))
+    s.evaluate("STUDIO.nav('motion')"); s.wait_for_timeout(300); ok('Studio：エラーなし', not e3, e3); b.close()
 print('RESULT',sum(R),'/',len(R))

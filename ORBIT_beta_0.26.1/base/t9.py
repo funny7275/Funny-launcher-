@@ -8,7 +8,7 @@ with sync_playwright() as p:
     h=ctx.new_page(); errs=[]; h.on('pageerror',lambda e: errs.append(str(e.stack or e)[:300])); h.goto('http://127.0.0.1:8765/orbit.html'); h.wait_for_timeout(1000); E=h.evaluate
     def hold(x,y,ms=700): h.mouse.move(x,y); h.mouse.down(); h.wait_for_timeout(ms); h.mouse.up(); h.wait_for_timeout(350)
     e=E("(()=>{const p=OB.S.pages[0],i=p.lastIndexOf(null),c=i%4,r=Math.floor(i/4)+2;return [10+(c+.5)*92.5,10+(r+.5)*117.3]})()")
-    hold(*e); E("document.querySelector('#edit [data-e=widget]').click()"); h.wait_for_timeout(500)
+    hold(*e); E("document.querySelector('.cx-onhome [data-tool=widget]').click()"); h.wait_for_timeout(500)
     t=E("document.querySelector('#wpick').textContent"); ok('置く物の板：ORBIT の部品とスマートフォルダ（ブラウザでも）', 'ORBIT の部品' in t and 'スマートフォルダ' in t and 'メモ' in t, t[:90]); h.screenshot(path=O+'p_pick.png')
     E("document.querySelector('#wpick [data-o=batt]').click()"); h.wait_for_timeout(500)
     ok('電池を置く → 2×1 の部品', E("OB.S.pages.flat().some(x=>x&&x.t==='o'&&x.k==='batt'&&x.w===2&&x.h===1)"))
@@ -49,10 +49,11 @@ with sync_playwright() as p:
     ok('アイコンパック：絵の住所にパックが付く', E("(OB.S.ipack='x.pack',FX.iconUrl('0:a/b'))")=='/icon/?id=0%3Aa%2Fb&pk=x.pack' and E("(OB.S.ipack='',FX.iconUrl('0:a/b'))")=='/icon/?id=0%3Aa%2Fb')
     # Studio
     st=ctx.new_page(); st.on('pageerror',lambda e: errs.append('studio:'+str(e)[:300])); st.goto('http://127.0.0.1:8765/studio.html'); st.wait_for_timeout(1500); S2=st.evaluate
-    S2("STUDIO.nav('folder')"); st.wait_for_timeout(500); t=S2("document.querySelector('#pg').textContent"); ok('Studio：フォルダに近道・スマートフォルダの数', 'フォルダの中にアプリの近道' in t and '出す数' in t)
-    S2("document.querySelector('[data-sw=\"ft.fsc\"]').click()"); S2("document.querySelector('#ap').click()"); st.wait_for_timeout(600); ok('近道を切る → ホームに反映', E("OB.S.ft.fsc")==0)
-    S2("STUDIO.back();STUDIO.nav('widget')"); st.wait_for_timeout(400); S2("document.querySelector('[data-seg=stackSec][data-v=\"10\"]').click()"); S2("document.querySelector('#ap').click()"); st.wait_for_timeout(600); ok('スタックの自動めくり 10秒 → ホームに反映', E("OB.S.stackSec")==10)
-    S2("STUDIO.back();STUDIO.nav('icon')"); st.wait_for_timeout(400); ok('Studio：アイコンパック（ブラウザでは案内）', 'アイコンパック' in S2("document.querySelector('#pg').textContent")); st.screenshot(path=O+'p_studio.png')
+    PG="document.querySelector('.cx-sh.on .cx-pg:last-child')"
+    S2("STUDIO.nav('folder')"); st.wait_for_timeout(500); t=S2(PG+".textContent"); ok('Studio：フォルダに近道・スマートフォルダの数', 'アプリの近道' in t and '出す数' in t and S2(PG+".querySelector('[data-sw=\"ft.fsc\"]')!=null"))
+    S2(PG+".querySelector('[data-sw=\"ft.fsc\"]').click()"); st.wait_for_timeout(800); ok('近道を切る → ホームに反映', E("OB.S.ft.fsc")==0)
+    S2("STUDIO.nav('widget')"); st.wait_for_timeout(500); S2("[...document.querySelectorAll('.cx-sh.on [data-seg=stackSec]')].find(b=>b.dataset.v==='10').click()"); st.wait_for_timeout(800); ok('スタックの自動めくり 10秒 → ホームに反映', E("OB.S.stackSec")==10)
+    S2("STUDIO.nav('icon')"); st.wait_for_timeout(500); ok('Studio：アイコンパック（ブラウザでは案内）', 'アイコンパック' in S2(PG+".textContent")); st.screenshot(path=O+'p_studio.png')
     # 橋のまね：権限をこちらから頼む
     b2=p.chromium.launch(); c2=b2.new_context(viewport={'width':390,'height':844},has_touch=True); q=c2.new_page(); e2=[]; q.on('pageerror',lambda e: e2.append(str(e)[:300]))
     q.add_init_script("""window.__O=[];window.OrbitNative={apps:()=>JSON.stringify(['電話','メモ','カメラ'].map((n,i)=>({id:'i'+i,pkg:'p'+i,name:n,cat:i}))),vibrate(){},battery:()=>'{"level":64,"charging":false}',showWallpaper(){},state:()=>JSON.stringify({home:'other',notif:false,cal:false}),notifGranted:()=>false,openSettings(k){__O.push(k);return true},requestCalendar(){__O.push('cal')},requestHome(){__O.push('home')},media:()=>'{"on":false}'};localStorage.setItem('ob:s',JSON.stringify({onb:1,cols:4,rows:6,badge:0}))""")

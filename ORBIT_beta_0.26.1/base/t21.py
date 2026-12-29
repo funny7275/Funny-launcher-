@@ -1,5 +1,6 @@
 import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
+import sys as _s;_s.path.insert(0,_B);import tcx as X
 import json
 O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:240])
@@ -23,7 +24,7 @@ with sync_playwright() as p:
     ok('「元に戻して終わる」→ 入った時の配置', sig()==s0 and not E("OB.EDIT"))
     E("document.querySelector('#hist [data-h=u]').click()"); h.wait_for_timeout(200); ok('やめた事も ↶ で戻せる', sig()!=s0); E("document.querySelector('#hist [data-h=r]').click()"); h.wait_for_timeout(200)
     E("setEdit(true)"); E("document.querySelector('#edtop [data-et=cancel]').click()"); h.wait_for_timeout(200); ok('何も変えていなければ確かめずに終わる', not E("OB.EDIT") and not E("!!document.querySelector('.w2ask')"))
-    E("setEdit(true)"); E("removeItem(OB.S.pages[0][%d])"%apps[0]); E("document.querySelector('#edit [data-e=done]').click()"); h.wait_for_timeout(300); ok('「できた」は変えたまま残る', sig()!=s0); E("document.querySelector('#hist [data-h=u]').click()"); h.wait_for_timeout(300)
+    E("setEdit(true)"); E("removeItem(OB.S.pages[0][%d])"%apps[0]); E("document.querySelector('#cxtop [data-cxt=done]').click()"); h.wait_for_timeout(300); ok('「できた」は変えたまま残る', sig()!=s0); E("document.querySelector('#hist [data-h=u]').click()"); h.wait_for_timeout(300)
     # ---------- 選ぶ ----------
     E("setEdit(true)"); h.wait_for_timeout(350); E("document.querySelector('#edtop [data-et=sel]').click()"); h.wait_for_timeout(250)
     ok('選ぶ：下に選ぶ板・編集の板は隠れる', E("document.querySelector('#selbar').classList.contains('on')") and E("document.querySelector('#app').classList.contains('selm')"))
@@ -94,13 +95,14 @@ with sync_playwright() as p:
     ok('ループ：1ページ目から右へ払う → 最後のページ', E("FX.CUR")==last, E("FX.CUR"))
     E("OB.S.pgLoop=0;FX.goPage(%d)"%last); h.wait_for_timeout(300); E("FX.goPage(%d)"%(last+1)); ok('ループを切ると最後で止まる', E("FX.CUR")==last)
     # 設定画面
-    E("settings()"); h.wait_for_timeout(300); E("document.querySelector('#sbox [data-st=\"2\"]').click()"); h.wait_for_timeout(200)
-    ok('設定：ページごとに「名前」「複製」', E("document.querySelectorAll('#sbox [data-pg2^=name]').length")==E("OB.S.pages.length") and E("document.querySelectorAll('#sbox [data-pg2^=dup]').length")==E("OB.S.pages.length"))
-    ok('設定：名前が見える', '「仕事」' in E("document.querySelector('#sbox').textContent"))
-    E("document.querySelector('#sbox [data-k2=dropMode][data-v=swap]').click()"); ok('設定：置く先にアイコンがある時を選ぶ', E("OB.S.dropMode")=='swap')
-    E("document.querySelector('#sbox [data-sw2=pgLoop]').click()"); ok('設定：ループ', E("OB.S.pgLoop")==1)
-    E("document.querySelector('#sbox [data-k2=dotSt][data-v=num]').click()"); ok('設定：印の形がすぐ変わる', E("document.querySelector('#dots').classList.contains('ds-num')"))
-    h.screenshot(path=O+'E_set.png'); E("closeSheet()")
+    E("settings()"); h.wait_for_timeout(500); ok('設定（0.29：編集の板の目次が半分まで）', E("OB.EDIT") and E("FX.CXH.sh.open") and E("FX.CXH.sh.det")=='half' and X.sel(E)==None)
+    X.tgo(E,'page'); h.wait_for_timeout(500)
+    ok('設定：ページごとに「名前」「複製」', E("document.querySelectorAll('.cx-onhome .cx-pg:last-child [data-pga^=name]').length")==E("OB.S.pages.length") and E("document.querySelectorAll('.cx-onhome .cx-pg:last-child [data-pga^=dup]').length")==E("OB.S.pages.length"))
+    ok('設定：名前が見える', '仕事' in E("document.querySelector('.cx-onhome .cx-pg:last-child').textContent"))
+    X.sw(E,'pgLoop'); h.wait_for_timeout(150); ok('設定：ループ', E("OB.S.pgLoop")==1)
+    X.seg(E,'dotSt','num'); h.wait_for_timeout(150); ok('設定：印の形がすぐ変わる', E("document.querySelector('#dots').classList.contains('ds-num')"))
+    E("FX.CXH.back()"); h.wait_for_timeout(350); X.tgo(E,'layout'); h.wait_for_timeout(500); X.seg(E,'dropMode','push'); h.wait_for_timeout(150); m1=E("OB.S.dropMode"); X.seg(E,'dropMode','swap'); h.wait_for_timeout(150); ok('設定：置く先にアイコンがある時を選ぶ', m1=='push' and E("OB.S.dropMode")=='swap')
+    h.screenshot(path=O+'E_set.png'); E("document.querySelector('#cxtop [data-cxt=done]').click()"); h.wait_for_timeout(300)
     ok('エラーなし', not errs, errs[:3])
     b.close()
 print(sum(R),'/',len(R))

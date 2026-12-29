@@ -1,5 +1,6 @@
 import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
+import sys as _s;_s.path.insert(0,_B);import tcx as X
 import json,datetime
 O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:240])
@@ -45,5 +46,5 @@ with sync_playwright() as p:
     E("OB.widgetPicker&&0"); E("FX.widgetPicker?FX.widgetPicker():widgetPicker()") if False else None
     ok('エラーなし', not errs, errs); b.close()
     b=p.chromium.launch(); s=b.new_page(viewport={'width':390,'height':844}); e3=[]; s.on('pageerror',lambda e: e3.append(str(e)[:300])); s.goto('http://127.0.0.1:8765/studio.html'); s.wait_for_timeout(1500)
-    ok('Studio：ライブタイル・ウィジェットエディター', 'ライブタイル・ウィジェットエディター' in s.evaluate("document.body.textContent")); ok('Studio：エラーなし', not e3, e3); b.close()
+    ok('Studio：ライブタイル・ウィジェットエディター', X.keys_in(s.evaluate,'icon',['ft.live']) and X.keys_in(s.evaluate,'widget',['ft.cw']) and X.labels_in(s.evaluate,'widget',['ウィジェットエディター'])); ok('Studio：エラーなし', not e3, e3); b.close()
 print('RESULT',sum(R),'/',len(R))

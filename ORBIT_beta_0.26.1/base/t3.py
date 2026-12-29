@@ -1,5 +1,6 @@
 import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
+import sys as _s;_s.path.insert(0,_B);import tcx as X
 O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:200])
 with sync_playwright() as p:
@@ -29,13 +30,13 @@ with sync_playwright() as p:
     ok('同じ所を3回押しても波の花は出ない（0.23で無くした）', not E("!!OB.S.found.triple")); 
     night(11,10,16,11); ok('ぞろ目の時刻（11:11）→ 時計が光る', E("document.querySelector('#clock b').classList.contains('zo')") and E("!!OB.S.found.zorome")); night()
     # ── 板
-    hold(*e); w=E("(()=>{const r=document.querySelector('#edit [data-e=world]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); pg.mouse.click(*w); pg.wait_for_timeout(500)
+    hold(*e); ok('0.29：編集の板が出る', E("document.querySelector('.cx-onhome.on')!=null")); X.tgo(E,'wall'); pg.wait_for_timeout(450); ok('0.29：背景 → 「世界の中身」', X.sel(E)=='wall' and X.act(E,'世界の中身')); pg.wait_for_timeout(600)
     ok('世界の板：基本は4項目＋見出し（くわしくは閉じている）', E("FE.PANEL")=='world' and E("document.querySelectorAll('#panel .sec').length")>=5 and E("document.querySelectorAll('#panel .sec.on').length")==0, E("document.querySelectorAll('#panel .pi').length")); pg.screenshot(path=O+'d_panel.png')
     tap('#panel [data-world=deep]'); pg.wait_for_timeout(1500); ok('深海へ（演出つき）→ 素材は液体', E("OB.S.world")=='deep' and E("OB.S.feel.mat")=='liquid' and 'm-liquid' in E("document.querySelector('#app').className"))
     tap('#panel [data-sec=els]'); ok('「中身を選ぶ」を開く → 深海の要素8個', E("document.querySelectorAll('#panel [data-k^=\"wel.\"]').length")==8)
     n0=E("FX.FXE.n"); tap('#panel [data-k=\"wel.jelly\"]'); ok('くらげを切る → 保存される', E("OB.S.wel['deep.jelly']")==0)
     pg.screenshot(path=O+'d_els.png')
-    E("FE.closePanel()"); pg.wait_for_timeout(350); E("document.querySelector('#edit [data-e=done]').click()"); pg.wait_for_timeout(500)
+    E("FE.closePanel()"); pg.wait_for_timeout(350); ok('0.29：閉じると編集の板に戻る', E("document.querySelector('.cx-onhome.on')!=null") and X.sel(E)=='wall'); E("document.querySelector('#cxtop [data-cxt=done]').click()"); pg.wait_for_timeout(500)
     l=E("[FX.WD.deep.lan.x,FX.WD.deep.lan.y]"); E("FX.emptyTap({clientX:%f,clientY:%f,timeStamp:performance.now()})"%tuple(l)); pg.wait_for_timeout(200); ok('深海の夜：灯りに触れる → 正体', E("!!OB.S.found.lantern"), l)
     E("FX.pickWorld('garden')"); pg.wait_for_timeout(1300); night(13,3,10); ok('庭：4月は春', E("FX.SKY.sea()")==0)
     bg=E("[FX.WD.garden.bug.x,FX.WD.garden.bug.y]"); E("FX.emptyTap({clientX:%f,clientY:%f,timeStamp:performance.now()})"%tuple(bg)); pg.wait_for_timeout(150); ok('庭：ちょうに触れる → 逃げる', E("FX.WD.garden.bug.flee")>0 and E("!!OB.S.found.butterfly"))
@@ -71,9 +72,9 @@ with sync_playwright() as p:
     ok('時計の字：100種以上を同梱', E("FX.CKF.length")>=100, E("FX.CKF.length"))
     ld=E("(async()=>{await document.fonts.load(\"40px 'ck-dseg7'\",'12:34');await document.fonts.load(\"40px 'ck-bungee-shade'\",'12:34');return document.fonts.check(\"40px 'ck-dseg7'\",'12:34')&&document.fonts.check(\"40px 'ck-bungee-shade'\",'12:34')})()"); ok('字が実際に読み込まれる（通信なし・埋め込み）', ld)
     ok('時計に適用されている', 'ck-dseg7' in E("getComputedStyle(document.querySelector('#clock b')).fontFamily"))
-    hold(*e); pg.mouse.click(*c); pg.wait_for_timeout(500); ok('編集中に時計を押す → 字を選ぶ一覧', E("document.querySelectorAll('#panel [data-ckf]').length")>5, E("document.querySelectorAll('#panel [data-ckf]').length")); pg.wait_for_timeout(400); pg.screenshot(path=O+'d_font.png')
-    print(E("[...document.querySelectorAll('#panel [data-ckc]')].map(x=>x.dataset.ckc).join('|')")); tap('#panel [data-ckc=\"遊び\"]'); tap('#panel [data-ckf=monoton]'); ok('字を選ぶ → すぐ変わる・保存', E("OB.S.ckFont")=='monoton' and 'ck-monoton' in E("getComputedStyle(document.querySelector('#clock b')).fontFamily")); pg.wait_for_timeout(300); pg.screenshot(path=O+'d_font2.png')
-    E("FE.closePanel()"); pg.wait_for_timeout(300); E("document.querySelector('#edit [data-e=done]').click()"); pg.wait_for_timeout(400)
+    hold(*e); c=E("(()=>{const r=document.querySelector('#clock b').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()"); pg.mouse.click(*c); pg.wait_for_timeout(500); ok('編集中に時計を押す → 字を選ぶ一覧', X.sel(E)=='clock' and E("document.querySelectorAll('.cx-onhome [data-ckf]').length")>5, E("document.querySelectorAll('.cx-onhome [data-ckf]').length")); pg.wait_for_timeout(400); pg.screenshot(path=O+'d_font.png')
+    print(E("[...document.querySelectorAll('.cx-onhome [data-fc]')].map(x=>x.dataset.fc).join('|')")); E("document.querySelector('.cx-onhome [data-fc=\"遊び\"]').click()"); pg.wait_for_timeout(300); E("document.querySelector('.cx-onhome [data-ckf=monoton]').click()"); pg.wait_for_timeout(300); ok('字を選ぶ → すぐ変わる・保存', E("OB.S.ckFont")=='monoton' and 'ck-monoton' in E("getComputedStyle(document.querySelector('#clock b')).fontFamily")); pg.wait_for_timeout(300); pg.screenshot(path=O+'d_font2.png')
+    E("document.querySelector('#cxtop [data-cxt=done]').click()"); pg.wait_for_timeout(400)
     # ── 軽さ
     E("OB.S.amb='off';FX.FXE.sync()"); ok('動きの量 なし → 何も描かない', E("FX.FXE.kind")=='' )
     E("OB.S.amb='std';OB.S.motion=0;FX.FXE.sync()"); pg.wait_for_timeout(300); t1=E("FX.FXE.T"); pg.wait_for_timeout(500); ok('動かす を切る → 静止画（時間が進まない）', E("FX.FXE.T")==t1, t1); E("OB.S.motion=1;FX.FXE.sync()")

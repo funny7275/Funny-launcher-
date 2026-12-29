@@ -38,8 +38,9 @@ with sync_playwright() as p:
     a=pos('a:時計'); pg.mouse.move(*a); pg.mouse.down(); pg.wait_for_timeout(600); pg.mouse.up(); pg.wait_for_timeout(200); ok('長押しで離すと一覧（外す・アプリ情報）', 'ホームから外す' in E("document.querySelector('#menu').textContent")); E("ORBIT_N.back()")
     # 編集と設定
     pg.mouse.move(195,330); pg.mouse.down(); pg.wait_for_timeout(700); pg.mouse.up(); pg.wait_for_timeout(400); ok('空いた所を長押し → 編集', E("OB.EDIT")); pg.screenshot(path=O+'7.png')
-    E("document.querySelector('#edit [data-e=set]').click()"); pg.wait_for_timeout(500); ok('ホームの設定', E("document.querySelector('#sheet').style.display")=='block'); pg.screenshot(path=O+'8.png')
-    E("document.querySelector('#sheet [data-v=\"5x6\"]').click()"); pg.wait_for_timeout(400); ok('グリッド 5×6 にしても何も失わない', E("OB.S.cols")==5 and E("OB.S.pages.flat().filter(Boolean).length")==E("OB.ELS.size")-5, E("[OB.S.pages.flat().filter(Boolean).length,OB.ELS.size]"))
+    ok('編集の板（0.29：設定はここから）', E("document.querySelector('#app').classList.contains('cxed')&&document.querySelector('.cx-onhome.on [data-tgo=layout]')!=null"))
+    E("document.querySelector('.cx-onhome [data-tgo=layout]').click()"); pg.wait_for_timeout(500); ok('ホームの設定（配置）', E("document.querySelector('.cx-onhome .cx-hd[data-tid=layout]')!=null")); pg.screenshot(path=O+'8.png')
+    E("document.querySelector('.cx-onhome [data-grid=\"5x6\"]').click()"); pg.wait_for_timeout(400); ok('グリッド 5×6 にしても何も失わない', E("OB.S.cols")==5 and E("OB.S.pages.flat().filter(Boolean).length")==E("OB.ELS.size")-5, E("[OB.S.pages.flat().filter(Boolean).length,OB.ELS.size]"))
     E("ORBIT_N.back()"); pg.wait_for_timeout(300); pg.screenshot(path=O+'9.png')
     pg.reload(); pg.wait_for_timeout(800); ok('再読み込みしても配置が残る', E("OB.S.cols")==5 and E("OB.S.dock.length")==5)
     ok('誤り0', not errs, errs[:3]); b.close()

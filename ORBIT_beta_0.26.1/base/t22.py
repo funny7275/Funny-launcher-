@@ -1,5 +1,6 @@
 import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
+import sys as _s;_s.path.insert(0,_B);import tcx as X
 import json
 O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:240])
@@ -48,12 +49,10 @@ with sync_playwright() as p:
     E("FX.icxEdit(BY['YouTube'])"); h.wait_for_timeout(200); E("document.querySelector('#icx [data-x=reset]').click()"); h.wait_for_timeout(200)
     ok('このアプリを元に戻す', not E("OB.S.icx['YouTube']") and E(ic+".textContent")=='Y' and E(ic+".style.filter")=='')
     E("ORBIT_N.back()"); ok('戻るで閉じる', not E("!!document.querySelector('#icx')"))
-    E("settings()"); h.wait_for_timeout(300)
-    ok('ホームの設定「見た目」に「アイコンを1つずつ変える」', 'アイコンを1つずつ変える' in E("document.querySelector('#sbox .u23').textContent") and E("document.querySelector('#sbox .u23').style.display")=='')
-    E("document.querySelector('#sbox [data-st=\"1\"]').click()"); h.wait_for_timeout(150); ok('ほかのタブでは隠れる', E("document.querySelector('#sbox .u23').style.display")=='none')
-    E("document.querySelector('#sbox [data-st=\"0\"]').click()"); h.wait_for_timeout(150)
-    E("document.querySelector('#sbox [data-u23=all]').click()"); h.wait_for_timeout(100); E("document.querySelector('.w2ask [data-i=\"0\"]').click()"); h.wait_for_timeout(200)
-    ok('全部元に戻す', E("Object.keys(OB.S.icx).length")==0); E("closeSheet()")
+    E("settings()"); h.wait_for_timeout(500); X.tgo(E,'icon'); h.wait_for_timeout(450); X.more(E); h.wait_for_timeout(300)
+    ok('ホームの設定（0.29：アイコン → もっと細かく）に「1つずつ変えたアイコンを全部元に戻す」', '1つずつ変えたアイコンを全部元に戻す' in E("document.querySelector('.cx-onhome .cx-pg:last-child').textContent") and E("Object.keys(OB.S.icx).length")>0)
+    X.act(E,'1つずつ変えたアイコンを全部元に戻す'); h.wait_for_timeout(300); E("document.querySelector('#cxdlg [data-dl=\"0\"]').click()"); h.wait_for_timeout(300)
+    ok('全部元に戻す', E("Object.keys(OB.S.icx).length")==0); ok('0.29：戻した後は押せない', E("[...document.querySelectorAll('.cx-onhome .cx-pg:last-child [data-act]')].find(b=>b.textContent.includes('全部元に戻す')).disabled")); E("document.querySelector('#cxtop [data-cxt=done]').click()"); h.wait_for_timeout(300)
     ok('エラーなし（ブラウザ）', not errs, errs[:3])
     # ---------- アプリ版（端末のつもり） ----------
     g=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2); errs2=[]
