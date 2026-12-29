@@ -1,5 +1,6 @@
 import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
+import sys as _s;_s.path.insert(0,_B);import tcx as X
 import json
 O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:200])
@@ -25,8 +26,8 @@ with sync_playwright() as p:
     E("document.querySelector('#hist [data-h=r]').click()"); ok('やり直す', lay()==a1 and E("FX.REDO")==1); pg.screenshot(path=O+'h_hist.png')
     # マス目・微調整・名前
     e=E("(()=>{const p=OB.S.pages[0],i=p.indexOf(null),c=i%4,r=Math.floor(i/4)+2;return [10+(c+.5)*92.5,10+(r+.5)*117.3]})()"); pg.mouse.move(*e); pg.mouse.down(); pg.wait_for_timeout(700); pg.mouse.up(); pg.wait_for_timeout(400)
-    ok('編集中はマス目が見える・取り消しが上に出る', E("document.querySelector('#gridv').classList.contains('on')") and E("document.querySelector('#hist').classList.contains('ed')")); pg.screenshot(path=O+'h_grid.png')
-    E("document.querySelector('#edit [data-e=done]').click()"); pg.wait_for_timeout(400); ok('編集を出るとマス目は消える', not E("document.querySelector('#gridv').classList.contains('on')"))
+    ok('編集中はマス目が見える・取り消しが上に出る（0.29：上の帯）', E("document.querySelector('#gridv').classList.contains('on')") and E("document.querySelector('#cxtop').classList.contains('on')") and E("!document.querySelector('#cxtop [data-cxt=undo]').disabled")); pg.screenshot(path=O+'h_grid.png')
+    E("document.querySelector('#cxtop [data-cxt=done]').click()"); pg.wait_for_timeout(400); ok('編集を出るとマス目は消える', not E("document.querySelector('#gridv').classList.contains('on')"))
     it="OB.S.pages[0].find(x=>x&&x.id==='YouTube')"
     E("FX.nudge(%s)"%it); [E("document.querySelector('#nudge [data-n=\"1,0\"]').click()") for _ in range(3)]; E("document.querySelector('#nudge [data-n=\"0,-1\"]').click()"); ok('位置の微調整：4px ずつ動く', E(it+".ox")==12 and E(it+".oy")==-4 and E("OB.ELS.get('a:YouTube').style.translate")=='12px -4px'); pg.screenshot(path=O+'h_nudge.png'); E("document.querySelector('#nudge [data-n=ok]').click()")
     pg.mouse.move(*E("(()=>{const r=OB.ELS.get('a:YouTube').getBoundingClientRect();return [r.left+r.width/2,r.top+30]})()")); pg.mouse.down(); pg.wait_for_timeout(450); pg.mouse.up(); pg.wait_for_timeout(200); mt=E("document.querySelector('#menu').textContent"); ok('長押しの一覧に「名前を変える」「位置を微調整」', '名前を変える' in mt and '位置を微調整' in mt, mt)
@@ -39,12 +40,20 @@ with sync_playwright() as p:
     # ドック
     E("FX.dockAdd(FX.BY['マップ'])"); ok('一覧からドックに追加', E("OB.S.dock.some(x=>x.id==='マップ')")); n=E("OB.S.dock.length");print("NNN",n,E("JSON.stringify(OB.S.dock)"))
     E("OB.S.dockN=%d"%n); E("FX.dockAdd(FX.BY['時計'])"); ok('数の上限を守る', E("OB.S.dock.length")==n)
-    pg.mouse.move(*e); pg.mouse.down(); pg.wait_for_timeout(700); pg.mouse.up(); pg.wait_for_timeout(300); E("document.querySelector('#edit [data-e=set]').click()"); pg.wait_for_timeout(400); t=E("document.querySelector('#sbox').textContent"); ok('ホームの設定：ドック・余白・マス目・手動の控え', all(k in t for k in ['ドックに置ける数','左右の余白','編集中にマス目','手動の控え']))
-    ch0=E("FX.G.ch"); E("document.querySelector('#sbox [data-v4=\"dockOn:0\"]').click()"); pg.wait_for_timeout(300); ok('ドックを隠す → その分ホームが広がる', E("FX.G.ch")>ch0 and E("document.querySelector('#dockbg').style.opacity")=='0', '%.1f→%.1f'%(ch0,E("FX.G.ch")))
-    E("document.querySelector('#sbox [data-v4=\"dockOn:1\"]').click()"); E("document.querySelector('#sbox [data-v4=\"padX:30\"]').click()"); pg.wait_for_timeout(200); ok('左右の余白を変える', E("FX.G.padX")==30); E("document.querySelector('#sbox [data-v4=\"padX:10\"]').click()")
+    E("menuOff()"); pg.wait_for_timeout(200)
+    for _ in range(3):
+        if E("getComputedStyle(document.querySelector('#fold')).display")!='none': E("ORBIT_N.back()"); pg.wait_for_timeout(500)
+    ok('0.29：フォルダとメニューを閉じてから', E("getComputedStyle(document.querySelector('#fold')).display")=='none')
+    e=E("(()=>{const p=OB.S.pages[0],i=p.indexOf(null),c=i%4,r=Math.floor(i/4)+2;return [10+(c+.5)*92.5,10+(r+.5)*117.3]})()"); pg.mouse.move(*e); pg.mouse.down(); pg.wait_for_timeout(700); pg.mouse.up(); pg.wait_for_timeout(400); ok('0.29：空いた所を長押し → 編集の板', E("OB.EDIT") and E("FX.CXH.sh.open")); PG="document.querySelector('.cx-onhome .cx-pg:last-child').textContent"
+    X.tgo(E,'dock'); pg.wait_for_timeout(450); t=E(PG); E("FX.CXH.back()"); pg.wait_for_timeout(350); X.tgo(E,'layout'); pg.wait_for_timeout(450); X.more(E); pg.wait_for_timeout(300); t+=E(PG); E("FX.CXH.back()"); pg.wait_for_timeout(350); X.tgo(E,'backup'); pg.wait_for_timeout(450); t+=E(PG)
+    ok('ホームの設定（0.29：ドック・配置・控え）：ドック・余白・マス目・手動の控え', all(k in t for k in ['置ける数','ドックを出す','左右の余白','編集中にマス目','控えを取る']), t[:200])
+    E("FX.CXH.back()"); pg.wait_for_timeout(350); X.tgo(E,'dock'); pg.wait_for_timeout(450)
+    ch0=E("FX.G.ch"); X.sw(E,'dockOn'); pg.wait_for_timeout(300); ok('ドックを隠す → その分ホームが広がる', E("FX.G.ch")>ch0 and E("document.querySelector('#dockbg').style.opacity")=='0', '%.1f→%.1f'%(ch0,E("FX.G.ch")))
+    X.sw(E,'dockOn'); pg.wait_for_timeout(300); ok('0.29：もう一度押すとドックが戻る', E("OB.S.dockOn")==1); E("FX.CXH.back()"); pg.wait_for_timeout(350); X.tgo(E,'layout'); pg.wait_for_timeout(450); X.seg(E,'padX',30); pg.wait_for_timeout(200); ok('左右の余白を変える', E("FX.G.padX")==30); X.seg(E,'padX',10); pg.wait_for_timeout(200)
+    E("FX.CXH.back()"); pg.wait_for_timeout(350); X.tgo(E,'backup'); pg.wait_for_timeout(450)
     # 控え
-    E("document.querySelector('#sbox [data-bm=add]').click()"); pg.wait_for_timeout(200); ok('手動の控えを取る', E("FX.bk2().length")==1)
-    keep=lay(); E("OB.S.pages[0]=OB.S.pages[0].map(()=>null);OB.S.world='night'"); E("document.querySelector('#sbox [data-bm=\"go:0\"]').click()"); pg.wait_for_timeout(500); ok('控えから戻す（戻す前の状態も自動で控える）', lay()==keep and E("OB.S.world")=='deep' and E("FX.bk2().length")==2 and E("FX.bk2()[0].n")=='戻す前のホーム')
+    E("document.querySelector('.cx-onhome .cx-pg:last-child [data-bk=add]').click()"); pg.wait_for_timeout(200); ok('手動の控えを取る', E("FX.bk2().length")==1)
+    keep=lay(); E("OB.S.pages[0]=OB.S.pages[0].map(()=>null);OB.S.world='night'"); E("document.querySelector('.cx-onhome .cx-pg:last-child [data-bk=\"go:0\"]').click()"); pg.wait_for_timeout(300); E("document.querySelector('#cxdlg [data-dl=\"0\"]').click()"); pg.wait_for_timeout(500); ok('控えから戻す（戻す前の状態も自動で控える）', lay()==keep and E("OB.S.world")=='deep' and E("FX.bk2().length")==2 and E("FX.bk2()[0].n")=='戻す前のホーム')
     bad=E("FX.restoreFrom(JSON.stringify({orbit:'base',s:{pages:[[{t:'a',id:'無いアプリ'}]],dock:'x'}}))"); ok('壊れた控えを読ませても、いまのホームは無事', bad==False and lay()==keep, bad)
     # 一覧
     E("OB.S.favs=['カメラ'];OB.S.dview='list'"); pg.mouse.move(200,400); pg.mouse.down()

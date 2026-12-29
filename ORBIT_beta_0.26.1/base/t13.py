@@ -1,5 +1,6 @@
 import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
+import sys as _s;_s.path.insert(0,_B);import tcx as X
 O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:240])
 with sync_playwright() as p:
@@ -47,5 +48,5 @@ with sync_playwright() as p:
     E("OB.S.ft.pop=0"); swipe(cen(ic(A)),-120); ok('ポップアップを切ると、払ってもポップアップは出ない（アプリ一覧）', not E("!!document.querySelector('#pop')") and E("OB.DY.t")==0)
     ok('エラーなし', not errs, errs); b.close()
     b=p.chromium.launch(); q=b.new_page(viewport={'width':390,'height':844}); e3=[]; q.on('pageerror',lambda e: e3.append(str(e)[:300])); q.goto('http://127.0.0.1:8765/studio.html'); q.wait_for_timeout(1500)
-    t=q.evaluate("document.body.textContent"); ok('Studio：ポップアップ・カバー・シャッター', 'ポップアップ・カバー・シャッター' in t); ok('Studio：エラーなし', not e3, e3); b.close()
+    t=q.evaluate("document.body.textContent"); q.evaluate("STUDIO.nav('pop')"); q.wait_for_timeout(500); t=q.evaluate("document.querySelector('.cx-sh.on .cx-pg:last-child').textContent"); ok('Studio：ポップアップ・シャッター（板）とカバー（0.29：フォルダの所）', all(x in t for x in ['ポップアップ','シャッター']) and X.keys_in(q.evaluate,'pop',['ft.pop','ft.shutter']) and X.keys_in(q.evaluate,'folder',['ft.cover']), t[:120]); ok('Studio：エラーなし', not e3, e3); b.close()
 print('RESULT',sum(R),'/',len(R))

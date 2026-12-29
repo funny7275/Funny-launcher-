@@ -1,5 +1,6 @@
 import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
+import sys as _s;_s.path.insert(0,_B);import tcx as X
 import json
 O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:240])
@@ -74,6 +75,6 @@ with sync_playwright() as p:
     E("FX.laySet('classic')"); h.wait_for_timeout(400); ok('クラシックに戻す：元の配置がそのまま', E("JSON.stringify(OB.S.pages)")==pages0 and E("getComputedStyle(document.querySelector('#pages')).display")!='none' and E("getComputedStyle(document.querySelector('#lay')).display")=='none')
     ok('エラーなし', not errs, errs); b.close()
     b=p.chromium.launch(); q=b.new_page(viewport={'width':390,'height':844}); e3=[]; q.on('pageerror',lambda e: e3.append(str(e)[:300])); q.goto('http://127.0.0.1:8765/studio.html'); q.wait_for_timeout(1500)
-    ok('Studio：「ホーム画面の構成」がある', 'ホーム画面の構成' in q.evaluate("document.body.textContent"))
+    q.evaluate("STUDIO.nav('layout')"); q.wait_for_timeout(500); ok('Studio：配置の板に「ホーム画面の構成」（クラシック・インフォメーション・キャンバス）がある', '構成' in q.evaluate("document.querySelector('.cx-sh.on .cx-pg:last-child').textContent") and X.keys_in(q.evaluate,'layout',['layout']))
     ok('Studio：エラーなし', not e3, e3); b.close()
 print('RESULT',sum(R),'/',len(R))

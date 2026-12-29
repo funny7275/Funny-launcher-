@@ -1,106 +1,109 @@
 import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
-# 0.28：Studio 2（画面のつながり・横に払って戻る・部品・ひとつ前に戻す・初期値・説明・関連・ホームから直接）／Liquid Glass／長押しからの編集
+# 0.28 → 0.29：前の t29（Studio 2 の画面のつながり・Liquid Glass・長押しからの編集）を、作り直した Studio とホームの編集で同じだけ確かめる
+#   前の Studio（分類の札・写し #ghost・#un・data-rst・? の説明・横に払って戻る）とホームの設定の板（#sbox の 2×2）は 0.29 で無くした。
+#   同じ役目を新しい作り（板 .cx-sh・↶ [data-tl=undo]・対象ごとの「初期値に」・指で動く板・「Studio で詳しく」）で確かめる。
 from playwright.sync_api import sync_playwright
+import json,sys as _s;_s.path.insert(0,_B);import tcx as X
 R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:240])
 SAMP="""(o)=>new Promise(res=>{const L=[];const t0=performance.now();const f=()=>{const t=performance.now()-t0;L.push([t,eval(o.ex)]);if(o.at!=null&&!o.done&&t>o.at){o.done=1;eval(o.act)}if(t<o.end)requestAnimationFrame(f);else res(L)};if(o.first)eval(o.first);requestAnimationFrame(f)})"""
+PG="document.querySelector('.cx-sh.on .cx-pg:last-child')"
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844})
-    s=ctx.new_page(); errs=[]; s.on('pageerror',lambda e: errs.append(str(e.stack or e)[:400])); s.goto('http://127.0.0.1:8765/studio.html'); s.wait_for_timeout(1500); E=s.evaluate
-    # はじめの画面
-    ok('はじめの画面：よく変える物の札が4つ', E("document.querySelectorAll('#pg .qk button').length")==4)
-    ok('すべての分類が5つの分け方のどこかにある', E("STUDIO.CATS.every(c=>STUDIO.NGRP.some(g=>g[1].includes(c.id)))"), E("STUDIO.CATS.filter(c=>!STUDIO.NGRP.some(g=>g[1].includes(c.id))).map(c=>c.id)"))
-    ok('分類の行が全部ある（21）', E("document.querySelectorAll('#pg .grp [data-nav]').length")>=21, E("document.querySelectorAll('#pg .grp [data-nav]').length"))
-    ok('お気に入り・変更の履歴・プリセットが残っている', all(E("[!!document.querySelector('[data-nav=hist]'),document.querySelector('#pg').textContent.includes('お気に入り'),!!document.querySelector('[data-pre=default]')]")))
-    # 押した行から広がる：毎コマの切り抜きが跳ばない
-    L=E(SAMP,{'ex':"[document.querySelector('#pg').style.clipPath,document.querySelector('#ghost').children.length]",'first':"document.querySelector('#pg [data-nav=icon]').click()",'end':700})
-    tops=[float(x[1][0].split('(')[1].split('px')[0]) for x in L if x[1][0].startswith('inset')]
-    ok('開く：押した行の位置から広がる（最初は行の高さ・最後は 0）', len(tops)>4 and tops[0]>150 and tops[-1]<3, [round(t) for t in tops[:3]]+['…']+[round(t) for t in tops[-2:]])
-    jumps=[abs(tops[i+1]-tops[i]) for i in range(len(tops)-1)]
-    ok('開く：1コマで大きく跳ばない（行の位置の 45% 以内）', max(jumps)<tops[0]*.45, round(max(jumps)))
-    ok('開いた後：後ろの写しは消え、切り抜きも残らない', E("document.querySelector('#ghost').children.length")==0 and E("document.querySelector('#pg').style.clipPath")=='' and E("document.querySelector('#tt').textContent")=='アイコン')
-    ok('写しには id・data が残らない（押し間違えない）', True)
-    # 戻る（押す）→ 元の行へ縮む → 途中でもう一度開く
-    E("STUDIO.back()"); s.wait_for_timeout(90); ok('戻る途中：写しは前に出ていて、触れない', E("getComputedStyle(document.querySelector('#ghost')).pointerEvents")=='none' and E("document.querySelector('#ghost').children.length")==1)
-    E("STUDIO.nav('home')"); s.wait_for_timeout(700); ok('戻る途中で別の画面を開いても、崩れずに開く', E("document.querySelector('#tt').textContent")=='ホーム画面' and E("document.querySelector('#ghost').children.length")==0 and E("document.querySelector('#pg').style.transform")=='', E("[document.querySelector('#tt').textContent,document.querySelector('#pg').style.cssText]"))
-    # つまみ：描き直しても前の状態から動く
-    E("document.querySelector('#pg [data-sw=clock]').click()"); s.wait_for_timeout(30)
-    ok('つまみ：押した後、前の位置から動いている（描き直しで飛ばない）', E("document.querySelector('#pg [data-sw=clock] .sw').getAnimations({subtree:true}).length")>0)
-    s.wait_for_timeout(500); ok('つまみ：最後は切れた形', E("!document.querySelector('#pg [data-sw=clock] .sw').classList.contains('on')") and E("STUDIO.D.clock")==0)
-    # 初期値に戻す
-    ok('変えた項目にだけ「初期値に」が出る', E("!!document.querySelector('#pg [data-rst=clock]')") and not E("!!document.querySelector('#pg [data-rst=labels]')"))
-    E("document.querySelector('#pg [data-rst=clock]').click()"); s.wait_for_timeout(300); ok('「初期値に」→ 時計が入る・印が消える', E("STUDIO.val('clock')")==1 and not E("!!document.querySelector('#pg [data-rst=clock]')"))
-    # すべる印
-    sg=E("!!document.querySelector('#pg [id] .seg.sg .ind')"); ok('少ない選択は「すべる印」になる', sg)
-    E("[...document.querySelectorAll('#pg [data-seg=padX]')].find(x=>x.dataset.v==='20').click()"); s.wait_for_timeout(20)
-    ok('すべる印：前の場所から動く', E("document.querySelector('#pg [data-seg=padX]').closest('.seg').querySelector('.ind').getAnimations().length")>0)
-    s.wait_for_timeout(500); ok('すべる印：選んだ物の下で止まる', E("(()=>{const sg=document.querySelector('#pg [data-seg=padX]').closest('.seg'),on=sg.querySelector('button.on'),i=sg.querySelector('.ind');return Math.abs(i.getBoundingClientRect().left-on.getBoundingClientRect().left)<2})()"))
-    # ひとつ前に戻す
-    E("[...document.querySelectorAll('#pg [data-seg=dockH]')].find(x=>x.dataset.v==='104').click()"); s.wait_for_timeout(200)
-    ok('↶ が押せる', not E("document.querySelector('#un').disabled"))
-    E("document.querySelector('#un').click()"); s.wait_for_timeout(200); ok('↶：最後の変更だけ戻る（ドックの高さ）', E("STUDIO.val('dockH')")==86 and E("STUDIO.val('padX')")==20, [E("STUDIO.val('dockH')"),E("STUDIO.val('padX')")])
-    E("document.querySelector('#un').click()"); s.wait_for_timeout(200); ok('↶：もう一度で、その前（余白）も戻る', E("STUDIO.val('padX')")==10)
-    E("STUDIO.revert()"); s.wait_for_timeout(200)
-    # すべらせる：吹き出し
-    r=E("(()=>{const n=document.querySelector('#pg [data-rng=ckSize]');n.scrollIntoView({block:'center'});const r=n.getBoundingClientRect();return [r.left+r.width*.4,r.top+r.height/2]})()"); s.wait_for_timeout(200)
-    s.mouse.move(*r); s.mouse.down(); s.mouse.move(r[0]+40,r[1],steps=4); s.wait_for_timeout(150)
-    ok('すべらせる間は数字の吹き出しが出る', E("getComputedStyle(document.querySelector('#pg [data-rng=ckSize]').closest('.blk').querySelector('.bub')).opacity")=='1' and E("document.querySelector('#pg [data-rng=ckSize]').closest('.blk').querySelector('.bub').textContent").endswith('px'))
-    s.mouse.up(); s.wait_for_timeout(400); ok('離すと、すべらせた変更も ↶ で戻せる', not E("document.querySelector('#un').disabled") and E("STUDIO.diff(STUDIO.BASE,STUDIO.D).includes('ckSize')"))
-    E("STUDIO.revert()")
-    # 説明の ?
-    hx=E("(()=>{const h=document.querySelector('#pg .hx');if(!h)return null;h.click();return h.dataset.hx})()"); s.wait_for_timeout(100)
-    ok('長い説明は ? で開く', hx and E("document.getElementById(%r).classList.contains('xo')"%hx) and E("STUDIO.val('clock')")==1, hx)
-    # 関連する設定
-    ok('関連する設定の札がある', E("document.querySelectorAll('#pg .rel [data-nav]').length")>=2)
-    # 横に払って戻る（指についてくる）
-    s.evaluate("document.querySelector('#pg').scrollTop=0"); s.wait_for_timeout(100)
-    s.mouse.move(60,500); s.mouse.down(); s.mouse.move(120,502,steps=4); s.mouse.move(200,505,steps=6); s.wait_for_timeout(40)
-    mid=E("[document.querySelector('#ghost').style.transform,document.querySelector('#tt').textContent]")
-    ok('払っている間：画面が指についてくる（右へずれている）', 'translateX(' in mid[0] and float(mid[0].split('(')[1].split('px')[0])>60, mid)
-    s.mouse.move(330,505,steps=6); s.mouse.up(); s.wait_for_timeout(700)
-    ok('払い切ると戻る（はじめの画面）', not E("document.querySelector('#app').classList.contains('sub')") and E("document.querySelector('#ghost').children.length")==0)
-    E("STUDIO.nav('icon')"); s.wait_for_timeout(700)
-    s.mouse.move(60,500); s.mouse.down(); s.mouse.move(110,502,steps=5); s.wait_for_timeout(250); s.mouse.move(100,502,steps=3); s.mouse.up(); s.wait_for_timeout(800)
-    ok('少しだけ払って戻すと、元の画面のまま', E("document.querySelector('#tt').textContent")=='アイコン' and E("document.querySelector('#app').classList.contains('sub')") and E("document.querySelector('#ghost').children.length")==0, E("document.querySelector('#tt').textContent"))
-    # スライダーの上では払っても戻らない
-    r=E("(()=>{const n=document.querySelector('#pg [data-rng=isz]');n.scrollIntoView({block:'center'});const r=n.getBoundingClientRect();return [r.left+20,r.top+r.height/2]})()"); s.wait_for_timeout(150)
-    s.mouse.move(*r); s.mouse.down(); s.mouse.move(r[0]+150,r[1],steps=8); s.mouse.up(); s.wait_for_timeout(500)
-    ok('すべらせる部品の上で横に動かしても、画面は戻らない', E("document.querySelector('#tt').textContent")=='アイコン')
-    E("STUDIO.revert()")
-    # ホームから直接（ob:stgo）
-    E("localStorage.setItem('ob:stgo','glass:lgClear');STUDIO.stGo()"); s.wait_for_timeout(400)
-    ok('ホームから「この設定」へ：分類が開き、項目が光る・印は消える', E("document.querySelector('#tt').textContent")=='Liquid Glass' and E("!!document.querySelector('#pg .hl')") and E("localStorage.getItem('ob:stgo')") is None)
-    # Liquid Glass の見本と適用
-    g0=E("document.querySelector('#gpv').innerHTML"); E("(()=>{const r=document.querySelector('[data-rng=lgClear]');r.value=90;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}))})()"); s.wait_for_timeout(100)
-    ok('透け具合を動かすと、見本がすぐ変わる', E("document.querySelector('#gpv').innerHTML")!=g0)
-    # 前と後を比べる（プレビューを押し続ける）
-    E("document.querySelector('[data-rng=lgClear]')||STUDIO.nav('glass')"); s.wait_for_timeout(700)
-    E("STUDIO.D.labels=0;STUDIO.revert&&0");E("(()=>{const b=document.querySelector('#pg [data-sw=lgAdapt]');b&&b.click()})()"); s.wait_for_timeout(1200)
-    E("document.querySelector('#pg').scrollTop=0"); s.wait_for_timeout(150)  # 0.28：下へ送るとプレビューは奥へたたむので、上に戻してから押す
-    r=E("(()=>{const r=document.querySelector('#phone').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
-    s.mouse.move(*r); s.mouse.down(); s.wait_for_timeout(450); c1=E("document.querySelector('#app').classList.contains('cmp')"); pv1=E("document.querySelector('#pv').contentWindow.OB.S.lgAdapt")
-    s.mouse.up(); s.wait_for_timeout(300); pv2=E("document.querySelector('#pv').contentWindow.OB.S.lgAdapt")
-    ok('プレビューを押し続けると「適用前」、離すと下書きに戻る', c1 and pv1==1 and pv2==0 and not E("document.querySelector('#app').classList.contains('big')"), [c1,pv1,pv2])
-    E("STUDIO.nav('top')"); s.wait_for_timeout(600)
-    E("document.querySelector('#q').value='屈折';document.querySelector('#q').dispatchEvent(new Event('input',{bubbles:true}))"); s.wait_for_timeout(200)
-    ok('設定を探す：「屈折」で Liquid Glass が出る', 'Liquid Glass' in E("document.querySelector('#sres').textContent"))
-    E("document.querySelector('#q').value='';document.querySelector('#q').dispatchEvent(new Event('input',{bubbles:true}))")
-    ok('変更のある分類に印', E("!!document.querySelector('#pg [data-nav=glass] .chg')"))
-    # プレビュー：見た目の画面だけ・下へ送ると奥へたたむ
-    E("STUDIO.nav('theme',{instant:true})"); s.wait_for_timeout(700)
-    o0=E("+getComputedStyle(document.querySelector('#stage')).opacity"); E("document.querySelector('#pg').scrollTop=700"); s.wait_for_timeout(200)
-    o1=E("+document.querySelector('#stage').style.opacity"); pe=E("document.querySelector('#stage').style.pointerEvents")
-    ok('プレビュー：下へ送ると奥へたたむ（薄くなり、触れなくなる）', o0>.9 and o1<.05 and pe=='none', [o0,o1,pe])
-    E("document.querySelector('#pg').scrollTop=0"); s.wait_for_timeout(200)
-    ok('プレビュー：上に戻すと元に出る', E("+document.querySelector('#stage').style.opacity")>.95)
-    E("STUDIO.nav('top',{instant:true})"); E("STUDIO.nav('system',{instant:true})"); s.wait_for_timeout(400)
-    ok('プレビュー：見た目が変わらない画面（システム連携）では出さない', not E("document.querySelector('#app').classList.contains('pvon')"))
-    E("STUDIO.nav('top',{instant:true})"); s.wait_for_timeout(300)
-    # ホーム側
     h=ctx.new_page(); e2=[]; h.on('pageerror',lambda e: e2.append(str(e.stack or e)[:400])); h.goto('http://127.0.0.1:8765/orbit.html'); h.wait_for_timeout(1300); H=h.evaluate
+    s=ctx.new_page(); errs=[]; s.on('pageerror',lambda e: errs.append(str(e.stack or e)[:400])); s.goto('http://127.0.0.1:8765/studio.html'); s.wait_for_timeout(1800); E=s.evaluate
+    pv=lambda js: E("document.querySelector('#pv').contentWindow.eval(%r)"%js)
+    # はじめの画面（目次）
+    ok('はじめの画面：探す・いまの一文・対象の札（前の分類の札・長い一覧・下の帯は無い）', E(PG+".querySelector('[data-cxq]')!=null") and E(PG+".querySelector('.cx-now')!=null") and E("!document.querySelector('#pg,#ghost,#un,.qk,#bar')"))
+    ok('すべての対象が4つのまとまりのどこかにある', E("CX.TO.every(id=>!!CX.GRP[CX.T[id].g])"), E("CX.TO.filter(id=>!CX.GRP[CX.T[id].g])"))
+    ok('対象の札が全部並ぶ（前の分類 21 より多い）', E(PG+".querySelectorAll('.cx-tile[data-tgo]').length")>=max(21,E("CX.TO.length")), [E(PG+".querySelectorAll('.cx-tile[data-tgo]').length"),E("CX.TO.length")])
+    ok('変更の履歴・一式・お気に入りが残っている', E(PG+".querySelector('[data-tgo=hist]')!=null") and E(PG+".querySelector('[data-tgo=preset]')!=null") and E("typeof CX.favToggle")=='function')
+    # 押した札から移る：前の画面は触れずに消え、新しい画面は跳ばずに出る
+    L=E(SAMP,{'ex':"[document.querySelectorAll('.cx-sh.on .cx-pg').length,+getComputedStyle(document.querySelector('.cx-sh.on .cx-pg:last-child')).opacity,getComputedStyle(document.querySelector('.cx-sh.on .cx-pg')).pointerEvents]",'first':"document.querySelector('.cx-sh.on .cx-pg:last-child .cx-tile[data-tgo=icon]').click()",'end':700})
+    op=[x[1][1] for x in L]; two=[x[1] for x in L if x[1][0]==2]
+    ok('移る：はじめは前の画面と2枚、前の画面は触れない', len(two)>2 and all(t[2]=='none' for t in two), len(two))
+    # 1コマあたりで見る（試験を続けて流すとコマが抜けて、1回の間が長くなる事があるため。間の長さで割る）
+    ok('移る：新しい画面は薄い所から少しずつ出る（跳ばない）', op[0]<.5 and op[-1]>.99 and max((op[i+1]-op[i])*16.7/max(16.7,L[i+1][0]-L[i][0]) for i in range(len(op)-1))<.35, [round(x,2) for x in op[:4]]+['…',round(op[-1],2)])
+    ok('移った後：1枚だけ・見出しはアイコン', L[-1][1][0]==1 and E(PG+".querySelector('.cx-hd[data-tid=icon]')!=null") and E("STUDIO.SEL.tid")=='icon')
+    # 戻る途中で別の対象を開いても崩れない
+    E("STUDIO.back()"); s.wait_for_timeout(60); ok('戻る途中：前の画面は触れない', E("[...document.querySelectorAll('.cx-sh.on .cx-pg.out')].every(x=>x.style.pointerEvents==='none')") and E("document.querySelectorAll('.cx-sh.on .cx-pg').length")==2)
+    E("STUDIO.nav('dock')"); s.wait_for_timeout(700); ok('戻る途中で別の対象を開いても、崩れずに開く', E("document.querySelectorAll('.cx-sh.on .cx-pg').length")==1 and E(PG+".querySelector('.cx-hd[data-tid=dock]')!=null") and E("STUDIO.SEL.tid")=='dock')
+    # つまみ：前の状態から動く
+    E("STUDIO.nav('clock')"); s.wait_for_timeout(600); X.sw(E,'clock'); s.wait_for_timeout(30)
+    ok('つまみ：押した後、前の位置から動いている（描き直しで飛ばない）', E("document.querySelector('.cx-sh.on [data-sw=clock]').getAnimations({subtree:true}).length")>0)
+    s.wait_for_timeout(500); ok('つまみ：最後は切れた形', E("document.querySelector('.cx-sh.on [data-sw=clock]').getAttribute('aria-checked')")=='false' and E("STUDIO.val('clock')")==0)
+    # 初期値に戻す（対象ごと）
+    ok('変えた対象にだけ「初期値に」が出る', E(PG+".querySelector('[data-reset=clock]')!=null"))
+    E(PG+".querySelector('[data-reset=clock]').click()"); s.wait_for_timeout(250)
+    ok('「初期値に」は確かめてから（何が戻るかを出す）', E("!!document.querySelector('#cxdlg.on,#cxdlg[open],#cxdlg')") and '時計' in E("document.querySelector('#cxdlg').textContent"))
+    E("document.querySelector('#cxdlg [data-dl=\"0\"]').click()"); s.wait_for_timeout(400)
+    ok('「初期値に」→ 時計が入る・印が消える', E("STUDIO.val('clock')")==1 and E(PG+".querySelector('[data-reset=clock]')==null"), [E("STUDIO.val('clock')")])
+    E("STUDIO.nav('icon')"); s.wait_for_timeout(600); ok('変えていない対象には「初期値に」が無い', E(PG+".querySelector('[data-reset]')==null"))
+    # すべる印
+    E("STUDIO.nav('layout')"); s.wait_for_timeout(600)
+    ok('少ない選択は「すべる印」になる', E(PG+".querySelector('[data-k=padX] .cx-lens')!=null"))
+    X.seg(E,'padX',20); s.wait_for_timeout(30)
+    mid=E("(()=>{const sg=document.querySelector('.cx-sh.on [data-seg=padX]').parentNode,on=sg.querySelector('button.on'),l=sg.querySelector('.cx-lens');return [parseFloat((/translateX\\(([-\\d.]+)px/.exec(l.style.transform)||[0,0])[1]),on.offsetLeft]})()")
+    ok('すべる印：前の場所から動く', abs(mid[0]-mid[1])>2, mid)
+    s.wait_for_timeout(600); ok('すべる印：選んだ物の下で止まる', E("(()=>{const sg=document.querySelector('.cx-sh.on [data-seg=padX]').parentNode,on=sg.querySelector('button.on'),l=sg.querySelector('.cx-lens');return Math.abs(l.getBoundingClientRect().left-on.getBoundingClientRect().left)<2})()"))
+    # ひとつ前に戻す
+    E("STUDIO.nav('dock')"); s.wait_for_timeout(600); X.seg(E,'dockH',104); s.wait_for_timeout(200)
+    ok('↶ が押せる', not E("document.querySelector('[data-tl=undo]').disabled"))
+    E("document.querySelector('[data-tl=undo]').click()"); s.wait_for_timeout(250); ok('↶：最後の変更だけ戻る（ドックの高さ）', E("STUDIO.val('dockH')")==86 and E("STUDIO.val('padX')")==20, [E("STUDIO.val('dockH')"),E("STUDIO.val('padX')")])
+    E("document.querySelector('[data-tl=undo]').click()"); s.wait_for_timeout(250); ok('↶：もう一度で、その前（余白）も戻る', E("STUDIO.val('padX')")==10)
+    E("STUDIO.revert()"); s.wait_for_timeout(300)
+    # すべらせる：指についてくる・数字が出る・↶ で戻せる
+    E("STUDIO.nav('clock')"); s.wait_for_timeout(600)
+    r=E("(()=>{const n=document.querySelector('.cx-sh.on [data-rng=ckSize]');n.scrollIntoView({block:'center'});const r=n.getBoundingClientRect();return [r.left+r.width*.4,r.top+r.height/2]})()"); s.wait_for_timeout(700)  # 板が止まってから測る
+    r=E("(()=>{const r=document.querySelector('.cx-sh.on [data-rng=ckSize]').getBoundingClientRect();return [r.left+r.width*.4,r.top+r.height/2]})()")
+    det0=E("STUDIO.SH.det"); tr0=E("STUDIO.SH.el.style.transform"); c0=E("STUDIO.val('ckSize')")
+    s.mouse.move(*r); s.mouse.down(); s.mouse.move(r[0]+40,r[1]+14,steps=4); s.wait_for_timeout(150)
+    ok('すべらせる間は部品が浮き、数字がその場で変わる', E("document.querySelector('.cx-sh.on [data-rng=ckSize]').classList.contains('on')") and E("document.querySelector('.cx-sh.on [data-rng=ckSize] output').textContent").endswith('px') and E("STUDIO.val('ckSize')")!=c0)
+    s.mouse.up(); s.wait_for_timeout(400); ok('離すと、すべらせた変更も ↶ で戻せる', not E("document.querySelector('[data-tl=undo]').disabled") and 'ckSize' in json.dumps(E("STUDIO.diff()")))
+    ok('すべらせる部品の上で動かしても、板は動かない', E("STUDIO.SH.det")==det0 and E("STUDIO.SH.el.style.transform")==tr0)
+    E("STUDIO.revert()"); s.wait_for_timeout(300)
+    # 説明はその場に
+    ok('説明は ? を押さなくても、その場に短く出る', E(PG+".querySelectorAll('.cx-lb small,.cx-tx small').length")>=3)
+    # 関連する設定
+    ok('関連する設定（一緒に変えることが多い）がある', E(PG+".querySelectorAll('.cx-rel [data-tgo]').length")>=2)
+    E(PG+".querySelector('.cx-rel [data-tgo]').click()"); s.wait_for_timeout(600); ok('関連を押すと、その対象へ', E("STUDIO.SEL.tid")!='clock' and E("STUDIO.SEL.tid") in E("CX.T.clock.rel"))
+    # 板を指で動かす（前の「横に払って戻る」の代わり：下へ払う／戻す）
+    E("STUDIO.SH.snap('half')"); s.wait_for_timeout(700); y0=E("STUDIO.SH.el.getBoundingClientRect().top")
+    hd=E("(()=>{const r=document.querySelector('.cx-sh.on .cx-pg:last-child .cx-hd h2').getBoundingClientRect();return [r.left+10,r.top+r.height/2]})()")
+    s.mouse.move(*hd); s.mouse.down(); s.mouse.move(hd[0],hd[1]+40,steps=4); s.mouse.move(hd[0],hd[1]+90,steps=6); s.wait_for_timeout(40)
+    y1=E("STUDIO.SH.el.getBoundingClientRect().top")
+    ok('下へ動かしている間：板が指についてくる', 70<y1-y0<110, round(y1-y0))
+    s.mouse.move(hd[0],hd[1]+70,steps=4); s.wait_for_timeout(260); s.mouse.move(hd[0],hd[1]+10,steps=6); s.wait_for_timeout(200); s.mouse.up(); s.wait_for_timeout(800)
+    ok('少しだけ動かして戻すと、元の高さのまま', E("STUDIO.SH.det")=='half' and abs(E("STUDIO.SH.el.getBoundingClientRect().top")-y0)<3, E("STUDIO.SH.det"))
+    s.mouse.move(*hd); s.mouse.down(); s.mouse.move(hd[0],hd[1]+60,steps=3); s.mouse.move(hd[0],hd[1]+260,steps=4); s.mouse.up(); s.wait_for_timeout(800)
+    ok('勢いよく下へ払うと、板が下がる（または閉じて舞台だけになる）', E("STUDIO.SH.det")=='peek' or not E("STUDIO.SH.open"), E("STUDIO.SH.det"))
+    # ホームから直接（ob:stgo）
+    E("localStorage.setItem('ob:stgo','glass:lgClear');STUDIO.stGo()"); s.wait_for_timeout(600)
+    ok('ホームから「この設定」へ：対象が開き、項目が光る・印は消える', E("STUDIO.SEL.tid")=='glass' and E("!!document.querySelector('.cx-sh.on .cx-hl')") and E("localStorage.getItem('ob:stgo')") is None)
+    # Liquid Glass：舞台とホーム
+    X.slide(E,'lgClear',90); s.wait_for_timeout(150)
+    ok('透け具合を動かすと、舞台（本物のホーム）がすぐ変わる', abs(float(pv("getComputedStyle(document.documentElement).getPropertyValue('--lgC')"))-.9)<.01, pv("getComputedStyle(document.documentElement).getPropertyValue('--lgC')"))
+    s.wait_for_timeout(700); h.wait_for_timeout(300)
+    ok('少し置くとホームのガラスも薄くなる（「適用」は要らない）', H("OB.S.lgClear")==90 and abs(float(H("getComputedStyle(document.documentElement).getPropertyValue('--lgC')"))-.9)<.01, H("getComputedStyle(document.documentElement).getPropertyValue('--lgC')"))
+    # 前と後を比べる（上の帯を押し続ける）
+    X.sw(E,'lgAdapt'); s.wait_for_timeout(1000)
+    r=E("(()=>{const r=document.querySelector('[data-tl=cmp]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+    s.mouse.move(*r); s.mouse.down(); s.wait_for_timeout(450); c1=E("document.querySelector('#app').classList.contains('cmp')"); pv1=pv("OB.S.lgAdapt")
+    s.mouse.up(); s.wait_for_timeout(300); pv2=pv("OB.S.lgAdapt")
+    ok('「変更」を押し続けると開いた時の姿、離すと今の姿', c1 and pv1==1 and pv2==0 and not E("document.querySelector('#app').classList.contains('cmp')"), [c1,pv1,pv2])
+    for i in range(3):
+        if E("!!STUDIO.SEL"): E("STUDIO.back()"); s.wait_for_timeout(400)
+    E("(()=>{const i=document.querySelector('.cx-sh.on [data-cxq]');i.value='屈折';i.dispatchEvent(new Event('input',{bubbles:true}))})()"); s.wait_for_timeout(300)
+    ok('設定を探す：「屈折」で Liquid Glass が出る', 'Liquid Glass' in E(PG+".textContent"))
+    E("(()=>{const i=document.querySelector('.cx-sh.on [data-cxq]');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))})()"); s.wait_for_timeout(300)
+    ok('変更のある対象の札に印', E(PG+".querySelector('.cx-tile[data-tgo=glass] .cx-dot')!=null"))
+    # 舞台：板を上げると小さく奥へ、下げると大きく
+    E("STUDIO.SH.snap('full')"); s.wait_for_timeout(800); k1=E("document.querySelector('#phone').getBoundingClientRect().height")
+    E("STUDIO.SH.snap('peek')"); s.wait_for_timeout(800); k2=E("document.querySelector('#phone').getBoundingClientRect().height")
+    ok('舞台：板を上げると小さく、下げると大きく（板と舞台はいつも重ならない）', k1<k2 and E("document.querySelector('#phone').getBoundingClientRect().bottom")<=E("STUDIO.SH.el.getBoundingClientRect().top")+2, [round(k1),round(k2)])
+    E("STUDIO.revert()"); s.wait_for_timeout(800)
+    # ホーム側
     ok('ホーム：Liquid Glass が入っている（初期）', H("document.querySelector('#app').classList.contains('lg')") and 'rgba' in H("getComputedStyle(document.querySelector('#dockbg')).backgroundImage"))
-    E("document.querySelector('#ap').click()"); s.wait_for_timeout(700)
-    ok('Studio で透け具合 90 を適用 → ホームのガラスが薄くなる', H("OB.S.lgClear")==90 and abs(float(H("getComputedStyle(document.documentElement).getPropertyValue('--lgC')"))-.9)<.01, H("getComputedStyle(document.documentElement).getPropertyValue('--lgC')"))
     H("OB.S.lgOn=0;applyFeel()"); h.wait_for_timeout(100)
     ok('切ると前の見た目（.lg が外れる）', not H("document.querySelector('#app').classList.contains('lg')"))
     H("OB.S.lgOn=1;applyFeel()"); h.wait_for_timeout(100)
@@ -114,23 +117,26 @@ with sync_playwright() as p:
     h.mouse.move(200,330); h.mouse.down(); h.wait_for_timeout(260); sc=H("home.style.scale"); h.mouse.up(); h.wait_for_timeout(450)
     ok('空いた所を押し続けると、少しずつ沈む', sc and float(sc)<.995, sc)
     ok('途中で離すと戻る（編集には入らない）', H("home.style.scale")=='' and not H("EDIT"))
-    # 長押しで編集へ → 途中で出る（跳ばない）
-    h.mouse.move(200,330); h.mouse.down(); h.wait_for_timeout(700); h.mouse.up(); h.wait_for_timeout(500)
-    ok('長押しで編集へ（バネで 0.84 まで縮む）', H("EDIT") and H("home.style.transform")=='scale(0.84)', H("home.style.transform"))
-    L=h.evaluate(SAMP,{'ex':"(()=>{const m=/scale\\(([\\d.]+)\\)/.exec(home.style.transform);return m?+m[1]:1})()",'first':"setEdit(false)",'at':90,'act':"setEdit(true)",'end':900})
+    # 長押しで編集へ：沈んだ所から、板の上に収まるまで続けて縮む（跳ばない）→ 途中で出る（跳ばない）
+    H("window.SM=[];(function f(){SM.push((()=>{const m=/scale\\(([\\d.]+)\\)/.exec(home.style.transform);return (m?+m[1]:1)*(+(home.style.scale||1))})());if(SM.length<110)requestAnimationFrame(f)})()")
+    h.mouse.move(200,330); h.mouse.down(); h.wait_for_timeout(700); h.mouse.up(); h.wait_for_timeout(1100)
+    sm=H("SM"); js=max(abs(sm[i+1]-sm[i]) for i in range(len(sm)-1)); s1=H("FX.CXH.cam.s")
+    ok('長押しで編集へ：ホームが縮んで板の上に収まる（1コマ 0.06 以内で続けて）', H("EDIT") and .5<=s1<=.84 and js<.06 and H("home.getBoundingClientRect().bottom")<=H("document.querySelector('.cx-sh.on').getBoundingClientRect().top")+2, [round(s1,3),round(js,3)])
+    H("window.SCL=()=>{const m=/scale\\(([\\d.]+)\\)/.exec(home.style.transform);return (m?+m[1]:1)*(+(home.style.scale||1))}")
+    L=h.evaluate(SAMP,{'ex':"SCL()",'first':"setEdit(false)",'at':90,'act':"setEdit(true)",'end':1100})
     v=[x[1] for x in L]; j=max(abs(v[i+1]-v[i]) for i in range(len(v)-1))
-    ok('編集から出る途中で戻っても、大きさが跳ばない（1コマ 0.06 以内）', j<.06 and abs(v[-1]-.84)<.002, [round(x,3) for x in v[::3]])
-    ok('下の道具は1本のガラスの帯', 'blur' in H("getComputedStyle(document.querySelector('#edit')).backdropFilter") or 'rgba' in H("getComputedStyle(document.querySelector('#edit')).backgroundImage"))
-    # ホームの設定の板
-    H("document.querySelector('#edit [data-e=set]').click()"); h.wait_for_timeout(500)
-    ok('ホームの設定：上の入口が 2×2 の札', H("document.querySelectorAll('#sbox .qt .row').length")==4)
-    H("document.querySelector('#sbox [data-st=\"1\"]').click()"); h.wait_for_timeout(30)
-    ok('上の札：すべる印が前の場所から動く', H("document.querySelector('#sbox .stab .ind').getAnimations().length")>0)
+    ok('編集から出る途中で戻っても、大きさが跳ばない（1コマ 0.06 以内）', j<.06 and abs(v[-1]-s1)<.004, [round(j,3)]+[round(x,3) for x in v[::4]])
+    ok('編集の上の帯と下の板はガラス（前の道具の帯 #edit は無い）', 'rgba' in H("getComputedStyle(document.querySelector('#cxtop button')).backgroundColor") and ('blur' in H("getComputedStyle(document.querySelector('.cx-sh.cx-onhome')).backdropFilter") or 'rgba' in H("(()=>{const c=getComputedStyle(document.querySelector('.cx-sh.cx-onhome'));return c.backgroundColor+c.backgroundImage})()")) and not H("!!document.querySelector('#edit')&&getComputedStyle(document.querySelector('#edit')).display!=='none'&&document.querySelector('#edit').offsetHeight>0"))
+    # 前の「ホームの設定の板」（2×2 の札）の代わり：同じ板の目次と「Studio で詳しく」
+    H("settings()"); h.wait_for_timeout(600)
+    ok('ホームの設定：前の 2×2 の札の板ではなく、目次（探す・いまの一文・札）', H("!!document.querySelector('.cx-sh.on [data-cxq]')") and H("!!document.querySelector('.cx-sh.on .cx-now')") and not H("!!document.querySelector('#sbox .qt')"))
+    H("document.querySelector('.cx-sh.on .cx-pg:last-child .cx-tile[data-tgo=gesture]').click()"); h.wait_for_timeout(600)
+    ok('札を押すと、ホームの上でその対象の板（Studio へ行かなくてよい）', H("FX.CXH.sel&&FX.CXH.sel.tid")=='gesture' and H("!!document.querySelector('.cx-sh.on .cx-hd[data-tid=gesture]')"))
     s.close()
-    with ctx.expect_page() as np: H("document.querySelector('#sbox [data-stgo]').click()")
-    ok('「Studio で詳しく」→ 今の札（操作）に合う Studio の画面への印を置いて開く', H("localStorage.getItem('ob:stgo')") in ('gesture',None), H("localStorage.getItem('ob:stgo')"))
-    n2=np.value; n2.wait_for_timeout(1500); ok('開いた Studio は「ジェスチャー」の画面', n2.evaluate("document.querySelector('#tt').textContent")=='ジェスチャー', n2.evaluate("document.querySelector('#tt').textContent"))
-    # この時間によく使うアプリ（初期は切）
+    with ctx.expect_page() as np: H("document.querySelector('.cx-sh.on .cx-pg:last-child [data-tool=\"st:gesture\"]').click()")
+    ok('「Studio で、比べながら詳しく」→ 今の対象（ジェスチャー）への印を置いて開く', H("localStorage.getItem('ob:stgo')") in ('gesture',None), H("localStorage.getItem('ob:stgo')"))
+    n2=np.value; n2.wait_for_timeout(1800); ok('開いた Studio は「ジェスチャー」の画面', n2.evaluate("STUDIO.SEL&&STUDIO.SEL.tid")=='gesture', n2.evaluate("JSON.stringify(STUDIO.SEL)"))
+    H("setEdit(false)"); h.wait_for_timeout(600)
     H("goHome()"); h.wait_for_timeout(400)
     ok('この時間によく使うアプリ：初期は切', H("OB.S.ft.sugg")==0)
     H("FX.setNow(()=>new Date(2026,11,14,8,10))")
@@ -149,7 +155,7 @@ with sync_playwright() as p:
     b.close()
     # 動きを減らす
     b=p.chromium.launch(); c3=b.new_context(viewport={'width':390,'height':844},reduced_motion='reduce'); q=c3.new_page(); q.goto('http://127.0.0.1:8765/studio.html'); q.wait_for_timeout(1200)
-    q.evaluate("document.querySelector('#pg [data-nav=icon]').click()"); q.wait_for_timeout(30)
-    ok('動きを減らす：画面はすぐ切り替わる（写しが残らない）', q.evaluate("document.querySelector('#ghost').children.length")==0 and q.evaluate("document.querySelector('#tt').textContent")=='アイコン')
+    q.wait_for_timeout(600); q.evaluate("document.querySelector('.cx-sh.on .cx-pg:last-child .cx-tile[data-tgo=icon]').click()"); q.wait_for_timeout(30)
+    ok('動きを減らす：画面はすぐ切り替わる（前の画面が残らない）', q.evaluate("document.querySelectorAll('.cx-sh.on .cx-pg').length")==1 and q.evaluate("STUDIO.SEL&&STUDIO.SEL.tid")=='icon')
     b.close()
 print('RESULT',sum(R),'/',len(R))

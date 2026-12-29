@@ -7,10 +7,11 @@ with sync_playwright() as p:
     h=ctx.new_page(); h.goto('file://'+_B+'/dist/orbit.html'); h.wait_for_timeout(900)
     pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e.stack or e)[:400])); pg.on('console',lambda m: m.type=='error' and errs.append('console:'+m.text[:200]))
     pg.goto('file://'+_B+'/dist/studio.html'); pg.wait_for_timeout(1500); E=pg.evaluate
-    pg.screenshot(path=O+'s_top.png'); pg.evaluate("document.querySelector('#pg').scrollTop=600"); pg.wait_for_timeout(200); pg.screenshot(path=O+'s_top2.png')
-    pg.evaluate("document.querySelector('#pg').scrollTop=0"); E("STUDIO.nav('home')"); pg.wait_for_timeout(1800); pg.screenshot(path=O+'s_home.png')
-    E("STUDIO.back()"); E("STUDIO.nav('anim')"); pg.wait_for_timeout(1200); pg.screenshot(path=O+'s_anim.png')
-    E("STUDIO.back()"); E("STUDIO.nav('features')"); pg.wait_for_timeout(500); pg.screenshot(path=O+'s_feat.png')
+    # 0.29：新しい Studio（舞台＋板）。目次（のぞく／半分）・配置・動き・すべての機能
+    pg.screenshot(path=O+'s_top.png'); E("STUDIO.SH.snap('half')"); pg.wait_for_timeout(700); pg.screenshot(path=O+'s_top2.png')
+    E("STUDIO.nav('layout')"); pg.wait_for_timeout(1200); pg.screenshot(path=O+'s_home.png')
+    E("STUDIO.nav('motion')"); pg.wait_for_timeout(1000); pg.screenshot(path=O+'s_anim.png')
+    E("STUDIO.nav('feats')"); pg.wait_for_timeout(700); pg.screenshot(path=O+'s_feat.png')
     print('ready',E("STUDIO.PVREADY"),errs)
     b.close()
 from PIL import Image

@@ -1,5 +1,6 @@
 import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
+import sys as _s;_s.path.insert(0,_B);import tcx as X
 O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:220])
 with sync_playwright() as p:
@@ -45,6 +46,7 @@ with sync_playwright() as p:
     ok('エラーなし', not errs, errs); b.close()
     # Studio
     b=p.chromium.launch(); q=b.new_page(viewport={'width':390,'height':844}); e3=[]; q.on('pageerror',lambda e: e3.append(str(e)[:300])); q.goto('http://127.0.0.1:8765/studio.html'); q.wait_for_timeout(1500)
-    t=q.evaluate("JSON.stringify(CATS.map(c=>c.items.map(i=>i.l||'')))"); ok('Studio：数の形・色・大きさ・場所、置いた時、スタックを払う', all(x in t for x in ['数の形','数の色','数の大きさ','数の場所','アイコンを置いた時','運ぶ時の置き場所の印','スタックを上下に払って切り替える']))
+    ok('Studio：数の形・色・大きさ・場所、置いた時、運ぶ時の印、スタックを払う', X.keys_in(q.evaluate,'notif',['bdShape','bdCol','bdSize','bdPos']) and X.keys_in(q.evaluate,'layout',['dropFx','slotSty']) and X.keys_in(q.evaluate,'widget',['stkSwipe']))
+    q.evaluate("STUDIO.nav('notif')"); q.wait_for_timeout(500); ok('Studio：通知の板に「数の形」が出る', '数の形' in q.evaluate("document.querySelector('.cx-sh.on .cx-pg:last-child').textContent"))
     ok('Studio：エラーなし', not e3, e3); b.close()
 print('RESULT',sum(R),'/',len(R))

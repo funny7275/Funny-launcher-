@@ -1,5 +1,6 @@
 import os as _os;_B=_os.path.dirname(_os.path.abspath(__file__))
 from playwright.sync_api import sync_playwright
+import sys as _s;_s.path.insert(0,_B);import tcx as X
 O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:240])
 with sync_playwright() as p:
@@ -51,5 +52,5 @@ with sync_playwright() as p:
     G("document.querySelector('[data-ct]').click();document.querySelector('[data-tel]').click();document.querySelector('[data-ev]').click()"); ok('端末：押すと連絡先・📞は電話の画面・予定はカレンダー', G("__O")[-3:]==['ct:5:k5','tel:09012345678','ev:77'], G("__O"))
     ok('端末：エラーなし', not e2, e2); b.close()
     b=p.chromium.launch(); s=b.new_page(viewport={'width':390,'height':844}); e3=[]; s.on('pageerror',lambda e: e3.append(str(e)[:300])); s.goto('http://127.0.0.1:8765/studio.html'); s.wait_for_timeout(1500)
-    ok('Studio：検索に連絡先・予定・換算・タグ', all(x in s.evaluate("JSON.stringify(CATS.find(c=>c.id==='search').items.map(i=>i.l||''))") for x in ['連絡先','カレンダーの予定','単位・通貨の換算','タグ'])); ok('Studio：エラーなし', not e3, e3); b.close()
+    ok('Studio：検索に連絡先・予定・換算・タグ', X.keys_in(s.evaluate,'search',['ft.sppl','ft.scal','ft.sconv','ft.tags']) and X.labels_in(s.evaluate,'search',['連絡先','カレンダーの予定','単位・通貨の換算','タグ'])); ok('Studio：エラーなし', not e3, e3); b.close()
 print('RESULT',sum(R),'/',len(R))
