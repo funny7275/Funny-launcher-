@@ -1,6 +1,6 @@
 # CLAUDE.md — ORBIT β（Android ランチャー）引き継ぎ書
 
-最終更新：2026-12-29（ソースは 0.30.0。配った APK の最新は 0.26.1 / versionCode 35。0.27.0〜0.30.0 は APK 未作成。次に作る APK は 0.30.0 / versionCode 36 以上）
+最終更新：2026-12-29（ソースは 0.30.0。配った APK の最新は 0.26.1 / versionCode 35。0.27.0〜0.30.0 は β の APK 未作成（0.30.0 は「お試し版」だけ渡した）。次に作る APK は 0.30.0 / versionCode 36 以上）
 
 このファイルは、claude.ai のチャットで作ってきた ORBIT を Claude Code に移す時の引き継ぎ書です。
 作業を始める前に必ず全部読んでください。特に「1. 持ち主と報告の決まり」と「12. してはいけない事」は毎回守ってください。
@@ -85,7 +85,7 @@ ORBIT 2〜9（宇宙・軌道の HTML ランチャー）→ ORBIT 9 を APK 化 
 ### 4-2. パス（2026-12-14 に直し済み）
 - `base/build.py`・試験（`t*.py` など）・`perf/*.py` は、自分のファイルの場所から相対で探すように直した（動きは同じ）。
 - `build_apk.sh`：`base/` は `o9/../base` を使う。鍵の場所は **`ORBIT_KEYS`**（省略時は昔の `/mnt/user-data/outputs/orbit_keys`）、SDK は `ANDROID_HOME`。ORBIT 10 を作る時だけ `O10`。
-- **この Claude Code の環境には Android SDK と鍵が無いので、APK はここでは作れない。** 鍵は作り直さない（§12）。
+- **この Claude Code の環境には鍵が無いので、β の APK はここでは作れない（お試し版は作れる → §4-4）。** 鍵は作り直さない（§12）。
 
 ### 4-3. 画面を組み立てる
 ```bash
@@ -102,6 +102,9 @@ cd o9 && BVNAME=0.26.2 BVCODE=36 android/build_apk.sh b
 - 版を上げる時は **versionCode を必ず前より大きく**（今は 35）。下げると上書きで入らない。
 - Android SDK（build-tools 35.0.0・platforms/android-34）と JDK（javac）が要る。`ANDROID_HOME` で場所を渡す。
 - 署名は `orbit_keys/release.jks` と `release.pass`（§12 の扱いを守る）。**鍵が違うと上書きで入らず、入れ直しで本人の配置が消える**ので、鍵は絶対に作り直さない。
+
+- **お試し版（`try`）**：本物の鍵が無い所で作る用。`TRY_KEYS=<お試し用の鍵の場所> BVNAME=… BVCODE=… android/build_apk.sh try` → `ORBIT_try_<版>.apk`。名前は「ORBIT お試し」・`com.fanny.orbit.trial` で、β とは**別のアプリ**として入る（β の配置には触らない）。鍵は作るたびの使い捨てでよいが、鍵が変わると前のお試し版を消してから入れる事になる。
+  - 2026-12-29 に Claude Code の環境で 0.30.0 を作れた。道具：apt の aapt・zipalign・apksigner、`storage.googleapis.com/r8-releases` の r8（d8）、Maven Central の Robolectric android-all 14（android.jar の代わり。javac は `--release 8`）。**本物の β の APK は今も鍵が要る。**
 
 ### 4-5. 控えを取る（変える前に毎回）
 ```bash

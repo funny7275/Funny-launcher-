@@ -41,5 +41,7 @@ orbit_keys/
 # ORBIT: build outputs and caches
 **/base/dist/
 **/base/out/
+**/o9/dist/
+**/o9/apk/
 __pycache__/
 *.pyc
