@@ -213,9 +213,8 @@ public class ShadeService extends AccessibilityService {
         @JavascriptInterface public void settings(String key) { go(Sys.settingsIntent(c, key)); }
         @JavascriptInterface public void global(String what) { ui(() -> { closeShade(); h.postDelayed(() -> Sys.global(what), 260); }); }
         @JavascriptInterface public void orbit(String what) {
-            Intent i = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-            if (what != null && what.matches("^[a-z]{1,12}$")) i.putExtra("open", what);
-            go(i);
+            final String w = what != null && what.matches("^[a-z]{1,12}$") ? what : null;
+            ui(() -> { closeShade(); MainActivity.openHome(c, w, w != null); });
         }
         @JavascriptInterface public void vibrate(int ms) {
             try { android.os.Vibrator v = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE); if (v != null) v.vibrate(android.os.VibrationEffect.createOneShot(Math.max(1, Math.min(60, ms)), android.os.VibrationEffect.DEFAULT_AMPLITUDE)); } catch (Exception ignored) { }

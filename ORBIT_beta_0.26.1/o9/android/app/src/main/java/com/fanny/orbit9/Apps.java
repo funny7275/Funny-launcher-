@@ -73,12 +73,20 @@ class Apps {
     }
 
     /** 押した所（画面の中の四角）から広がるように開く */
-    static boolean launch(Context c, String id, Rect from) {
+    static boolean launch(MainActivity c, String id, Rect from, String fx) {
         LauncherActivityInfo a = find(c, id);
         if (a == null) return false;
         LauncherApps la = (LauncherApps) c.getSystemService(Context.LAUNCHER_APPS_SERVICE);
         android.os.Bundle opt = null;
-        if (from != null && from.width() > 0 && MainActivity.live != null && MainActivity.live.web != null) opt = ActivityOptions.makeClipRevealAnimation(MainActivity.live != null ? MainActivity.live.web : null, from.left, from.top, from.width(), from.height()).toBundle();
+        try {
+            if ("fade".equals(fx)) opt = ActivityOptions.makeCustomAnimation(c, android.R.anim.fade_in, android.R.anim.fade_out).toBundle();
+            else if (!"sys".equals(fx) && from != null && from.width() > 0 && c.web != null) {
+                // 広がり始める場所は「画面」ではなく web の中の位置で渡す（0.29 までは画面の位置を渡していて、上の帯の分だけ下にずれていた）
+                int[] off = new int[2];
+                c.web.getLocationOnScreen(off);
+                opt = ActivityOptions.makeClipRevealAnimation(c.web, from.left - off[0], from.top - off[1], from.width(), from.height()).toBundle();
+            }
+        } catch (Exception ignored) { }
         try { la.startMainActivity(a.getComponentName(), a.getUser(), from, opt); return true; } catch (Exception e) {
             try { la.startMainActivity(a.getComponentName(), a.getUser(), null, null); return true; } catch (Exception e2) { return false; }
         }

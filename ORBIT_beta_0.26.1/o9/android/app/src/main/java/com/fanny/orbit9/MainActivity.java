@@ -69,7 +69,8 @@ public class MainActivity extends Activity {
         if (watchKey == null) return;
         if (Sys.granted(MainActivity.this, watchKey)) {
             watchKey = null;
-            try { startActivity(new Intent(MainActivity.this, getClass()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP)); } catch (Exception ignored) { }
+            if (isHome()) openHome(MainActivity.this, null, true);
+            else try { startActivity(new Intent(MainActivity.this, MainActivity.this.getClass()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP)); } catch (Exception ignored) { }
             emit("perm", null);
             return;
         }
@@ -77,10 +78,44 @@ public class MainActivity extends Activity {
     } };
     void watchGrant(String key) { ui.removeCallbacks(watch); watchKey = key; watchLeft = 300; ui.postDelayed(watch, 800); }
 
+    /* ── 0.30：Android から「ホーム」として扱われているか ──
+       Android は、CATEGORY_HOME の合図（部品名の指定なし）で開いた画面だけを「ホーム」と見なす。部品名を指定して開くと、
+       既定のホームでも「ふつうのアプリ」になり、最近のアプリに並ぶ。なので、ホームを開く所は必ず openHome を通す */
+    /** この画面が「ホーム」の合図で作られたか */
+    boolean asHome;
+    /** 「ホーム」の方へ譲って、終わる途中か */
+    boolean leaving;
+
+    static boolean isHomeIntent(Intent i) { return i != null && Intent.ACTION_MAIN.equals(i.getAction()) && i.hasCategory(Intent.CATEGORY_HOME); }
+
+    /** ORBIT のホームを前に出す。open＝開いてほしい物（Sys.OPEN_OK の中だけ）、keep＝今開いている板などを閉じない */
+    static void openHome(android.content.Context c, String open, boolean keep) {
+        Intent i;
+        if (defaultHome(c)) i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(c.getPackageName());
+        else i = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (open != null) i.putExtra("open", open);
+        if (keep) i.putExtra("keep", true);
+        try { c.startActivity(i); } catch (Exception e) { Log.w(TAG, "home", e); }
+    }
+
+    /** 既定のホームなのに「ふつうのアプリ」として開いている時：本物の「ホーム」を開き直し、こちらは最近のアプリからも消して終わる */
+    boolean promote() {
+        if (!isHome() || asHome || leaving || !isDefaultHome()) return false;
+        leaving = true;
+        if (widgets != null) widgets.stop(); // 先に止める（後から止めると、新しいホームのウィジェットの受け口まで閉じる）
+        String open = getIntent() == null ? null : getIntent().getStringExtra("open");
+        openHome(this, open, false);
+        finishAndRemoveTask();
+        return true;
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        asHome = isHomeIntent(getIntent());
+        if (promote()) return; // 画面を作る前に譲る
         if (isHome()) live = this;
         Sys.installCrashLog(this);
         if (isHome()) watchConn();
@@ -219,21 +254,23 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
+        if (leaving) return;
         // ORBIT を見ている時にホームボタン → 開いている物を閉じてホームへ
-        if (i != null && Intent.ACTION_MAIN.equals(i.getAction()) && i.hasCategory(Intent.CATEGORY_HOME)) emit("home", null);
+        if (isHomeIntent(i) && !i.getBooleanExtra("keep", false)) emit("home", null);
         if (i != null && Sys.OPEN_OK.contains(i.getStringExtra("open"))) emit("open", "{\"what\":" + JSONObject.quote(i.getStringExtra("open")) + "}");
     }
 
     @Override
-    protected void onStart() { super.onStart(); if (web != null) web.onResume(); if (isHome()) widgets.start(); }
+    protected void onStart() { super.onStart(); if (web != null) web.onResume(); if (isHome() && widgets != null && !leaving) widgets.start(); }
 
     @Override
     /** 0.26：ホームが見えなくなったら WebView を休ませる（ほかのアプリを使っている間、描き直しや動きを止め、ページを「見えていない」にする）。JS のタイマーは各処理が「見えていない」を見て止まる */
-    protected void onStop() { super.onStop(); if (web != null) web.onPause(); if (isHome()) widgets.stop(); }
+    protected void onStop() { super.onStop(); if (web != null) web.onPause(); if (isHome() && widgets != null && !leaving) widgets.stop(); }
 
     @Override
     protected void onResume() {
         super.onResume();
+        if (leaving || promote()) return; // 端末の設定で既定のホームになって戻ってきた時もここで切り替わる
         if (isHome()) live = this;
         if (watchKey != null && Sys.granted(this, watchKey)) { watchKey = null; ui.removeCallbacks(watch); }
         emit("resume", bridge.stateJson());
@@ -246,14 +283,14 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         // 戻るボタンは HTML に任せる（開いている画面・板を閉じる）。ホームなので終わらない
-        web.evaluateJavascript("window.ORBIT_N?ORBIT_N.back():false", null);
+        if (web != null) web.evaluateJavascript("window.ORBIT_N?ORBIT_N.back():false", null);
     }
 
     @Override
     public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); emit("config", null); }
 
     @Override
-    public void onTrimMemory(int level) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_RUNNING_LOW) icons.trim(); }
+    public void onTrimMemory(int level) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_RUNNING_LOW && icons != null) icons.trim(); }
 
     android.media.AudioDeviceCallback audCb; android.net.ConnectivityManager.NetworkCallback netCb;
     /** イヤホン・Bluetooth・Wi‑Fi が変わったら ORBIT に知らせる（自動切り替えの合図。中身は送らない） */
@@ -317,6 +354,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (leaving) return;
         if (req == REQ_HOME) { emit("home-role", bridge.homeRole()); return; }
         if (req == REQ_RECONF) { emit("widget-cfg", null); return; }
         if (req == REQ_BIND || req == REQ_CONFIG) { widgets.onResult(req, res, data); return; }
@@ -352,14 +390,18 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int req, String[] perms, int[] res) { super.onRequestPermissionsResult(req, perms, res); emit("perm", null); }
 
-    boolean isDefaultHome() {
-        if (Build.VERSION.SDK_INT >= 29) {
-            RoleManager rm = (RoleManager) getSystemService(ROLE_SERVICE);
-            if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME)) return rm.isRoleHeld(RoleManager.ROLE_HOME);
-        }
-        Intent h = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
-        android.content.pm.ResolveInfo r = getPackageManager().resolveActivity(h, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
-        return r != null && r.activityInfo != null && getPackageName().equals(r.activityInfo.packageName);
+    boolean isDefaultHome() { return defaultHome(this); }
+
+    static boolean defaultHome(android.content.Context c) {
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                RoleManager rm = (RoleManager) c.getSystemService(ROLE_SERVICE);
+                if (rm != null && rm.isRoleAvailable(RoleManager.ROLE_HOME)) return rm.isRoleHeld(RoleManager.ROLE_HOME);
+            }
+            Intent h = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            android.content.pm.ResolveInfo r = c.getPackageManager().resolveActivity(h, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+            return r != null && r.activityInfo != null && c.getPackageName().equals(r.activityInfo.packageName);
+        } catch (Exception e) { return false; }
     }
 
     AppWidgetManager awm() { return AppWidgetManager.getInstance(this); }

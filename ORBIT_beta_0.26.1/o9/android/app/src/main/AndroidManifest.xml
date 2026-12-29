@@ -59,6 +59,21 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- 0.30：アイコンから開く時の入口。前はホーム（MainActivity）が LAUNCHER も兼ねていたので、アイコン・「開く」から起動すると
+             Android には「ふつうのアプリ」として扱われ、最近のアプリ（タブ）に ORBIT が並び、アプリを開く時も「アプリからアプリへ」の動きになっていた。
+             ここは画面を持たず、既定のホームなら「ホーム」として、そうでなければ今まで通りに MainActivity を開くだけ -->
+        <activity
+            android:name=".OpenActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="orbit.open"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>

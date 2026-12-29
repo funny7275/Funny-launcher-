@@ -40,7 +40,7 @@ with sync_playwright() as p:
     opend(); 
     def q(v): E("document.querySelector('#q input').value=%r;document.querySelector('#q input').dispatchEvent(new Event('input'))"%v); pg.wait_for_timeout(150); return E("document.querySelector('#dx').textContent")
     ok('検索：計算', '= 1500' in q('500×3'), q('500×3')); ok('計算：かっこ・小数・％', E("[FX.calc('(1+2)*3'),FX.calc('10/4'),FX.calc('200*15%'),FX.calc('abc'),FX.calc('12')].join()")=='9,2.5,30,,')
-    ok('検索：Android の設定', 'Wi‑Fi' in q('wifi') and 'Bluetooth' in q('ぶるー')); ok('検索：ORBIT の機能', '世界を変える' in q('せかい'))
+    ok('検索：Android の設定', 'Wi‑Fi' in q('wifi') and 'Bluetooth' in q('ぶるー')); ok('検索：ORBIT の機能', '背景を変える' in q('せかい'))
     ok('検索：アプリの近道', 'QRコード' in q('LINE'), q('LINE')); pg.screenshot(path=O+'e_search.png'); q('')
     ok('最近使った：まだ使っていなければ出さない', '最近使った' not in E("document.querySelector('#dg').textContent"))
     E("['LINE','YouTube','マップ'].forEach((n,i)=>{OB.S.use[n]=[5-i,Date.now()-i*1000]});FX.FXE&&0"); q(''); ok('最近使った：使うと出る', '最近使った' in E("document.querySelector('#dg').textContent"))

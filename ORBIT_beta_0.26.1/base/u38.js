@@ -7,8 +7,8 @@
    ・Studio のプレビュー（?preview=1）の中では、押した物を Studio に知らせて、同じ輪を出す */
 const CXH={sel:null,sh:null,ring:null,top:null,cam:null,ord:[],rord:[],hl:0,deep:false,qy:''};
 /* ── 入れ物（ホーム） ── */
-const CXDEF={dTabs:1,'ft.sugg':0,'ft.pop':1,'ft.cover':1,'ft.shutter':1,'ft.live':1,'ft.cw':1,'ft.dIndex':1,'ft.fsc':1,'ft.sconv':1,'ft.sppl':1,'ft.scal':1,'ft.smemo':1,'ft.sfold':1,'ft.sact':1,'ft.tags':1,lgOn:1,lgClear:50,lgLight:60,lgRefr:1,lgAdapt:1,'mo.pre':'supple',blurFx:0};
-function cxDef(k){const i=k.indexOf('.'),a=i<0?k:k.slice(0,i),b=i<0?null:k.slice(i+1);let r;if(b==null)r=DEFS[a];else if(a==='feel')r=FEEL0[b];else if(a==='ft')r=FTDEF[b];else if(a==='mo')r=(DEFS.mo||{})[b];else if(a==='auto')r=(DEFS.auto||{})[b];if(r===undefined)r=CXDEF[k];return r===undefined?undefined:JSON.parse(JSON.stringify(r))}
+const CXDEF={dTabs:1,'ft.sugg':0,'ft.pop':1,'ft.cover':1,'ft.shutter':1,'ft.live':1,'ft.cw':1,'ft.dIndex':1,'ft.fsc':1,'ft.sconv':1,'ft.sppl':1,'ft.scal':1,'ft.smemo':1,'ft.sfold':1,'ft.sact':1,'ft.tags':1,lgOn:1,lgClear:50,lgLight:60,lgRefr:1,lgAdapt:1,'mo.pre':'supple',blurFx:0,'ft.play':0};
+function cxDef(k){const i=k.indexOf('.'),a=i<0?k:k.slice(0,i),b=i<0?null:k.slice(i+1);let r;if(b==null)r=DEFS[a];else if(a==='feel')r=FEEL0[b];else if(a==='ft')r=FTDEF[b];else if(a==='mo')r=(DEFS.mo||{})[b];else r=(DEFS[a]||{})[b];if(r===undefined)r=CXDEF[k];return r===undefined?undefined:JSON.parse(JSON.stringify(r))}
 /* 変えた値をホームに映す。多くは軽い道（見た目の値と描き直し）、構成や絵の元が変わる物だけ全部を読み直す */
 const CXHEAVY=/^(ipack|layout|txz|wall|lgOn|lgAdapt|dyn|dynL|world)$/;
 let CXQ=new Set(),CXR=0,CXSV=0;
@@ -17,8 +17,9 @@ function cxFlush(){CXR=0;const ks=[...CXQ];CXQ.clear();if(!ks.length)return;cons
  if(has(CXHEAVY)){const u=CXH.sel&&CXH.sel.uid;loadState(S);if(u)cxResel();cxSaveSoon();return}
  fillDefaults(S);if(has(/^(cols|rows|clock)$/))reflow();if(has(/^dockN$/)&&typeof dockCap==='function'&&S.dock.length>dockCap())S.dockN=Math.ceil(S.dock.length/Math.max(1,S.dockPg||1));
  geo();prune();applyFeel();if(has(/^mo\.|^ft\.anim$/)&&typeof moApply==='function')moApply();if(typeof applyFt==='function')applyFt();FXE.sync();
- if(!has(/^(feel\.|lg|mo\.|tr|spd|hap$|bd|pop)/)||has(/^(isz|ish|labels|lsz|badge|ck|clock|cols|rows|padX|dock|dot|pg|ft\.live|ltRate|bd)/)){render(true);goPage(Math.min(CUR,S.pages.length-1))}
+ if(!has(/^(feel\.|lg|mo\.|tr|spd|hap$|bd|pop)/)||has(/^(isz|ish|labels|lsz|badge|ck|clock|cols|rows|padX|dock|dot|pg|ft\.live|ltRate|bd)/)||has(/^pgFx$/)){render(true);goPage(Math.min(CUR,S.pages.length-1))}
  if(has(/^(d[A-Z]|dview|dcols|dsort|dTabs|ft\.(recent|fav|newapps|sugg|dIndex)|labels|isz|ish)/))drawDrawer();
+ if(has(/^fd\./)&&typeof fdApply==='function'){fdApply();if(FO)drawFolder()}if(has(/^(ck|dt)/)&&typeof ckLook==='function'){ckLook();tick()}
  if(typeof wpStyle==='function')wpStyle();if(typeof dotsDraw==='function'){DOTK='';dotsDraw()}if(typeof gridDraw==='function')gridDraw();cxSaveSoon();requestAnimationFrame(cxFollow)}
 const cxSaveSoon=()=>{clearTimeout(CXSV);CXSV=setTimeout(save,260)};
 const cxWorlds=()=>Object.entries(WD).map(([k,w])=>{const b=BGS[(w.look&&w.look.bg)||0]||BGS[0];return[k,w.n,b[1]((w.look&&w.look.bgHue!=null)?w.look.bgHue:220)]});
@@ -43,12 +44,12 @@ CX.host({name:'home',get apk(){return IS_APK},S:()=>S,def:cxDef,apply:cxApply,vi
  demo:d=>{cxDeepOpen(true);setTimeout(()=>{demo(d);setTimeout(()=>cxDeepClose(),d==='folder'?1800:1300)},120)},backup:cxBackup,pageAct:cxPage,page:()=>CUR,rm:()=>!!(RM||RMSYS),asc:()=>typeof ASC==='number'?ASC:1,springK:()=>{const k=FK();return[Math.max(180,k*1.25),Math.max(18,FC()*1.05)]}});
 /* ═══ 選ぶ（ホームの物 → 対象）。プレビューの中でも同じ ═══ */
 function cxHit(x,y){const inR=n=>{if(!n)return false;const r=n.getBoundingClientRect();return r.width>0&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
- if(S.clock&&CUR===0&&($('#clock').style.display!=='none')&&(inR($('#clock b'))||inR($('#clock span'))))return{tid:'clock'};
- for(const[u,n]of ELS){if(!n.isConnected||n.style.visibility==='hidden')continue;if(inR(n)){const it=n._it;if(!it||it.t==='s')continue;return{tid:it.t==='w'?'widget':it.t==='f'?'folder':'icon',uid:u}}}
+ if(S.clock&&CUR===0&&($('#clock').style.display!=='none')&&inR($('#clock b')))return{tid:'clock'};if(S.clock&&S.ckDate&&CUR===0&&($('#clock').style.display!=='none')&&inR($('#clock span')))return{tid:'date'};
+ for(const[u,n]of ELS){if(!n.isConnected||n.style.visibility==='hidden')continue;if(inR(n)){const it=n._it;if(!it||it.t==='s')continue;return{tid:it.t==='w'||it.t==='o'?'widget':it.t==='f'?'folder':'icon',uid:u}}}
  if(inR($('#dockbg'))||inR($('#dock')))return{tid:'dock'};if(inR($('#dots')))return{tid:'page'};if(inR(home))return{tid:'wall'};return null}
 function cxRect(sel){if(!sel)return null;const R=n=>{const r=n.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height}};
  if(sel.uid){const n=ELS.get(sel.uid);if(!n||!n.isConnected)return null;const ic=n.querySelector('.ic')||n;const r=R(sel.tid==='icon'||sel.tid==='folder'?ic:n);return Object.assign(r,{rad:sel.tid==='widget'?22:r.w*.3})}
- if(sel.tid==='clock'){const a=$('#clock b'),b=$('#clock span');if(!a||!a.getBoundingClientRect().width)return null;const r1=a.getBoundingClientRect(),r2=b.getBoundingClientRect();const x=Math.min(r1.left,r2.left),y=Math.min(r1.top,r2.top);return{x,y,w:Math.max(r1.right,r2.right)-x,h:Math.max(r1.bottom,r2.bottom)-y,rad:16}}
+ if(sel.tid==='clock'||sel.tid==='date'){const a=$(sel.tid==='date'?'#clock span':'#clock b'),b=a;if(!a||!a.getBoundingClientRect().width)return null;const r1=a.getBoundingClientRect(),r2=b.getBoundingClientRect();const x=Math.min(r1.left,r2.left),y=Math.min(r1.top,r2.top);return{x,y,w:Math.max(r1.right,r2.right)-x,h:Math.max(r1.bottom,r2.bottom)-y,rad:16}}
  if(sel.tid==='dock'){const d=$('#dockbg'),r=d&&d.getBoundingClientRect().width?R(d):R($('#dock'));return Object.assign(r,{rad:Math.min(30,r.h*.4)})}
  if(sel.tid==='page'){const d=$('#dots');if(!d||!d.getBoundingClientRect().width)return null;const r=R(d);return Object.assign(r,{rad:r.h/2})}
  if((sel.tid==='icon'||sel.tid==='layout')&&typeof G==='object'&&G.areaH){const r=home.getBoundingClientRect(),k=r.width/innerWidth;return{x:r.left+G.padX*k,y:r.top+G.top*k,w:(innerWidth-G.padX*2)*k,h:G.areaH*k,rad:22}}

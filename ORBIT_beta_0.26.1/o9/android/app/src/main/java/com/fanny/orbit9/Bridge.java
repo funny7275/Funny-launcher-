@@ -107,14 +107,17 @@ class Bridge {
     @JavascriptInterface public String apps() { return Apps.list(a); }
 
     /** 押した所（CSS の px）から開く */
-    @JavascriptInterface public boolean launch(String id, double x, double y, double w, double h) {
+    @JavascriptInterface public boolean launch(String id, double x, double y, double w, double h) { return launchAs(id, x, y, w, h, "icon"); }
+
+    /** 0.30：開き方を選べる（icon＝アイコンから広がる／fade＝ふわっと／sys＝端末の標準） */
+    @JavascriptInterface public boolean launchAs(String id, double x, double y, double w, double h, String fx) {
         if (!okId(id)) return false;
         final float d = a.getResources().getDisplayMetrics().density;
         ui(() -> {
             int[] off = new int[2];
             if (a.web != null) a.web.getLocationOnScreen(off);
             Rect r = new Rect((int) (x * d) + off[0], (int) (y * d) + off[1], (int) ((x + w) * d) + off[0], (int) ((y + h) * d) + off[1]);
-            if (!Apps.launch(a, id, r)) a.emit("launch-failed", "{\"id\":" + JSONObject.quote(id) + "}");
+            if (!Apps.launch(a, id, r, fx)) a.emit("launch-failed", "{\"id\":" + JSONObject.quote(id) + "}");
         });
         return true;
     }
@@ -265,7 +268,7 @@ class Bridge {
     /* ---- ウィジェット ---- */
     /** ORBIT Studio（設定アプリ）を開く／Studio からホームへ戻る／Studio を閉じる */
     @JavascriptInterface public void openStudio() { ui(() -> { try { a.startActivity(new Intent(a, StudioActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { } }); }
-    @JavascriptInterface public void openHome() { ui(() -> { try { a.startActivity(new Intent(a, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); } catch (Exception ignored) { } }); }
+    @JavascriptInterface public void openHome() { ui(() -> MainActivity.openHome(a, null, true)); }
     @JavascriptInterface public void close() { if (!a.isHome()) ui(a::finish); }
     @JavascriptInterface public boolean isStudio() { return !a.isHome(); }
     /** 置いてあるウィジェットの設定画面を、あとから開く（提供元が設定画面を持つ時だけ） */

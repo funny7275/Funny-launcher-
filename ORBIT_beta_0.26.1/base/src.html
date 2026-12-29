@@ -105,10 +105,10 @@ const uid=it=>it.t==='o'?'o:'+it.oid:it.t==='f'?'f:'+it.fid:it.t==='w'?'w:'+it.a
 function loadNt(){BADGE={};if(IS_APK&&NJ('notifGranted'))(NJ('notifs')||[]).forEach(n=>{if(!n.ongoing)BADGE[n.pkg]=(BADGE[n.pkg]||0)+1});else if(!IS_APK)BADGE={LINE:2,Gmail:1};render()}
 /* ── 寸法 ── */
 let W=innerWidth,H=innerHeight,G={},CUR=0;
-function geo(){W=innerWidth;H=innerHeight;const dockH=S.dockOn===0?0:Math.max(56,Math.min(140,S.dockH||86)),dockB=S.dockOn===0?6:Math.max(0,Math.min(160,S.dockB!=null?S.dockB:18)),dotsH=26,padX=S.padX==null?10:S.padX,top=10;G={padX,top,dockY:H-dockB-dockH,dockH,areaH:H-dockB-dockH-dotsH-top,cw:(W-padX*2)/S.cols};G.ch=G.areaH/S.rows;
+function geo(){W=innerWidth;H=innerHeight;const dockH=S.dockOn===0?0:Math.max(S.dockLab?Math.min(S.isz,72)+34:56,Math.min(140,S.dockH||86)),dockB=S.dockOn===0?6:Math.max(0,Math.min(160,S.dockB!=null?S.dockB:18)),dotsH=26,padX=S.padX==null?10:S.padX,top=10;G={padX,top,dockY:H-dockB-dockH,dockH,areaH:H-dockB-dockH-dotsH-top,cw:(W-padX*2)/S.cols};G.ch=G.areaH/S.rows;
   $('#dockbg').style.top=G.dockY+'px';$('#dockbg').style.height=G.dockH+'px';$('#dockbg').style.left=$('#dockbg').style.right=(S.dockM!=null?S.dockM:10)+'px';$('#dots').style.top=(G.dockY-18)+'px';document.documentElement.style.setProperty('--isz',Math.min(S.isz,G.cw-14,G.ch-26)+'px');$('#app').classList.toggle('nolab',!S.labels);$('#clock').style.display=S.clock?'':'none'}
 const cellXY=(p,i)=>{const c=i%S.cols,r=Math.floor(i/S.cols)+(p===0&&S.clock?2:0);return{x:p*W+G.padX+c*G.cw,y:G.top+r*G.ch}};
-const dockXY=(i,n)=>{const w=Math.min(G.cw,(W-40)/Math.max(n,1));return{x:(W-w*n)/2+i*w,y:(S.dockOn===0?300:0)+G.dockY+(G.dockH-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--isz')))/2-2,w}};
+const dockXY=(i,n)=>{const w=Math.min(G.cw,(W-40)/Math.max(n,1));return{x:(W-w*n)/2+i*w,y:(S.dockOn===0?300:0)+G.dockY+(G.dockH-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--isz')))/2-(S.dockLab?11:2),w}};
 /* ── 描く（同じ物は同じ要素を使い回し、動いた分だけ滑る）── */
 const ELS=new Map();
 function itemHtml(it){if(it.t==='f')return '<span class="ic">'+it.apps.slice(0,4).map(id=>'<i style="'+(IS_APK?'background:url('+iconUrl(BY[id].nid)+') center/cover':icoBg(BY[id]))+'"></i>').join('')+'</span><em>'+esc(it.name||'フォルダ')+'</em>';const a=BY[it.id];return '<span class="ic" style="'+icoBg(a)+'">'+icoIn(a)+'</span><em>'+esc(a.name)+'</em>'}
@@ -117,20 +117,26 @@ function render(now,M){M=M||S;const seen=new Set(),pg=$('#pages'),dk=$('#dock');
   const put=(it,par,x,y,w,lab,hh)=>{const k=uid(it);seen.add(k);let e=ELS.get(k);const big=par!==dk&&(it.t==='w'||it.t==='o'||(it.w||1)>1||(it.h||1)>1),sig=JSON.stringify(it)+'|'+badgeOf(it)+'|'+big+'|'+(big?tileSig(it):'')+'|'+(SZ===it);if(!e){e=el('<div class="it now" data-k="'+esc(k)+'"></div>');ELS.set(k,e)}
    if(e._sig!==sig){e._sig=sig;{const hh=it.t==='o'?owHtml(it):it.t==='w'?wHtml(it):big?tileHtml(it):itemHtml(it);if((it.t==='o'||big)&&e.firstChild&&typeof morphKids==='function')morphKids(e,hh);else{e.innerHTML=hh;e._lt=null}}e.classList.toggle('wd',it.t==='w');e.classList.toggle('ow',it.t==='o');e.classList.toggle('fo',it.t==='f');e.classList.toggle('big',big);const b=badgeOf(it);if(b&&!big)e.appendChild(el('<b class="bd">'+(b>99?'99+':b)+'</b>'));if(SZ===it)e.appendChild(el('<i class="hz"></i>'))}
    const moved=e.parentNode!==par;if(moved){par.appendChild(e);e.classList.add('now')}e.style.width=w+'px';e.style.height=(par===dk?G.dockH:(hh||G.ch))+'px';if(big)e.style.paddingTop='0';else if(par!==dk)e.style.paddingTop=Math.max(0,(G.ch-parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--isz'))-22)/2)+'px';else e.style.paddingTop='0';
-   e.classList.toggle('indock',par===dk);const em=$('em',e);if(em)em.style.display=par===dk?'none':'';e.style.transform='translate3d('+x+'px,'+y+'px,0)';if(now||moved)requestAnimationFrame(()=>e.classList.remove('now'));e._it=it};
-  M.pages.forEach((p,pi)=>p.forEach((it,i)=>{if(!it||it.t==='s')return;const c=cellXY(pi,i);put(it,pg,c.x,c.y,G.cw*(it.w||1),0,G.ch*(it.h||1))}));
+   e.classList.toggle('indock',par===dk);const em=$('em',e);if(em)em.style.display=par===dk&&!S.dockLab?'none':'';e.style.transform='translate3d('+x+'px,'+y+'px,0)';if(now||moved)requestAnimationFrame(()=>e.classList.remove('now'));e._it=it};
+  M.pages.forEach((p,pi)=>p.forEach((it,i)=>{if(!it||it.t==='s')return;const c=cellXY(pi,i);put(it,pg,c.x,c.y,G.cw*(it.w||1),0,G.ch*(it.h||1));const e=ELS.get(uid(it));if(e){e._pi=pi;e._cx=c.x-pi*W+G.cw*(it.w||1)/2;e._cy=c.y+G.ch*(it.h||1)/2}}));
   M.dock.forEach((it,i)=>{const pn=(S.dockPg||1)>1?(S.dockN||5):0,q=pn?Math.floor(i/pn):0,j=pn?i%pn:i,cnt=pn?Math.min(pn,M.dock.length-q*pn):M.dock.length,d=dockXY(j,cnt);put(it,dk,d.x+q*W,d.y,d.w)});
   ELS.forEach((e,k)=>{if(!seen.has(k)){e.remove();ELS.delete(k)}});
   $('#dots').innerHTML=M.pages.map((_,i)=>'<i class="'+(i===CUR?'on':'')+'"></i>').join('');$('#dots').style.visibility=M.pages.length>1?'':'hidden'}
 /* ── ページの横移動（指についてきて、ばねで止まる）── */
 const PX={v:0,t:0,vel:0};let raf=0;
-let SPT=0;function spring(ts){raf=0;const now=ts||performance.now(),dt=SPT&&now-SPT<70?Math.min(.02,(now-SPT)/1000)*2.4:1/60;SPT=now;const a=FK()*(PX.t-PX.v)-FC()*PX.vel;PX.vel+=a*dt;PX.v+=PX.vel*dt;if(Math.abs(PX.t-PX.v)<.4&&Math.abs(PX.vel)<4){PX.v=PX.t;PX.vel=0}$('#pages').style.transform='translate3d('+(-PX.v)+'px,0,0)';$('#clock').style.transform='translate3d('+(-PX.v)+'px,0,0)';if(PX.v!==PX.t)raf=requestAnimationFrame(spring);else SPT=0}
-function goPage(i,vel){CUR=clamp(i,0,S.pages.length-1+(DRAG?1:0));PX.t=CUR*W;if(vel!=null)PX.vel=vel;if(!raf)raf=requestAnimationFrame(spring);$$('#dots i').forEach((d,j)=>d.classList.toggle('on',j===CUR))}
+/* 0.30：ばねの時間の進み方。前は実際の 2.4 倍で進めていて、着くのが速すぎ（硬い・カクッとする）、離した指の速さも 2.4 倍になって跳ねていた。
+   TSC はページとアプリ一覧の分。フォルダと板（MS・u33）は前から実際の時間で動いていて速さも決めてあるので、そのまま。速さ（px/秒など）は「本当の時間」で渡し、ばねに入れる時に TSC で割る。
+   コマの間隔が変わっても（60/120/144Hz・コマ落ち）同じ速さになるよう、実際の時間を細かく分けて計算する */
+const TSC=1.35;function spStep(o,k,c,dt){dt*=TSC;let n=Math.max(1,Math.ceil(dt/.006)),h=dt/n;while(n--){o.vel+=(k*(o.t-o.v)-c*o.vel)*h;o.v+=o.vel*h}}
+function pgPut(v){const t='translate3d('+(-v)+'px,0,0)';$('#pages').style.transform=t;$('#clock').style.transform=t;if(typeof pgFx==='function')pgFx(v)}
+let SPT=0;function spring(ts){raf=0;const now=ts||performance.now(),dt=SPT&&now-SPT<80?Math.max(.001,(now-SPT)/1000):1/60;SPT=now;spStep(PX,FK(),FC(),dt);if(Math.abs(PX.t-PX.v)<.4&&Math.abs(PX.vel)<4){PX.v=PX.t;PX.vel=0}pgPut(PX.v);if(PX.v!==PX.t)raf=requestAnimationFrame(spring);else SPT=0}
+function goPage(i,vel){CUR=clamp(i,0,S.pages.length-1+(DRAG?1:0));PX.t=CUR*W;if(vel!=null)PX.vel=vel/TSC;if(!raf)raf=requestAnimationFrame(spring);$$('#dots i').forEach((d,j)=>d.classList.toggle('on',j===CUR))}
 /* ── アプリ一覧（下から）── */
-const DY={v:1,t:1,vel:0};let draf=0;
-function dspring(){draf=0;const dt=1/60,a=FK()*1.15*(DY.t-DY.v)-FC()*1.07*DY.vel;DY.vel+=a*dt;DY.v+=DY.vel*dt;if(Math.abs(DY.t-DY.v)<.002&&Math.abs(DY.vel)<.02){DY.v=DY.t;DY.vel=0}dput();if(DY.v!==DY.t)draf=requestAnimationFrame(dspring)}
+const DY={v:1,t:1,vel:0};let draf=0,DPT=0;
+/* 0.30：前は「1コマ＝1/60秒」と決め打ちで、144Hz では 60Hz の 2.4 倍の速さになっていた */
+function dspring(ts){draf=0;const now=ts||performance.now(),dt=DPT&&now-DPT<80?Math.max(.001,(now-DPT)/1000):1/60;DPT=now;spStep(DY,FK()*1.15,FC()*1.07,dt);if(Math.abs(DY.t-DY.v)<.002&&Math.abs(DY.vel)<.02){DY.v=DY.t;DY.vel=0}dput();if(DY.v!==DY.t)draf=requestAnimationFrame(dspring);else DPT=0}
 function dput(){const v=clamp(DY.v,0,1);$('#drawer').style.transform='translate3d(0,'+v*100+'%,0)';const h=$('#home');h.style.transform=EDIT?'scale(.84)':'scale('+(1-(1-v)*.06)+')';h.style.opacity=.25+v*.75}
-function drawer(open,vel){DY.t=open?0:1;if(vel!=null)DY.vel=vel;if(!draf)draf=requestAnimationFrame(dspring);if(!open){const i=$('#q input');i.blur();if(i.value){i.value='';drawDrawer()}}else if(S.dPos==='top')$('#dl').scrollTop=0}
+function drawer(open,vel){DY.t=open?0:1;if(vel!=null)DY.vel=vel/TSC;if(!draf)draf=requestAnimationFrame(dspring);if(!open){const i=$('#q input');i.blur();if(i.value){i.value='';drawDrawer()}}else if(S.dPos==='top')$('#dl').scrollTop=0}
 const norm=s=>s.toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/\s+/g,'');
 function drawDrawer(){const q=norm($('#q input').value),l=q?APPS.filter(a=>norm(a.name).includes(q)).sort((a,b)=>norm(a.name).indexOf(q)-norm(b.name).indexOf(q)):APPS;
   $('#dg').innerHTML=l.map(a=>'<div class="da" data-id="'+esc(a.id)+'"><span class="ic" style="'+icoBg(a)+'">'+icoIn(a)+'</span><em>'+esc(a.name)+'</em></div>').join('');$('#none').style.display=l.length?'none':'block';drawDrawer.top=l[0]}
@@ -150,8 +156,13 @@ const menuOff=()=>{$('#menu').style.display='none'};
 $('#menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=$('#menu')._it[+b.dataset.i][1];menuOff();vib(6);f()});
 /* ── 起動（アイコンから画面いっぱいへ）── */
 let LAST=null;
-function launch(a,from){if(!a)return;menuOff();const r=(from||$('#home')).getBoundingClientRect(),z=$('#zoom');LAST=r;z.style.cssText='display:block;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
-  z.animate([{transform:'none',borderRadius:'28%',opacity:.6},{transform:'translate('+(W/2-r.left-r.width/2)+'px,'+(H/2-r.top-r.height/2)+'px) scale('+W/r.width*1.05+','+H/r.height*1.05+')',borderRadius:'6%',opacity:1}],{duration:260,easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'}).onfinish=()=>{if(IS_APK){if(NJ('launch',a.nid,r.left,r.top,r.width,r.height)===false){back();toast('このアプリを開けませんでした')}}else{const f=$('#fake');$('b',f).textContent=a.name;f.style.display='flex'}}}
+/* 0.30：アプリ版では、押したらすぐ Android に渡す。前は ORBIT の黒い板を 0.26 秒かけて画面いっぱいに広げてから渡していたので、
+   「ホームが一度閉じてから、アプリが開く」という2段の動きになり、開くのも 0.26 秒遅れていた。広がる絵は Android の1つだけにする */
+let LNCH={id:'',t:0};
+function launch(a,from){if(!a)return;menuOff();const r=(from||$('#home')).getBoundingClientRect(),z=$('#zoom');LAST=r;
+  if(IS_APK){const t=Date.now();if(LNCH.id===a.id&&t-LNCH.t<700)return;LNCH={id:a.id,t};const fx=S.openFx||'icon',r0=NV.launchAs?NJ('launchAs',a.nid,r.left,r.top,r.width,r.height,fx):NJ('launch',a.nid,r.left,r.top,r.width,r.height);if(r0===false)toast('このアプリを開けませんでした');else if(typeof awayGo==='function')awayGo(true);return}
+  z.style.cssText='display:block;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
+  z.animate([{transform:'none',borderRadius:'28%',opacity:.6},{transform:'translate('+(W/2-r.left-r.width/2)+'px,'+(H/2-r.top-r.height/2)+'px) scale('+W/r.width*1.05+','+H/r.height*1.05+')',borderRadius:'6%',opacity:1}],{duration:260,easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'}).onfinish=()=>{const f=$('#fake');$('b',f).textContent=a.name;f.style.display='flex'}}
 function back(){const z=$('#zoom');if(z.style.display!=='block')return false;$('#fake').style.display='none';const r=LAST;z.getAnimations().forEach(a=>a.cancel());z.animate([{transform:'translate('+(W/2-r.left-r.width/2)+'px,'+(H/2-r.top-r.height/2)+'px) scale('+W/r.width+','+H/r.height+')',borderRadius:'6%',opacity:1},{transform:'none',borderRadius:'28%',opacity:0}],{duration:280,easing:'cubic-bezier(.2,.9,.2,1)'}).onfinish=()=>z.style.display='none';return true}
 $('#fake').addEventListener('click',back);
 /* ── フォルダ ── */
@@ -160,29 +171,30 @@ function openFolder(it){FO=it;$('#fname').value=it.name||'フォルダ';drawFold
 function drawFolder(){$('#fg').innerHTML=FO.apps.map(id=>{const a=BY[id];return '<div class="da" data-id="'+esc(id)+'"><span class="ic" style="'+icoBg(a)+'">'+icoIn(a)+'</span><em>'+esc(a.name)+'</em></div>'}).join('')}
 function closeFolder(){if(!FO)return false;FO=null;$('#fold').style.display='none';menuOff();return true}
 $('#fname').addEventListener('input',e=>{if(FO){FO.name=e.target.value;save();render()}});
-{const f=$('#fold');let st=null,lp=0;f.addEventListener('pointerdown',e=>{const d=e.target.closest('.da');st={d,x:e.clientX,y:e.clientY,mv:0};if(d)lp=setTimeout(()=>{if(st&&st.mv<8){st.long=1;vib(12);const id=d.dataset.id,it=FO;menu($('.ic',d),[['フォルダから出す',()=>{it.apps=it.apps.filter(x=>x!==id);closeFolder();prune();addHome(BY[id])}],['アプリ情報',()=>info(BY[id])]])}},gv('lp',380)+40)});
+{const f=$('#fold');let st=null,lp=0;f.addEventListener('pointerdown',e=>{const d=e.target.closest('.da');st={d,x:e.clientX,y:e.clientY,mv:0};if(d)lp=setTimeout(()=>{if(st&&st.mv<8){st.long=1;vib(12);const id=d.dataset.id,it=FO;menu($('.ic',d),foldMenu(it,id))}},gv('lp',380)+40)});
  f.addEventListener('pointermove',e=>{if(st){st.mv=Math.max(st.mv,Math.hypot(e.clientX-st.x,e.clientY-st.y));if(st.mv>8)clearTimeout(lp)}});
- f.addEventListener('pointerup',e=>{clearTimeout(lp);const s=st;st=null;if(!s||s.long)return;if(s.d&&s.mv<8){const a=BY[s.d.dataset.id],n=$('.ic',s.d);closeFolder();launch(a,n)}else if(!e.target.closest('#fbox')&&$('#menu').style.display!=='block')closeFolder();else menuOff()})}
+ f.addEventListener('pointerup',e=>{clearTimeout(lp);const s=st;st=null;if(!s||s.long)return;if(s.d&&s.mv<8){const a=BY[s.d.dataset.id],n=$('.ic',s.d);closeFolder();launch(a,n)}else if(!e.target.closest('#fbox')&&$('#menu').style.display!=='block')closeFolder();else menuOff()});
+ f.addEventListener('pointercancel',()=>{clearTimeout(lp);st=null})}
 /* ── ホームの指：押す＝開く／長押し＝一覧が出て、そのまま動かせる／左右＝ページ／上＝アプリ一覧／下＝通知 ── */
 let DRAG=null,EDIT=false,P=null;
 const home=$('#home');
 function itemAt(x,y){for(const [k,e] of ELS){const r=e.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return e}return null}
 let DOCKP=0;const dockCap=()=>(S.dockN||5)*Math.max(1,S.dockPg||1);
 function gv(k,d){const g=S.gs;return g&&g[k]!=null&&isFinite(g[k])?+g[k]:d}
-home.addEventListener('pointerdown',e=>{if(P||DY.t===0)return;menuOff();if(e.target.closest('.hz')){startSize(e);return}if(SZ){SZ=null;render()}const t=e.target.closest('.it');P={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,lt:e.timeStamp,vx:0,el:t,kind:'',px0:PX.v};home.setPointerCapture(e.pointerId);cancelAnimationFrame(raf);raf=0;
+home.addEventListener('pointerdown',e=>{if(P||DY.t===0)return;menuOff();if(e.target.closest('.hz')){startSize(e);return}if(SZ){SZ=null;render()}const t=e.target.closest('.it');P={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,lt:e.timeStamp,vx:0,smp:[[e.timeStamp,e.clientX,e.clientY]],el:t,kind:'',px0:PX.v};home.setPointerCapture(e.pointerId);cancelAnimationFrame(raf);raf=0;
   if(t){t.classList.add('dn');P.lp=setTimeout(()=>{if(!P||P.kind)return;t.classList.remove('dn');if(S.lock){toast('配置はロック中です（ホームの設定で外せます）');return}vib(14);P.kind='lift';const it=t._it;menu($('.ic',t)||t,homeMenu(it,t))},gv('lp',380))}
   else P.lp=setTimeout(()=>{if(P&&!P.kind&&!EDIT){vib(14);P.kind='edit';setEdit(true)}},gv('lpE',480))});
-home.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;const dx=e.clientX-P.x,dy=e.clientY-P.y,dt=Math.max(1,e.timeStamp-P.lt);P.vx=(e.clientX-P.lx)/dt;P.lx=e.clientX;P.lt=e.timeStamp;
+home.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;const dx=e.clientX-P.x,dy=e.clientY-P.y,dt=Math.max(1,e.timeStamp-P.lt);/* 速さは直前の1回ではなく、最後の約 0.09 秒の平均（ばらつきで飛んだり止まったりしない） */(P.smp=P.smp||[[P.lt,P.x,P.y]]).push([e.timeStamp,e.clientX,e.clientY]);while(P.smp.length>2&&e.timeStamp-P.smp[0][0]>90)P.smp.shift();{const s0=P.smp[0],d0=Math.max(1,e.timeStamp-s0[0]);P.vx=(e.clientX-s0[1])/d0;P.vyr=(e.clientY-s0[2])/d0}P.lx=e.clientX;P.lt=e.timeStamp;
   if(P.kind==='size'){moveSize(e);return}if(P.kind==='lift'){if(Math.hypot(dx,dy)>8){menuOff();startDrag(P.el,e)}return}
   if(P.kind==='drag'){moveDrag(e);return}
-  if(!P.kind){if(Math.hypot(dx,dy)<gv('slop',10))return;clearTimeout(P.lp);P.el&&P.el.classList.remove('dn');if(EDIT){P.kind='x'}else{P.kind=Math.abs(dy)<Math.abs(dx)*Math.tan(gv('ang',45)*Math.PI/180)?'x':dy<0?'up':'down';if(P.kind==='x'&&(S.dockPg||1)>1&&P.y>G.dockY-4&&P.y<G.dockY+G.dockH+8)P.kind='dk';else if(P.kind!=='x'&&P.el&&typeof stkCan==='function'&&stkCan(P.el))P.kind='stk';else if(P.kind!=='x'&&P.el&&typeof iaCan==='function'&&iaCan(P.el,P.kind))P.kind='ia'+P.kind}}
+  if(!P.kind){if(Math.hypot(dx,dy)<gv('slop',10))return;clearTimeout(P.lp);P.el&&P.el.classList.remove('dn');if(EDIT){P.kind='x'}else{P.kind=Math.abs(dy)<Math.abs(dx)*Math.tan(gv('ang',45)*Math.PI/180)?'x':dy<0?'up':'down';if(P.kind==='x'&&(S.dockPg||1)>1&&P.y>G.dockY-4&&P.y<G.dockY+G.dockH+8)P.kind='dk';else if(P.kind!=='x'&&P.el&&typeof stkCan==='function'&&stkCan(P.el))P.kind='stk';else if(P.kind!=='x'&&P.el&&typeof iaCan==='function'&&iaCan(P.el,P.kind))P.kind='ia'+P.kind;/* 動き始めと決まった所を 0 にする（遊びの分だけ跳ばない） */if(P.kind==='x')P.px0+=dx;P.uy=dy}}
   if(P.kind==='dk'){dkMove(dx);return}if(P.kind==='stk'){stkMove(P.el,dy);return}if(P.kind==='iaup'||P.kind==='iadown'){iaMove(P.el,dy);return}
-  if(P.kind==='x'){let v=P.px0-dx;const max=(S.pages.length-1)*W;if(v<0)v*=.3;if(v>max)v=max+(v-max)*.3;PX.v=PX.t=v;$('#pages').style.transform='translate3d('+(-v)+'px,0,0)';$('#clock').style.transform='translate3d('+(-v)+'px,0,0)'}
-  else if(P.kind==='up'){DY.v=DY.t=clamp(1+dy/(H*.6),0,1);P.vy=(dy-(P.ldy||0))/dt;P.ldy=dy;dput()}});
-const homeUp=e=>{if(!P||e.pointerId!==P.id)return;const p=P;P=null;clearTimeout(p.lp);p.el&&p.el.classList.remove('dn');const dx=e.clientX-p.x,dy=e.clientY-p.y;
+  if(P.kind==='x'){let v=P.px0-dx;const max=(S.pages.length-1)*W;/* 端：引くほど重くなる */const rb=x=>x*.5/(1+x/(W*.55));if(v<0)v=-rb(-v);if(v>max)v=max+rb(v-max);PX.v=PX.t=v;PX.vel=0;pgPut(v)}
+  else if(P.kind==='up'){DY.v=DY.t=clamp(1+(dy-(P.uy||0))/(H*.6),0,1);DY.vel=0;P.vy=(dy-(P.ldy||0))/dt;P.ldy=dy;dput()}});
+const homeUp=e=>{if(!P||e.pointerId!==P.id)return;const p=P;P=null;if(e.timeStamp-p.lt>90){p.vx=0;p.vyr=0;p.vy=0}/* 止めてから離した時は流れない */clearTimeout(p.lp);p.el&&p.el.classList.remove('dn');const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(p.kind==='drag'){endDrag(e);return}if(p.kind==='size'){save();return}if(p.kind==='lift'||p.kind==='edit')return;
   if(p.kind==='x'){let to=Math.round(p.px0/W);{const pd=W*gv('pgD',22)/100,pv=gv('pgV',45)/100;if(dx<-pd||p.vx<-pv)to++;else if(dx>pd||p.vx>pv)to--}goPage(to,-p.vx*1000);return}
-  if(p.kind==='dk'){dkEnd(dx,p.vx);return}if(p.kind==='stk'){stkEnd(p.el,dy,p);return}if(p.kind==='iaup'||p.kind==='iadown'){iaEnd(p.el,dy,p.kind.slice(2));return}if(p.kind==='up'){drawer(DY.v<1-gv('upD',28)/100||(p.vy||0)<-gv('upV',12)/10000);return}
+  if(p.kind==='dk'){dkEnd(dx,p.vx);return}if(p.kind==='stk'){stkEnd(p.el,dy,p);return}if(p.kind==='iaup'||p.kind==='iadown'){iaEnd(p.el,dy,p.kind.slice(2));return}if(p.kind==='up'){drawer(DY.v<1-gv('upD',28)/100||(p.vy||0)<-gv('upV',12)/10000,(p.vyr||0)*1000/(H*.6));return}
   if(p.kind==='down'){if(dy>gv('dnD',60))doAct(S.down);return}
   if(e.type==='pointercancel')return;if(EDIT){editTap(e);return}
   if(p.el)tapItem(p.el,e);else emptyTap(e)};
@@ -275,6 +287,7 @@ let SZ=null;const FK=()=>260*(S.feel?S.feel.k:100)/100,FC=()=>30*(S.feel?S.feel.
 /*U36*/
 /*U37*/
 /*U38*/
+/*U39*/
 /*UPERF*/
 geo();applyFeel();loadApps();loadNt();tick();setInterval(tick,15000);dput();
 window.OB={get S(){return S},get CUR(){return CUR},get DY(){return DY},ELS,settings,drawer,get EDIT(){return EDIT}};
