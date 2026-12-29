@@ -22,7 +22,8 @@ with sync_playwright() as p:
     L=E(SAMP,{'ex':"[document.querySelectorAll('.cx-sh.on .cx-pg').length,+getComputedStyle(document.querySelector('.cx-sh.on .cx-pg:last-child')).opacity,getComputedStyle(document.querySelector('.cx-sh.on .cx-pg')).pointerEvents]",'first':"document.querySelector('.cx-sh.on .cx-pg:last-child .cx-tile[data-tgo=icon]').click()",'end':700})
     op=[x[1][1] for x in L]; two=[x[1] for x in L if x[1][0]==2]
     ok('移る：はじめは前の画面と2枚、前の画面は触れない', len(two)>2 and all(t[2]=='none' for t in two), len(two))
-    ok('移る：新しい画面は薄い所から少しずつ出る（跳ばない）', op[0]<.5 and op[-1]>.99 and max(op[i+1]-op[i] for i in range(len(op)-1))<.35, [round(x,2) for x in op[:4]]+['…',round(op[-1],2)])
+    # 1コマあたりで見る（試験を続けて流すとコマが抜けて、1回の間が長くなる事があるため。間の長さで割る）
+    ok('移る：新しい画面は薄い所から少しずつ出る（跳ばない）', op[0]<.5 and op[-1]>.99 and max((op[i+1]-op[i])*16.7/max(16.7,L[i+1][0]-L[i][0]) for i in range(len(op)-1))<.35, [round(x,2) for x in op[:4]]+['…',round(op[-1],2)])
     ok('移った後：1枚だけ・見出しはアイコン', L[-1][1][0]==1 and E(PG+".querySelector('.cx-hd[data-tid=icon]')!=null") and E("STUDIO.SEL.tid")=='icon')
     # 戻る途中で別の対象を開いても崩れない
     E("STUDIO.back()"); s.wait_for_timeout(60); ok('戻る途中：前の画面は触れない', E("[...document.querySelectorAll('.cx-sh.on .cx-pg.out')].every(x=>x.style.pointerEvents==='none')") and E("document.querySelectorAll('.cx-sh.on .cx-pg').length")==2)
