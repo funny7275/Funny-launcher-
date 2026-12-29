@@ -16,7 +16,7 @@ with sync_playwright() as p:
     # はじめの画面（目次）
     ok('はじめの画面：探す・いまの一文・対象の札（前の分類の札・長い一覧・下の帯は無い）', E(PG+".querySelector('[data-cxq]')!=null") and E(PG+".querySelector('.cx-now')!=null") and E("!document.querySelector('#pg,#ghost,#un,.qk,#bar')"))
     ok('すべての対象が4つのまとまりのどこかにある', E("CX.TO.every(id=>!!CX.GRP[CX.T[id].g])"), E("CX.TO.filter(id=>!CX.GRP[CX.T[id].g])"))
-    ok('対象の札が全部並ぶ（前の分類 21 より多い）', E(PG+".querySelectorAll('.cx-tile[data-tgo]').length")>=max(21,E("CX.TO.length")), [E(PG+".querySelectorAll('.cx-tile[data-tgo]').length"),E("CX.TO.length")])
+    ok('対象の札が全部並ぶ（前の分類 21 より多い）', E(PG+".querySelectorAll('.cx-tile[data-tgo]').length")>=max(21,E("CX.TO.filter(id=>!(CX.T[id].hide&&CX.T[id].hide())).length")), [E(PG+".querySelectorAll('.cx-tile[data-tgo]').length"),E("CX.TO.length")])
     ok('変更の履歴・一式・お気に入りが残っている', E(PG+".querySelector('[data-tgo=hist]')!=null") and E(PG+".querySelector('[data-tgo=preset]')!=null") and E("typeof CX.favToggle")=='function')
     # 押した札から移る：前の画面は触れずに消え、新しい画面は跳ばずに出る
     L=E(SAMP,{'ex':"[document.querySelectorAll('.cx-sh.on .cx-pg').length,+getComputedStyle(document.querySelector('.cx-sh.on .cx-pg:last-child')).opacity,getComputedStyle(document.querySelector('.cx-sh.on .cx-pg')).pointerEvents]",'first':"document.querySelector('.cx-sh.on .cx-pg:last-child .cx-tile[data-tgo=icon]').click()",'end':700})

@@ -14,7 +14,7 @@ with sync_playwright() as p:
     pg.screenshot(path=O+'g_wp1.png')
     ok('自分の壁紙の時は、世界の物を描かない（実機で出た不具合）', E("FX.FXE.kind")=='' and E("document.querySelector('#tod').style.background") in ('none','none 0% 0% / auto repeat scroll padding-box border-box rgba(0, 0, 0, 0)'), E("FX.FXE.kind"))
     E("OB.S.world='night';FX.FXE.sync()"); E("FX.emptyTap({clientX:%f,clientY:%f,timeStamp:performance.now()+5000})"%(.66*390,.205*844)); pg.wait_for_timeout(150); ok('星座の場所を押しても反応しない', '座' not in E("FX.FXE.lbl.join()"), E("FX.FXE.lbl.join()"))
-    E("OB.S.wpWorld=1;FX.FXE.sync()"); ok('「重ねる」を入れた時だけ世界が出る', E("FX.FXE.kind")=='night'); E("OB.S.wpWorld=0;FX.FXE.sync()")
+    E("OB.S.wpWorld=1;FX.FXE.sync()"); ok('0.30：遊びの演出が切なら「重ねる」でも出ない', E("FX.FXE.kind")!='night'); E("OB.S.ft.play=1;FX.FXE.sync()"); ok('「重ねる」を入れた時だけ世界が出る', E("FX.FXE.kind")=='night'); E("OB.S.wpWorld=0;FX.FXE.sync()")
     e2=E(MK+"(['#f4f6f2','#dfe8e0','#ffffff'],1200,2000)"); pg.wait_for_timeout(600); ok('明るい壁紙 → 字が濃くなる', E("document.querySelector('#app').classList.contains('lt')"), e2['lum']); pg.screenshot(path=O+'g_wp2.png')
     E("OB.S.wpDim=60;FX.changed('wpDim')"); ok('暗くすると白い字に戻る', not E("document.querySelector('#app').classList.contains('lt')")); E("OB.S.wpDim=10;FX.changed('wpDim')")
     E("OB.S.wpBlur=12;OB.S.wpz=150;OB.S.wpx=10;FX.changed('wpz')"); st=E("document.querySelector('#wp>div').style.cssText"); ok('拡大・位置・ぼかしが効く', 'scale(1.5)' in st and 'blur(12px)' in st, st[:120])

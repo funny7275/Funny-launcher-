@@ -51,5 +51,5 @@ const PET=(()=>{const p={x:0,y:0,vx:0,vy:0,tx:0,ty:0,st:'idle',t:0,dur:1,hop:0,j
     g.globalAlpha=sl?.72:1;if(p.gl>0){g.globalAlpha=.5;body(g,x-3,y,r,T,f,sx,sy);g.globalAlpha=.8}body(g,x,y,r,T,f,sx,sy);g.globalAlpha=1;face(g,x,y+(f==='drop'?r*.15:f==='jelly'?-r*.3:f==='mech'?-r*.02:0),r,T,f);
     if(p.spin>0)for(let i=0;i<5;i++){const a=i*TAU/5+T*3,d=r*2*(1-p.spin)+r;g.globalAlpha=p.spin;g.fillStyle='#fff';g.fillRect(x+Math.cos(a)*d-1,y+Math.sin(a)*d-1,2,2)}g.globalAlpha=1;p.px=x;p.py=y}
   return{draw,p,form,reset(){p.on=false;p.px=null},
-    tap(x,y){if(!S.pet||p.px==null||Math.hypot(x-p.px,y-p.py)>30*clamp(S.petSize/100,.8,1.8))return false;p.hop=1;p.joy=1.4;if(p.st==='nap'||(p.st==='sleep'&&!sleepy()))set('wake',1);vib(8);for(let i=0;i<3;i++)FXE.E.ripple(p.px,p.py,-i*.12);return true},
-    go(x,y){if(!S.pet||p.st==='sleep')return;const[z0,z1]=zone();p.tx=clamp(x,26,W-26);p.ty=clamp(y,z0,z1);set('walk',5);FXE.kick()},hop(){p.hop=1;FXE.kick()}}})();
+    tap(x,y){if(!petOn()||p.px==null||Math.hypot(x-p.px,y-p.py)>30*clamp(S.petSize/100,.8,1.8))return false;p.hop=1;p.joy=1.4;if(p.st==='nap'||(p.st==='sleep'&&!sleepy()))set('wake',1);vib(8);for(let i=0;i<3;i++)FXE.E.ripple(p.px,p.py,-i*.12);return true},
+    go(x,y){if(!petOn()||p.st==='sleep')return;const[z0,z1]=zone();p.tx=clamp(x,26,W-26);p.ty=clamp(y,z0,z1);set('walk',5);FXE.kick()},hop(){p.hop=1;FXE.kick()}}})();

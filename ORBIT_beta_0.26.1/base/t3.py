@@ -5,7 +5,8 @@ O=_B+'/out/'; R=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('OK ' if c else 'NG ')+n+' '+str(i)[:200])
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True,device_scale_factor=2); pg=ctx.new_page(); errs=[]
-    pg.on('pageerror',lambda e: errs.append(str(e.stack or e)[:300])); pg.goto('file://'+_B+'/dist/orbit.html'); pg.wait_for_timeout(900); E=pg.evaluate
+    pg.on('pageerror',lambda e: errs.append(str(e.stack or e)[:300])); pg.goto('file://'+_B+'/dist/orbit.html'); pg.wait_for_timeout(900); E=pg.evaluate; E("OB.S.ft.play=1;save()")  # 0.30：世界の演出・相棒・秘密は「遊びの演出」を入れた時だけ
+    pg.wait_for_timeout(300)
     def hold(x,y,ms=700): pg.mouse.move(x,y); pg.mouse.down(); pg.wait_for_timeout(ms); pg.mouse.up(); pg.wait_for_timeout(300)
     empty=lambda: E("(()=>{const p=OB.S.pages[0],i=p.lastIndexOf(null),c=i%4,r=Math.floor(i/4)+2;return [10+(c+.5)*92.5,10+(r+.5)*117.3]})()")
     def tap(sel):
@@ -30,13 +31,13 @@ with sync_playwright() as p:
     ok('同じ所を3回押しても波の花は出ない（0.23で無くした）', not E("!!OB.S.found.triple")); 
     night(11,10,16,11); ok('ぞろ目の時刻（11:11）→ 時計が光る', E("document.querySelector('#clock b').classList.contains('zo')") and E("!!OB.S.found.zorome")); night()
     # ── 板
-    hold(*e); ok('0.29：編集の板が出る', E("document.querySelector('.cx-onhome.on')!=null")); X.tgo(E,'wall'); pg.wait_for_timeout(450); ok('0.29：背景 → 「世界の中身」', X.sel(E)=='wall' and X.act(E,'世界の中身')); pg.wait_for_timeout(600)
+    hold(*e); ok('0.29：編集の板が出る', E("document.querySelector('.cx-onhome.on')!=null")); X.tgo(E,'play'); pg.wait_for_timeout(450); ok('0.30：遊びの演出 → 「世界の中身」', X.sel(E)=='play' and X.act(E,'世界の中身')); pg.wait_for_timeout(600)
     ok('世界の板：基本は4項目＋見出し（くわしくは閉じている）', E("FE.PANEL")=='world' and E("document.querySelectorAll('#panel .sec').length")>=5 and E("document.querySelectorAll('#panel .sec.on').length")==0, E("document.querySelectorAll('#panel .pi').length")); pg.screenshot(path=O+'d_panel.png')
     tap('#panel [data-world=deep]'); pg.wait_for_timeout(1500); ok('深海へ（演出つき）→ 素材は液体', E("OB.S.world")=='deep' and E("OB.S.feel.mat")=='liquid' and 'm-liquid' in E("document.querySelector('#app').className"))
     tap('#panel [data-sec=els]'); ok('「中身を選ぶ」を開く → 深海の要素8個', E("document.querySelectorAll('#panel [data-k^=\"wel.\"]').length")==8)
     n0=E("FX.FXE.n"); tap('#panel [data-k=\"wel.jelly\"]'); ok('くらげを切る → 保存される', E("OB.S.wel['deep.jelly']")==0)
     pg.screenshot(path=O+'d_els.png')
-    E("FE.closePanel()"); pg.wait_for_timeout(350); ok('0.29：閉じると編集の板に戻る', E("document.querySelector('.cx-onhome.on')!=null") and X.sel(E)=='wall'); E("document.querySelector('#cxtop [data-cxt=done]').click()"); pg.wait_for_timeout(500)
+    E("FE.closePanel()"); pg.wait_for_timeout(350); ok('0.29：閉じると編集の板に戻る', E("document.querySelector('.cx-onhome.on')!=null") and X.sel(E)=='play'); E("document.querySelector('#cxtop [data-cxt=done]').click()"); pg.wait_for_timeout(500)
     l=E("[FX.WD.deep.lan.x,FX.WD.deep.lan.y]"); E("FX.emptyTap({clientX:%f,clientY:%f,timeStamp:performance.now()})"%tuple(l)); pg.wait_for_timeout(200); ok('深海の夜：灯りに触れる → 正体', E("!!OB.S.found.lantern"), l)
     E("FX.pickWorld('garden')"); pg.wait_for_timeout(1300); night(13,3,10); ok('庭：4月は春', E("FX.SKY.sea()")==0)
     bg=E("[FX.WD.garden.bug.x,FX.WD.garden.bug.y]"); E("FX.emptyTap({clientX:%f,clientY:%f,timeStamp:performance.now()})"%tuple(bg)); pg.wait_for_timeout(150); ok('庭：ちょうに触れる → 逃げる', E("FX.WD.garden.bug.flee")>0 and E("!!OB.S.found.butterfly"))

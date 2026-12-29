@@ -107,7 +107,7 @@ with sync_playwright() as p:
     # 見本の動き・ホームから Studio の対象へ
     E("STUDIO.nav('motion')"); st.wait_for_timeout(500); E(PG+".querySelector('[data-demo=drawer]').click()"); st.wait_for_timeout(600); ok('動きを試す → 舞台で再生', pv("OB.DY.t")<1 and not errs); st.screenshot(path=O+'s_demo.png')
     H("localStorage.setItem('ob:stgo','glass')"); st.wait_for_timeout(600); ok('ホームから「Studio で」→ その対象が開く（ob:stgo）', E("STUDIO.SEL&&STUDIO.SEL.tid")=='glass' and E("localStorage.getItem('ob:stgo')")==None)
-    H("localStorage.setItem('ob:stgo','anim:spd')"); st.wait_for_timeout(600); ok('前の版の「分類:項目」も読める', E("STUDIO.SEL&&STUDIO.SEL.tid") in ('motion','wall'), E("JSON.stringify(STUDIO.SEL)"))
+    H("localStorage.setItem('ob:stgo','anim:spd')"); st.wait_for_timeout(600); ok('前の版の「分類:項目」も読める', E("STUDIO.SEL&&STUDIO.SEL.tid") in ('motion','wall','play'), E("JSON.stringify(STUDIO.SEL)"))
     # 変更の記録
     n=E("CX.sesEnd('studio')"); ok('この回は「変更の記録」に Studio として残る', n>0 and E("JSON.parse(localStorage.getItem('ob:cx')).hist[0].src")=='studio')
     ok('エラーなし（Studio・ホーム）', not errs and not herr, errs+herr)

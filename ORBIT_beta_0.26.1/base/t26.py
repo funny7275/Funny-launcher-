@@ -59,12 +59,12 @@ with sync_playwright() as p:
     s=b.new_page(viewport={'width':390,'height':844}); e3=[]; s.on('pageerror',lambda e: e3.append(str(e.stack or e)[:300])); s.goto('http://127.0.0.1:8765/studio.html'); s.wait_for_timeout(1500); F=s.evaluate
     PG="document.querySelector('.cx-sh.on .cx-pg:last-child')"
     ok('Studio の目次に「変更の記録」「すべての機能」', F(PG+".querySelector('[data-tgo=hist]')!=null") and F(PG+".querySelector('[data-tgo=feats]')!=null"))
-    F("STUDIO.nav('dock')"); s.wait_for_timeout(500)
+    F("STUDIO.nav('dock')"); s.wait_for_timeout(500); F("STUDIO.SH.snap('full')"); s.wait_for_timeout(600)  # 0.30：「アプリの名前を出す」が増えて、低い板では見えない所に来たため、板を上げてから
     r=F("(()=>{const n=document.querySelector('.cx-sh.on .cx-pg:last-child .cx-ctl[data-k=dockH] .cx-lb');n.scrollIntoView({block:'center'});const r=n.getBoundingClientRect();return [r.left+20,r.top+8]})()")
     s.mouse.move(r[0],r[1]); s.mouse.down(); s.wait_for_timeout(750); s.mouse.up(); s.wait_for_timeout(200)
     ok('設定を長押し → お気に入りに入る（星が付く）', F("STUDIO.ST.fav").count('dockH')==1 and F(PG+".querySelector('.cx-ctl[data-k=dockH]').classList.contains('cx-fv')"), F("STUDIO.ST.fav"))
     ok('長押しでは値は変わらない', F("STUDIO.val('dockH')")==86)
-    F("STUDIO.back()"); s.wait_for_timeout(400); hh=F(PG+".innerHTML")
+    F("STUDIO.SH.snap('peek')"); s.wait_for_timeout(500); F("STUDIO.back()"); s.wait_for_timeout(400); hh=F(PG+".innerHTML")
     ok('目次のいちばん上の方にその設定が出る（触れる部品のまま）', 'お気に入り' in F(PG+".textContent") and 0<hh.find('data-k="dockH"')<hh.find('ホームの上'), hh.find('data-k="dockH"'))
     F("STUDIO.nav('dock')"); s.wait_for_timeout(400); X.seg(F,'dockH',104); s.wait_for_timeout(300)
     ok('最近変えた設定に残る', F("STUDIO.ST.rec[0]&&STUDIO.ST.rec[0].k")=='dockH', F("JSON.stringify(STUDIO.ST.rec.slice(0,2))"))

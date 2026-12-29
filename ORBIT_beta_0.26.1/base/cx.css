@@ -247,3 +247,31 @@ svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-l
 .cx-fv .cx-lb b::after,.cx-row.cx-fv .cx-tx b::after{content:'\2605';margin-left:6px;font-size:.78em;color:var(--cxa);vertical-align:1px}
 .cx-stx{display:flex;align-items:center;gap:10px;width:100%;height:46px;margin:16px 0 4px;padding:0 14px;border-radius:var(--r-m,16px);background:rgba(255,255,255,.05);font-size:13.5px;color:var(--cxs)}
 .cx-stx svg{width:18px;height:18px;stroke:var(--cxa);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.cx-stx span{flex:1;text-align:left}.cx-stx .cx-chev{stroke:currentColor;opacity:.6;width:15px}
+
+/* ═══ 0.30 ═══ */
+/* ── 目次：小さな4列の絵 → 読める一覧に（どの設定も「絵・名前・いまの状態」の1行） ── */
+.cx-h{letter-spacing:.02em;font-size:13px;margin:24px 6px 9px}
+.cx-tiles{display:block;border-radius:22px;background:rgba(255,255,255,.055);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.07);overflow:hidden}
+.cx-tile{display:grid;grid-template-columns:40px 1fr 16px;column-gap:14px;align-items:center;text-align:left;width:100%;min-height:62px;padding:10px 14px!important;position:relative;row-gap:0;transition:background .2s}
+.cx-tile:active{transform:none;background:rgba(255,255,255,.07)}
+.cx-tile+.cx-tile::before{content:'';position:absolute;left:68px;right:0;top:0;height:1px;background:var(--cxl)}
+.cx-tile .cx-tgl{grid-row:1/3;width:40px;height:40px;border-radius:13px;background:hsl(var(--th,215) 62% 56% / .24);box-shadow:none}
+.cx-tile .cx-tgl svg{width:21px;height:21px;stroke:hsl(var(--th,215) 90% 80%);stroke-width:1.7}
+.cx-tile b{grid-column:2;align-self:end;font-size:15px;line-height:1.35}
+.cx-tile small{grid-column:2;align-self:start;margin:0;font-size:12.5px;line-height:1.35}
+.cx-tile::after{content:'';grid-column:3;grid-row:1/3;width:7px;height:7px;border:solid currentColor;border-width:1.6px 1.6px 0 0;transform:rotate(45deg);opacity:.35}
+.cx-tile .cx-dot{right:-2px;top:-2px}
+.cx-now{font-size:16px;line-height:1.8;margin:4px 4px 18px}
+/* 好きな色 */
+.cx-swa{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-bottom:12px}
+.cx-swa button{aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:transform .2s var(--cxe)}
+.cx-swa button.on{box-shadow:0 0 0 2px #14161c,0 0 0 4px #fff}.cx-swa button:active{transform:scale(.86)}
+.cx-pad{position:relative;height:132px;border-radius:18px;touch-action:none;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--h) 100% 50%))}
+.cx-pad i,.cx-hs i{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45);box-sizing:border-box;transition:transform .2s var(--cxe)}
+.cx-pad i{left:clamp(13px,calc(var(--s)*100%),calc(100% - 13px));top:clamp(13px,calc((1 - var(--b))*100%),calc(100% - 13px));background:var(--c)}
+.cx-hs{position:relative;height:30px;margin-top:12px;border-radius:15px;touch-action:none;background:linear-gradient(90deg,#f00,#ff0 16.6%,#0f0 33.3%,#0ff 50%,#00f 66.6%,#f0f 83.3%,#f00)}
+.cx-hs i{top:50%;left:clamp(15px,calc(var(--h)/359*100%),calc(100% - 15px));background:hsl(var(--h) 100% 50%)}
+.cx-pad.on i,.cx-hs.on i{transform:scale(1.25)}
+.cx-hex{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:8px}
+.cx-hex i{width:24px;height:24px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.cx-hex b{font:500 14px var(--cxn);letter-spacing:.04em}.cx-hex small{margin-left:auto;font-size:12.5px;color:var(--cxs)}

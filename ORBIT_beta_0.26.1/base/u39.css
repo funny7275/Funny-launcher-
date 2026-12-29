@@ -1,0 +1,31 @@
+/* ── 0.30 ── */
+/* フォルダ：ページ式 */
+#fbox.fd-page{overflow:hidden}
+#fbox.fd-page.fsm{overflow-y:auto}
+#fbox.fd-page.more{-webkit-mask-image:none;mask-image:none}
+#fbox.fd-page #fg{grid-template-columns:none;grid-auto-columns:calc(100%/var(--fd-cols,3));grid-auto-flow:row;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;padding:10px 0 4px;margin:-10px 0 0}
+#fbox.fd-page #fg::-webkit-scrollbar{display:none}
+#fbox.fd-page #fg::after{content:'';grid-column:var(--fdl,3);grid-row:1;pointer-events:none}
+#fbox.fd-page #fg>.da{content-visibility:visible;min-width:0}
+#fbox.fd-page #fg>.da.fp0{scroll-snap-align:start;scroll-snap-stop:always}
+#fdots{display:flex;justify-content:center;margin:6px 0 0}#fdots:empty{display:none}
+#fdots button{padding:9px 4px}
+#fdots i{display:block;width:6px;height:6px;border-radius:3px;background:currentColor;opacity:.32;transition:width .3s cubic-bezier(.22,1,.36,1),opacity .3s}
+#fdots .on i{width:18px;opacity:.9}
+/* 時計・日付 */
+#clock{display:flex;flex-direction:column;margin-top:var(--cky,0)}
+#clock b{text-shadow:var(--cksh,none)}
+#clock b .ckd{display:inline-block;font-style:normal;white-space:pre}
+#clock span{font-size:var(--dts,15px);line-height:1.35;font-weight:var(--dtw,400);letter-spacing:var(--dtl,0);opacity:var(--dto,1);margin-top:var(--dtg,8px);text-shadow:var(--cksh,none);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#clock.dtck span{font-family:var(--ckf,var(--fn)),var(--fj)}
+#clock.dtup span{order:-1;margin:0 0 var(--dtg,8px)}
+/* ドックの名前（アイコンの名前を切っていても、ドックだけ出せる） */
+.nolab .it.indock em{display:block}
+.it.indock em{margin-top:4px}
+/* ぼかしを切っている時（アプリ版の初期）は、後ろの字が透けて重ならない濃さにする（0.29 までは約26%透けていた） */
+#app.lg.nb.m-glass #menu{background:var(--lgSheen),rgba(var(--lgT),max(var(--lg2),.96))!important}
+#app.lg.nb.m-glass #fbox:not(.fd-dark):not(.fd-light):not(.fd-tint){background:var(--lgSheen),rgba(var(--lgT),max(var(--lg3),.94))!important}
+/* ぼかしを切っている時、フォルダの「色」と「濃さ」が効かず、いつも半分透けていたのを直す（u1.css の .nb の決まりの方が強かった） */
+#app.nb #fbox.fd-dark{background-color:rgba(22,24,30,var(--fd-op,.94))!important}
+#app.nb #fbox.fd-light{background-color:rgba(246,247,250,var(--fd-op,.94))!important}
+#app.nb #fbox.fd-tint{background-color:hsla(var(--fh,214),45%,22%,var(--fd-op,.94))!important}
